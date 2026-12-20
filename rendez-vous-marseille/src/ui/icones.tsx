@@ -8,4 +8,7 @@ export const IconeNouvelle = () => <Icone><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4
 export const IconeFermer = () => <Icone><path d="M6 6l12 12M18 6L6 18" /></Icone>
 export const IconeEnvoyer = () => <Icone><path d="M4 12L20 4l-5 16-3.5-6.5z" /></Icone>
 export const IconeEcouter = () => <Icone><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></Icone>
+export const IconeMain = () => <Icone><path d="M9 11.5V5a1.8 1.8 0 0 1 3.6 0v5.5l4.8 1a2.3 2.3 0 0 1 1.8 2.7l-1 4.8a2.5 2.5 0 0 1-2.4 2H11a3 3 0 0 1-2.4-1.2L4.8 15a1.7 1.7 0 0 1 2.6-2.2L9 14.3" /></Icone>
+export const IconeAstuce = () => <Icone><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" /></Icone>
+export const IconeErreur = () => <Icone><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Icone>
 export const IconeFait = () => <Icone><path d="M5 12.5l4.5 4.5L19 7" /></Icone>

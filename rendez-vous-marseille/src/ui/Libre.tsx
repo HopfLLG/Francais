@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { jeu } from '../content/jeu'
 import { conseils } from '../content/phrase'
 import { Aide } from './Cadre'
+import { Astuce, Consigne } from './Consigne'
 import { IconeEnvoyer } from './icones'
 
 const t = jeu.telephone.libre
@@ -41,6 +42,7 @@ export function Libre({ texte, onTexte, onEnvoyer }: Props) {
   return (
     <div className="libre">
       <h3 ref={titre} tabIndex={-1}>{t.titre}</h3>
+      <Consigne>{jeu.consignes.libre}</Consigne>
       <p>{t.consigne}</p>
       <div className="libre__idees">
         <p><strong>{t.debutsTitre}</strong> {t.debuts.join(' · ')}</p>
@@ -56,14 +58,14 @@ export function Libre({ texte, onTexte, onEnvoyer }: Props) {
       </div>
       <div role="alert">
         {problem && (
-          <div className="retour" key={problem.n}>
+          <Astuce key={problem.n}>
             {problem.keys.map((k) => (
-              <div key={k}>
+              <div className="astuce__point" key={k}>
                 <p>{retours[k].texte}</p>
                 <p lang="de">{retours[k].aide}</p>
               </div>
             ))}
-          </div>
+          </Astuce>
         )}
       </div>
       <div className="actions">

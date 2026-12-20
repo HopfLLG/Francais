@@ -8,6 +8,12 @@
   --bleu: #24478c;
   --bleu-pale: #dfe8f6;
   --or: #f2bf3c;
+  /* Grün: weiter. Orange: Tipp. Rot: Fehler. Jede Farbe hat zusätzlich ein eigenes Symbol. */
+  --vert: #25693c;
+  --orange: #b85c00;
+  --orange-pale: #ffedd0;
+  --rouge: #b3261e;
+  --rouge-pale: #fdeae7;
   --titre: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
   --trait: 2.5px solid var(--encre);
   color: var(--encre);
@@ -54,6 +60,7 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
    Mausklicks gehen hindurch zu Phaser. */
 .endroits { position: absolute; inset: 0; pointer-events: none; }
 .endroits__titre { display: none; }
+.endroits > .consigne { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; margin: 0; padding: 9px 16px 9px 12px; border: var(--trait); border-left: 6px solid var(--orange); border-radius: 10px; white-space: nowrap; }
 .endroit { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 12px; background: none; }
 .endroit span { opacity: 0; }
 .endroit:focus-visible { outline: 4px solid var(--papier); outline-offset: 0; box-shadow: 0 0 0 7px var(--encre), inset 0 0 0 3px var(--encre); }
@@ -67,7 +74,19 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .panneau-ui h3 { font: 700 1.1rem/1.3 var(--titre); }
 .fermer { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: none; font-size: 1.1rem; }
 .principal, .secondaire { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: var(--trait); border-radius: 10px; font-weight: 700; }
-.principal { background: var(--terre); color: #fff; }
+.principal { background: var(--vert); color: #fff; }
+.ecouter { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: var(--trait); border-radius: 10px; background: var(--bleu); color: #fff; font-weight: 700; }
+.consigne { display: flex; align-items: center; gap: 8px; width: fit-content; margin-top: 10px; padding: 6px 12px 6px 10px; border-left: 4px solid var(--orange); border-radius: 4px 8px 8px 4px; background: var(--orange-pale); font-size: 1rem; line-height: 1.35; font-weight: 700; text-align: left; }
+.consigne .icone { color: var(--orange); }
+.astuce, .erreur { display: flex; gap: 10px; margin-top: 12px; padding: 10px 14px; border: 2px solid var(--orange); border-radius: 10px; background: var(--orange-pale); animation: entree .2s; }
+.astuce > .icone { margin-top: 2px; color: var(--orange); }
+.astuce > div { min-width: 0; }
+.astuce__point + .astuce__point { margin-top: 10px; }
+.astuce__point p:first-child { font-weight: 700; }
+.erreur { border-color: var(--rouge); background: var(--rouge-pale); font-weight: 700; }
+.erreur .icone { margin-top: 2px; color: var(--rouge); }
+.modele { margin: 6px 0; padding-left: 1.5em; }
+.modele li { font-weight: 700; }
 .principal[aria-disabled='true'] { background: #e5dfd2; color: #5d6075; border-color: #8f92a6; cursor: default; }
 .secondaire { background: transparent; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
@@ -91,7 +110,8 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .affiche h2 small { display: block; margin-bottom: 4px; font: 400 1rem/1.3 'Atkinson Hyperlegible', sans-serif; }
 .affiche .fermer { color: #fff; }
 .affiche .fermer:focus-visible { outline-color: var(--or); outline-offset: -2px; }
-.affiche__date { margin-top: 18px; font-size: 1.15rem; }
+.affiche .consigne { margin-inline: auto; margin-top: 16px; }
+.affiche__date { margin-top: 14px; font-size: 1.15rem; }
 .affiche__alerte { margin-top: 8px; color: var(--terre-fonce); font: 700 1.35rem/1.3 var(--titre); }
 .affiche__heure { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 18px; margin-top: 8px; font-family: var(--titre); }
 .affiche__heure span { flex-basis: 100%; font-family: 'Atkinson Hyperlegible', sans-serif; }
@@ -106,7 +126,8 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .dialogue__portrait { grid-row: 1 / 3; width: 150px; height: 150px; border: var(--trait); border-radius: 12px; }
 .dialogue h2 { grid-column: 2; grid-row: 1; color: var(--terre-fonce); }
 .dialogue__texte { grid-column: 2; grid-row: 2; }
-.dialogue__phrase { margin-top: 4px; font-size: 1.2rem; line-height: 1.45; }
+.dialogue .consigne { margin-top: 6px; }
+.dialogue__phrase { margin-top: 8px; font-size: 1.2rem; line-height: 1.45; }
 .reponses { grid-column: 3; grid-row: 1 / 3; display: grid; gap: 8px; align-content: center; padding-right: 44px; }
 .reponses button { width: 100%; min-height: 46px; padding: 9px 14px; border: 2px solid var(--bleu); border-radius: 10px; background: #fff; text-align: left; line-height: 1.35; }
 .dialogue__phrase--cachee { color: var(--encre-doux); font-size: 1.0625rem; }
@@ -146,9 +167,6 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .morceaux button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--encre); border-radius: 10px; background: #fff; text-align: left; }
 .morceaux button[aria-pressed='true'] { background: var(--bleu-pale); border-color: var(--bleu); }
 .rang { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--bleu); color: #fff; font-size: .9rem; font-weight: 700; }
-.retour { margin-top: 14px; padding: 10px 14px; border: 2px solid var(--terre-fonce); border-radius: 10px; background: #fff0e9; animation: entree .2s; }
-.retour p:first-child { font-weight: 700; }
-.retour > div + div { margin-top: 10px; }
 .libre label { display: block; margin-top: 14px; font: 700 1.1rem/1.3 var(--titre); }
 .libre__idees { display: grid; gap: 4px; margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--papier); }
 .libre textarea { display: block; width: 100%; margin-top: 6px; padding: 10px 14px; border: var(--trait); border-radius: 12px; background: #fff; color: inherit; font: inherit; resize: vertical; }
@@ -169,11 +187,12 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .lieu { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 26px; max-width: 1080px; max-height: 100%; padding: 0; }
 .lieu__image { grid-row: 1 / 4; width: 100%; height: 100%; min-height: 380px; object-fit: cover; border-right: var(--trait); }
 .lieu h2 { padding: 28px 24px 0 0; }
+.lieu .consigne { margin-top: 0; }
 .lieu__texte { display: grid; gap: 12px; margin-top: 12px; padding-right: 24px; align-content: start; }
 .lieu .actions { padding: 0 24px 24px 0; align-content: start; }
 
 .avis { position: absolute; z-index: 3; top: 14px; left: 14px; pointer-events: none; }
-.avis span { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: var(--trait); border-radius: 10px; background: var(--or); font-weight: 700; animation: entree .25s; }
+.avis span { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: var(--trait); border-radius: 10px; background: var(--vert); color: #fff; font-weight: 700; animation: entree .25s; }
 
 /* ---------- Kleine und hohe Displays: Feld oben, Dialog und Bedienung darunter ---------- */
 @media (max-width: 900px), (max-aspect-ratio: 13/10) {
@@ -183,6 +202,7 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
   .plateau { display: flex; flex-direction: column; background: var(--papier); overflow: hidden; }
   .champ { position: relative; inset: auto; flex: none; width: 100%; height: min(100vw / 1.47, 62dvh); border-bottom: var(--trait); background: #a9d9de; }
   .endroits { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; padding: 14px 16px 20px; overflow: auto; pointer-events: auto; }
+  .endroits > .consigne { position: static; translate: none; grid-column: 1 / -1; width: 100%; white-space: normal; }
   .endroits__titre { display: block; grid-column: 1 / -1; font: 700 1.2rem/1.2 var(--titre); }
   .endroit { position: static; width: auto; height: auto; min-height: 52px; padding: 8px 12px; border: var(--trait); border-radius: 10px; background: #fff; font-weight: 700; line-height: 1.25; }
   .endroit span { opacity: 1; }

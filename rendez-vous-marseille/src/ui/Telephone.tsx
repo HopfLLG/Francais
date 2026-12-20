@@ -3,19 +3,27 @@ import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
 import type { Save } from '../save/save'
 import { Aide, Cadre } from './Cadre'
+import { Astuce, Consigne, Erreur } from './Consigne'
+import { useGarde } from './garde'
 import { Libre } from './Libre'
 import { IconeEnvoyer, IconeFait } from './icones'
 
-type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onFinish: () => void; onRestart: () => void }
+type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; essais: Record<string, number>; onEssai: (key: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onFinish: () => void; onRestart: () => void }
 const t = jeu.telephone
-const retours = t.retours as Record<string, { texte: string; aide: string }>
+const retours = t.retours as Record<string, { texte: string; indice: string; aide: string }>
+const bloc = (id: string) => t.blocs.find((b) => b.id === id)!
 
-export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onChoose, onClose, onCarnet, onFinish, onRestart }: Props) {
+export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEssai, chosen, onChoose, onClose, onCarnet, onFinish, onRestart }: Props) {
   const [problem, setProblem] = useState<{ key: string; n: number } | null>(null)
   const end = useRef<HTMLHeadingElement>(null)
   const sentNow = useRef(false)
   const steps = { heure: save.hints.includes('heure'), lieu: save.hints.includes('lieu'), place: save.position === 'place' }
   const ready = steps.heure && steps.lieu && steps.place
+
+  // Beim ersten Mal der Verweis aufs Notizbuch, beim zweiten ein genauer Tipp, beim dritten die Musterlösung.
+  // Sie bleibt stehen, damit man sie selbst nachbauen kann; eingesetzt oder gesendet wird nichts von allein.
+  const montrer = Object.values(essais).some((n) => n >= 3) || Object.values(essais).reduce((a, b) => a + b, 0) >= 6
+  useGarde(`${envoye}${save.finished}`)
 
   useEffect(() => {
     if (save.finished && sentNow.current) end.current?.focus()
@@ -27,7 +35,10 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onCh
   }
   const send = () => {
     const key = verifier(chosen, t)
-    if (key) return setProblem((p) => ({ key, n: (p?.n ?? 0) + 1 }))
+    if (key) {
+      onEssai(key)
+      return setProblem((p) => ({ key, n: (p?.n ?? 0) + 1 }))
+    }
     onSent()
   }
   const answer = () => {
@@ -59,6 +70,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onCh
 
       {save.finished ? (
         <div className="bilan">
+          <Consigne>{jeu.consignes.fin}</Consigne>
           <h3 ref={end} tabIndex={-1}>{jeu.fin.titre}</h3>
           <p>{jeu.fin.texte}</p>
           <div className="exemple">
@@ -74,6 +86,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onCh
         <Libre texte={phrase} onTexte={onPhrase} onEnvoyer={answer} />
       ) : !ready ? (
         <div className="etapes">
+          <Consigne>{jeu.consignes.pasEncore}</Consigne>
           <h3>{t.pasEncore}</h3>
           <ul>
             {(['heure', 'lieu', 'place'] as const).map((k) => (
@@ -84,6 +97,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onCh
         </div>
       ) : (
         <div className="atelier">
+          <Consigne>{jeu.consignes.morceaux}</Consigne>
           <p className="atelier__consigne">{t.consigne}</p>
           <div className="brouillon">
             <h3>{t.brouillon}</h3>
@@ -104,10 +118,17 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onCh
           </ul>
           <div role="alert">
             {problem && (
-              <div className="retour" key={problem.n}>
-                <p>{retours[problem.key].texte}</p>
-                <p lang="de">{retours[problem.key].aide}</p>
+              <div key={problem.n}>
+                <Erreur>{retours[problem.key].texte}</Erreur>
+                <Astuce><p lang="de">{(essais[problem.key] ?? 0) > 1 ? retours[problem.key].aide : retours[problem.key].indice}</p></Astuce>
               </div>
+            )}
+            {montrer && (
+              <Astuce>
+                <p lang="de"><strong>{t.modele.titre}</strong></p>
+                <ol className="modele">{t.solution.map((id) => <li key={id}>{bloc(id).texte}</li>)}</ol>
+                <p lang="de">{t.modele.suite}</p>
+              </Astuce>
             )}
           </div>
           <div className="actions">

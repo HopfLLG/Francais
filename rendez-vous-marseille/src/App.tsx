@@ -12,6 +12,7 @@ import { Dialogue } from './ui/Dialogue'
 import { Lieu } from './ui/Lieu'
 import { Affiche, Introduction, Nouvelle } from './ui/Pages'
 import { Telephone } from './ui/Telephone'
+import { tropTot, useGarde } from './ui/garde'
 import { IconeCarnet, IconeMusique, IconeNouvelle, IconeTelephone } from './ui/icones'
 
 type Panel = 'intro' | 'panneau' | 'camille' | 'carnet' | 'telephone' | 'nouvelle'
@@ -41,6 +42,9 @@ function Jeu({ initial }: { initial: Save }) {
   // Nur für diese Sitzung: Der Wortlaut der Nachrichten wird nirgends gespeichert
   const [envoye, setEnvoye] = useState(false)
   const [phrase, setPhrase] = useState('')
+  // Wie oft derselbe Fehler oder der falsche Ausgang vorkam: Danach richtet sich, wie genau die Hilfe ist
+  const [essais, setEssais] = useState<Record<string, number>>({})
+  const [detours, setDetours] = useState(initial.position === 'gymnase' ? 1 : 0)
   const [texteVisible, setTexteVisible] = useState(false)
   const [depuisTelephone, setDepuisTelephone] = useState(false)
   const musique = useMusique()
@@ -66,6 +70,10 @@ function Jeu({ initial }: { initial: Save }) {
 
   const away = save.position === 'gymnase' || save.position === 'place' ? save.position : null
   const view = panel ?? (away ? 'lieu' : null)
+  useGarde(`${view}${partie}`)
+  const sait = (id: Indice) => save.hints.includes(id)
+  const c = jeu.consignes
+  const consigne = save.finished ? c.courFin : sait('heure') && sait('lieu') ? c.courAller : sait('lieu') ? c.courHeure : sait('heure') ? c.courLieu : c.cour
 
   const open = useCallback((next: Panel) => {
     errand.current++ // Ein laufender Gang öffnet danach nichts mehr
@@ -92,11 +100,13 @@ function Jeu({ initial }: { initial: Save }) {
     setSave((s) => (s.hints.includes(hint) ? s : { ...s, hints: [...s.hints, hint] }))
   }, [save.hints])
 
-  const visit = useCallback((id: Endroit) => {
+  const visit = useCallback((id: Endroit, clavier = false) => {
+    if (!clavier && tropTot()) return
     opener.current = document.querySelector(`[data-endroit="${id}"]`)
     const mine = ++errand.current
     const arrive = () => {
       if (mine !== errand.current) return
+      if (id === 'gauche') setDetours((n) => n + 1)
       setSave((s) => ({ ...s, position: id === 'gauche' ? 'gymnase' : id === 'droite' ? 'place' : id }))
       if (id === 'panneau' || id === 'camille') setPanel(id)
     }
@@ -121,6 +131,8 @@ function Jeu({ initial }: { initial: Save }) {
     setEnvoye(false)
     setPhrase('')
     setTexteVisible(false)
+    setEssais({})
+    setDetours(0)
     setPartie((n) => n + 1)
     cour.current?.place('depart')
     setPanel('intro')
@@ -152,7 +164,7 @@ function Jeu({ initial }: { initial: Save }) {
         </nav>
       </header>
       <main className="plateau">
-        <Champ cour={cour} start={away ? (away === 'gymnase' ? 'gauche' : 'droite') : (save.position as 'depart' | Endroit)} active={!view} onVisit={visit} decor={away && panel ? (away === 'gymnase' ? gymnase : place) : undefined} />
+        <Champ cour={cour} start={away ? (away === 'gymnase' ? 'gauche' : 'droite') : (save.position as 'depart' | Endroit)} active={!view} consigne={consigne} onVisit={visit} decor={away && panel ? (away === 'gymnase' ? gymnase : place) : undefined} />
         {view && (
           <div className={`feuille feuille--${view}`} key={`${view}-${partie}`}>
             {view === 'intro' && <Introduction onClose={close} />}
@@ -160,10 +172,10 @@ function Jeu({ initial }: { initial: Save }) {
             {view === 'camille' && <Dialogue hints={save.hints} texteVisible={texteVisible} onTexteVisible={setTexteVisible} onLearn={learn} onClose={close} />}
             {view === 'carnet' && <Carnet hints={save.hints} onClose={close} />}
             {view === 'telephone' && (
-              <Telephone save={save} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
+              <Telephone save={save} essais={essais} onEssai={(key) => setEssais((e) => ({ ...e, [key]: (e[key] ?? 0) + 1 }))} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
             )}
             {view === 'nouvelle' && <Nouvelle onYes={restart} onClose={close} />}
-            {view === 'lieu' && away && <Lieu lieu={away} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}
+            {view === 'lieu' && away && <Lieu lieu={away} detours={detours} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}
           </div>
         )}
         <p className="avis" role="status">{notice && <span key={notice}><IconeCarnet /> {jeu.ui.indiceTrouve}</span>}</p>

@@ -23,6 +23,26 @@
     "enregistreIci": "Enregistré sur cet appareil",
     "enregistreEnLigne": "Enregistré en ligne"
   },
+  "consignes": {
+    "intro": "Lies den Auftrag und starte das Spiel.",
+    "cour": "Sieh dich um: Klicke einen Ort an.",
+    "courHeure": "Finde noch die neue Uhrzeit.",
+    "courLieu": "Finde noch den neuen Treffpunkt.",
+    "courAller": "Geh jetzt zum neuen Treffpunkt.",
+    "courFin": "Geschafft! Du kannst neu beginnen.",
+    "panneau": "Lies den Aushang. Schließe ihn dann.",
+    "ecouter": "Höre Camille zu. Wähle dann eine Antwort.",
+    "lire": "Lies den Satz. Wähle dann eine Antwort.",
+    "carnet": "Lies deine Hinweise noch einmal nach.",
+    "carnetVide": "Noch leer: Suche im Hof nach Hinweisen.",
+    "lieu": "Lies den Text. Wähle dann unten.",
+    "ecrire": "Schreib jetzt Inès eine Nachricht.",
+    "pasEncore": "Diese Schritte fehlen dir noch.",
+    "morceaux": "Tippe die Bausteine in richtiger Reihenfolge an.",
+    "libre": "Antworte Inès mit einem eigenen Satz.",
+    "fin": "Vergleiche deinen Text mit dem Beispiel.",
+    "nouvelle": "Wähle: neu beginnen oder weiterspielen."
+  },
   "intro": {
     "titre": "Un rendez-vous qui change",
     "texte": [
@@ -32,7 +52,7 @@
     "missions": ["Trouve la nouvelle heure.", "Trouve le nouveau lieu et va là-bas.", "Écris un message à Inès."],
     "bouton": "C'est parti !",
     "credits": "Voix de Camille : voix de synthèse, Voxtral TTS (Mistral AI), CC BY-NC 4.0. Musique créée avec ACE-Step 1.5.",
-    "aide": "Du bist beim Schüleraustausch in Marseille und mit Inès verabredet. Uhrzeit und Treffpunkt haben sich geändert. Finde beides heraus, geh zum neuen Treffpunkt und schreib Inès eine Nachricht. Klicke dafür im Schulhof auf das schwarze Brett, auf Camille oder auf einen Ausgang. Mit der Tastatur geht es auch: Tab zum Wählen, Enter zum Öffnen."
+    "aide": "Du bist beim Schüleraustausch in Marseille und mit Inès verabredet. Uhrzeit und Treffpunkt haben sich geändert. Finde beides heraus, geh zum neuen Treffpunkt und schreib Inès eine Nachricht."
   },
   "endroits": {
     "gauche": { "etiquette": "La sortie de gauche", "description": "La sortie de gauche, à côté des deux vélos" },
@@ -160,7 +180,12 @@
       "image": "Un gymnase avec une porte fermée, un ballon et un cône orange",
       "texte": "Tu arrives devant le gymnase. La porte est fermée et il n'y a personne. Ce n'est pas le bon endroit !",
       "conseil": "Retourne dans la cour. Ton carnet ou Camille peuvent t'aider.",
-      "aide": "Hier ist niemand, du bist falsch abgebogen. Das ist nicht schlimm: Geh zurück in den Hof und lies im Notizbuch nach. Fehlt dir noch der Weg, frag Camille."
+      "aide": "Hier ist niemand, du bist falsch abgebogen. Das ist nicht schlimm: Geh zurück in den Hof und lies im Notizbuch nach. Fehlt dir noch der Weg, frag Camille.",
+      "encore": {
+        "sansChemin": "Den Weg kennst du noch nicht. Frag Camille im Hof danach.",
+        "chemin": "Lies im Notizbuch den Eintrag „Le chemin“: Was steht neben dem richtigen Ausgang?",
+        "montrer": "„La fontaine“ ist der Brunnen mit dem Löwenkopf. Geh zurück in den Hof und nimm den Ausgang daneben."
+      }
     },
     "place": {
       "titre": "Sur la place",
@@ -204,16 +229,17 @@
     "ordre": [["salut"], ["change"], ["verbe"], ["heure", "lieu"], ["fin"]],
     "obligatoire": ["salut", "verbe", "heure", "lieu"],
     "solution": ["salut", "change", "verbe", "heure-nouvelle", "lieu-librairie", "fin"],
+    "modele": { "titre": "So kann die Nachricht aussehen:", "suite": "Jetzt du: Setze die Bausteine selbst ein und sende sie." },
     "retours": {
-      "ancienneHeure": { "texte": "Attention, c'est l'ancienne heure !", "aide": "Das ist die alte Uhrzeit. Die neue steht in deinem Notizbuch." },
-      "mauvaiseHeure": { "texte": "Vérifie l'heure dans ton carnet.", "aide": "„Quinze“ ist 15, „cinquante“ ist 50. Vergleiche mit deinem Notizbuch." },
-      "mauvaisLieu": { "texte": "Vérifie le lieu dans ton carnet.", "aide": "Dort trefft ihr euch nicht. Der neue Treffpunkt steht in deinem Notizbuch." },
-      "double": { "texte": "Choisis une seule heure et un seul lieu.", "aide": "In deiner Nachricht stehen zwei Uhrzeiten oder zwei Orte. Nimm jeweils einen Baustein heraus." },
-      "manque-salut": { "texte": "Commence par saluer Inès.", "aide": "Es fehlt noch eine Begrüßung." },
-      "manque-verbe": { "texte": "Il manque le verbe : qu'est-ce que vous faites ?", "aide": "Es fehlt „on se retrouve“ (wir treffen uns)." },
-      "manque-heure": { "texte": "Il manque l'heure.", "aide": "Inès weiß noch nicht, um wie viel Uhr ihr euch trefft." },
-      "manque-lieu": { "texte": "Il manque le lieu.", "aide": "Inès weiß noch nicht, wo ihr euch trefft." },
-      "ordre": { "texte": "Les morceaux sont bons, mais pas dans le bon ordre.", "aide": "Reihenfolge: Begrüßung, dann was sich ändert, dann „on se retrouve“ mit Uhrzeit und Ort, zum Schluss die Verabschiedung. Nimm Bausteine heraus und setze sie neu ein." }
+      "ancienneHeure": { "texte": "Attention, c'est l'ancienne heure !", "indice": "Fast! Sieh im Notizbuch nach der Uhrzeit.", "aide": "Das ist die alte Uhrzeit. Die neue steht in deinem Notizbuch." },
+      "mauvaiseHeure": { "texte": "Vérifie l'heure dans ton carnet.", "indice": "Fast! Sieh im Notizbuch nach der Uhrzeit.", "aide": "„Quinze“ ist 15, „cinquante“ ist 50. Vergleiche mit deinem Notizbuch." },
+      "mauvaisLieu": { "texte": "Vérifie le lieu dans ton carnet.", "indice": "Fast! Sieh im Notizbuch nach dem Treffpunkt.", "aide": "Dort trefft ihr euch nicht. Der neue Treffpunkt steht in deinem Notizbuch." },
+      "double": { "texte": "Choisis une seule heure et un seul lieu.", "indice": "Fast! Lies deine Nachricht noch einmal: Kommt etwas doppelt vor?", "aide": "In deiner Nachricht stehen zwei Uhrzeiten oder zwei Orte. Nimm jeweils einen Baustein heraus." },
+      "manque-salut": { "texte": "Commence par saluer Inès.", "indice": "Fast! Lies deine Nachricht noch einmal: Was fehlt?", "aide": "Es fehlt noch eine Begrüßung." },
+      "manque-verbe": { "texte": "Il manque le verbe : qu'est-ce que vous faites ?", "indice": "Fast! Lies deine Nachricht noch einmal: Was fehlt?", "aide": "Es fehlt „on se retrouve“ (wir treffen uns)." },
+      "manque-heure": { "texte": "Il manque l'heure.", "indice": "Fast! Lies deine Nachricht noch einmal: Was fehlt?", "aide": "Inès weiß noch nicht, um wie viel Uhr ihr euch trefft." },
+      "manque-lieu": { "texte": "Il manque le lieu.", "indice": "Fast! Lies deine Nachricht noch einmal: Was fehlt?", "aide": "Inès weiß noch nicht, wo ihr euch trefft." },
+      "ordre": { "texte": "Les morceaux sont bons, mais pas dans le bon ordre.", "indice": "Fast! Lies deine Nachricht noch einmal: Was kommt zuerst?", "aide": "Reihenfolge: Begrüßung, dann was sich ändert, dann „on se retrouve“ mit Uhrzeit und Ort, zum Schluss die Verabschiedung. Nimm Bausteine heraus und setze sie neu ein." }
     },
     "libre": {
       "question": "Et cet après-midi, qu'est-ce que tu voudrais faire au Vieux-Port ? Pourquoi ?",

@@ -3,6 +3,8 @@ import portrait from '../assets/portrait-camille.svg'
 import { useVoix } from '../audio/voix'
 import { jeu, noeuds, type Indice } from '../content/jeu'
 import { Aide, Cadre } from './Cadre'
+import { Consigne } from './Consigne'
+import { useGarde } from './garde'
 import { IconeEcouter } from './icones'
 
 type Props = { hints: Indice[]; texteVisible: boolean; onTexteVisible: (visible: boolean) => void; onLearn: (hint: Indice) => void; onClose: () => void }
@@ -10,6 +12,7 @@ type Props = { hints: Indice[]; texteVisible: boolean; onTexteVisible: (visible:
 export function Dialogue({ hints, texteVisible, onTexteVisible, onLearn, onClose }: Props) {
   const { nom, debut, reprise } = jeu.dialogue
   const [id, setId] = useState(hints.includes('lieu') ? reprise : debut)
+  useGarde(id)
   const line = useRef<HTMLParagraphElement>(null)
   const node = noeuds[id]
   const { disponible, parle, dire, arreter } = useVoix(id, node.voix ?? node.texte)
@@ -31,12 +34,13 @@ export function Dialogue({ hints, texteVisible, onTexteVisible, onLearn, onClose
     <Cadre titre={nom} className="dialogue" onClose={onClose}>
       <img className="dialogue__portrait" src={portrait} alt="" />
       <div className="dialogue__texte">
-        <p className={`dialogue__phrase${visible ? '' : ' dialogue__phrase--cachee'}`} ref={line} tabIndex={-1} key={id}>{visible ? node.texte : jeu.dialogue.ecoute}</p>
+        <Consigne>{visible ? jeu.consignes.lire : jeu.consignes.ecouter}</Consigne>
+        <p className={`dialogue__phrase${visible ? '' : ' dialogue__phrase--cachee'}`} ref={line} tabIndex={-1} key={id}>{visible ? node.texte : <><span aria-hidden="true">…</span><span className="lecteur">{jeu.dialogue.ecoute}</span></>}</p>
         {disponible && (
           <div className="ecoute">
             {parle
-              ? <button type="button" className="principal" onClick={arreter}><IconeEcouter /> {jeu.ui.arreter}</button>
-              : <button type="button" className="principal" onClick={() => dire()}><IconeEcouter /> {jeu.ui.ecouter}</button>}
+              ? <button type="button" className="ecouter" onClick={arreter}><IconeEcouter /> {jeu.ui.arreter}</button>
+              : <button type="button" className="ecouter" onClick={() => dire()}><IconeEcouter /> {jeu.ui.ecouter}</button>}
             <button type="button" className="secondaire" onClick={() => dire(true)}>{jeu.ui.plusLentement}</button>
             <button type="button" className="lien" onClick={() => onTexteVisible(!texteVisible)}>{visible ? jeu.ui.cacherTexte : jeu.ui.afficherTexte}</button>
           </div>

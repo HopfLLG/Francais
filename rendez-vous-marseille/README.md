@@ -42,6 +42,13 @@ Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Di
 
 **Schreiben:** Das Spiel bewertet die freie Antwort nicht. Es weist nur auf sicher erkennbare Punkte hin: zu kurz, kein Grund genannt, kein Infinitiv nach „je voudrais“, fehlender Apostroph. Nur zu kurze Antworten hält es auf. Die Regeln stehen in `src/content/phrase.ts`. Der Text wird nicht gespeichert und ist nach dem Neuladen weg.
 
+## Hilfe und Bedienung
+
+- **Bedienhinweise** stehen in `consignes`: deutsch, höchstens acht Wörter, `npm run check` zählt nach. Sie sagen, was zu tun ist, nie die Lösung.
+- **Gestaffelte Hilfe:** Beim ersten Fehler kommt ein Verweis (`indice`), beim zweiten ein genauer Tipp (`aide`), beim dritten die Musterlösung zum Nachbauen. Der falsche Ausgang gibt ab dem zweiten Mal genauere Tipps (`lieux.gymnase.encore`). Gezählt wird nur bis zum Neuladen.
+- **Farben:** Grün heißt weiter, Orange ist ein Tipp, Rot ein Fehler, jeweils mit eigenem Symbol.
+- **Klickschutz:** Nach jedem Bildwechsel zählen Mausklicks 350 Millisekunden lang nicht (`src/ui/garde.ts`).
+
 ## Supabase einrichten (freiwillig)
 
 Gespeichert werden nur gelesene Hinweise, letzte Position und Abschluss, dazu eine zufällige Sitzungskennung und der Zeitpunkt. Namen, E-Mail-Adressen und der Wortlaut der Nachricht werden nicht gespeichert.

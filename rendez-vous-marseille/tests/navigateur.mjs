@@ -107,6 +107,7 @@ try {
   const closed = () => until('Hof frei', async () => (await title()) === '')
   const saved = () => js(`JSON.parse(localStorage.getItem('rendez-vous-marseille:partie'))`)
   const click = async (x, y) => {
+    await pause(360) // Schutzpause nach einem Bildwechsel, siehe src/ui/garde.ts
     if (touch) { await p('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await p('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
     else { await p('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y }); for (const type of ['mousePressed', 'mouseReleased']) await p('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }) }
   }
@@ -176,7 +177,7 @@ try {
     await button('Relire le carnet'); await opened('Mon carnet'); await button('Fermer'); await opened('Inès'); await says('à quatorze heures trente'); c('Entwurf bleibt erhalten', await js(`document.querySelectorAll('.morceaux [aria-pressed=true]').length===4`))
     await button(blocks['heure-ancienne']); await button(blocks['heure-nouvelle']); await button(blocks.fin); await fits('14-fertig')
     await button('Envoyer'); await says("À toi d'écrire"); await says('Pourquoi ?'); c('erste Nachricht ist noch kein Abschluss', !(await saved()).finished); await fits('14b-libre')
-    await button('Envoyer'); await says('phrase complète'); await ecrire('Je voudrais mange une glace.'); c('Hinweis verschwindet beim Schreiben', !(await js(`!!document.querySelector('.retour')`)))
+    await button('Envoyer'); await says('phrase complète'); await ecrire('Je voudrais mange une glace.'); c('Hinweis verschwindet beim Schreiben', !(await js(`!!document.querySelector('.libre .astuce')`)))
     await button('Envoyer'); await says('Et pourquoi'); await says('Vérifie le verbe'); await fits('14c-hinweise')
     await ecrire('Je voudrais visiter le port parce que c\'est '); await button('œ'); c('Akzentknopf schreibt ins Feld', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
     await button('Fermer'); await opened('Sur la place'); await button('Écrire à Inès'); await says("À toi d'écrire"); c('Antwort bleibt beim Schließen erhalten', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
@@ -243,6 +244,39 @@ try {
     const s = await parler(VOIX, true); await fresh(sans.url)
     await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('Écouter'); await says('Tu es dans le groupe'); tonAus = false; c('beides gestört: Text erscheint von selbst', !(await js(`!!document.querySelector('.ecoute')`)))
     await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: s.identifier }); await motion('no-preference')
+  })
+
+  await run('hilfe', async () => {
+    await size(1400, 900); await motion('reduce'); await fresh(sans.url)
+    const texte = () => js(`txt(document.querySelector('.panneau-ui'))`)
+    const stand = async (s) => { await js(`localStorage.setItem('rendez-vous-marseille:partie',${JSON.stringify(JSON.stringify(s))})`); await load() }
+    // Schnelle Klicks: Der zweite trifft die neue Antwort an derselben Stelle und darf nicht zählen
+    await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await pause(400)
+    const r = await js(`(()=>{const q=document.querySelector('.reponses button').getBoundingClientRect();return {x:q.x+40,y:q.y+q.height/2}})()`)
+    await p('Input.dispatchMouseEvent', { type: 'mouseMoved', ...r })
+    for (const clickCount of [1, 2, 3]) for (const type of ['mousePressed', 'mouseReleased']) await p('Input.dispatchMouseEvent', { type, ...r, button: 'left', clickCount })
+    await pause(200); c('Dreifachklick überspringt keinen Satz', (await saved()).hints.join() === 'lieu', JSON.stringify(await saved()))
+    await pause(400); await js(`document.querySelector('.reponses button').focus()`)
+    for (let i = 0; i < 6; i++) await p('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r', autoRepeat: i > 0 })
+    await p('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
+    await button('Afficher le texte'); c('gehaltene Enter-Taste geht nur einen Satz weiter', (await texte()).includes(jeu.dialogue.noeuds.chemin.texte), await texte())
+    // Falscher Ausgang, immer wieder: Die Hilfe wird genauer, der Weg zurück bleibt offen
+    const g = jeu.lieux.gymnase.encore
+    await stand({ hints: ['heure', 'lieu', 'chemin'], position: 'camille', finished: false })
+    for (const [n, tip] of [[1, null], [2, g.chemin], [3, g.montrer], [4, g.montrer]]) {
+      await tapSpot('gauche'); await opened('Devant le gymnase'); const t = await texte()
+      c(`falscher Ausgang, ${n}. Mal`, [g.chemin, g.montrer, g.sansChemin].every((x) => t.includes(x) === (x === tip)), t); await button('Retourner dans la cour'); await closed()
+    }
+    // Immer dieselbe falsche Uhrzeit: Verweis, genauer Tipp, Musterlösung, dann selbst bauen
+    await stand({ hints: ['heure', 'lieu', 'chemin'], position: 'place', finished: false }); await button('Écrire à Inès'); await opened('Inès')
+    for (const b of ['salut', 'verbe', 'heure-ancienne', 'lieu-librairie']) await button(blocks[b])
+    const ret = jeu.telephone.retours.ancienneHeure, modele = jeu.telephone.modele.titre
+    for (const [n, da, weg] of [[1, [ret.indice], [ret.aide, modele]], [2, [ret.aide], [ret.indice, modele]], [3, [ret.aide, modele], []]]) {
+      await button('Envoyer'); await pause(80); const t = await texte(); c(`falsche Antwort, ${n}. Mal`, da.every((x) => t.includes(x)) && !weg.some((x) => t.includes(x)), t)
+    }
+    await shot('musterloesung'); c('Musterlösung wird nicht eingesetzt', (await js(`document.querySelectorAll('.morceaux [aria-pressed=true]').length`)) === 4 && !(await texte()).includes("À toi d'écrire"))
+    await button(blocks['heure-ancienne']); c('Musterlösung bleibt beim Nachbauen stehen', (await texte()).includes(modele)); await button(blocks['heure-nouvelle']); await button('Envoyer'); await says("À toi d'écrire")
+    await motion('no-preference')
   })
 
   await run('supabase', async () => {
