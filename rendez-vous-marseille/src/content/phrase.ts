@@ -32,3 +32,14 @@ export function suite(texte: string): 'glace' | 'promenade' | 'autre' {
   if (INCERTAIN.test(t) || glace === PROMENADE.test(t)) return 'autre'
   return glace ? 'glace' : 'promenade'
 }
+
+const SALUT = /^\s*(?:salut|coucou|hey|hé)(?!\p{L})/iu
+/** Großzügig: Im Zweifel gilt das passé composé als gefunden, dann bleibt der Hinweis weg */
+const PASSE_COMPOSE = /(?<!\p{L})(?:ai|as|a|avons|avez|ont|suis|es|est|sommes|êtes|sont) (?:(?:pas|rien|tout|bien|aussi|déjà|encore) )?\p{L}*(?:é|ée|és|ées|i|ie|is|ise|it|ite|u|ue|us|ues|ert|erte)(?!\p{L})/iu
+
+/** Nachricht an M. Blanc (Kapitel 2). Wie oben hält nur „court“ das Senden auf. */
+export function conseilsMot(texte: string, minimum: number): string[] {
+  const t = texte.replace(/\s+/g, ' ').trim()
+  if ((t.match(/\p{L}+/gu) ?? []).length < minimum) return ['court']
+  return [...(SALUT.test(t) ? ['salut'] : []), ...(PASSE_COMPOSE.test(t) ? [] : ['passe'])]
+}

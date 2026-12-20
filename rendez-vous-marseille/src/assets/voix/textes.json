@@ -8,5 +8,18 @@
   "chemin": "C'est facile : traverse la cour et passe devant le platane. Ensuite, prends la sortie à côté de la fontaine.",
   "chemin-simple": "Pas de problème ! Il y a deux sorties. À côté des vélos ? Non. À côté de la fontaine ? Oui !",
   "fontaine": "Une fontaine, c'est là où l'eau coule. Regarde dans la cour : il y a une tête de lion et de l'eau.",
-  "intro": "Tu participes à un échange scolaire à Marseille. Cet après-midi, tu retrouves ton amie Inès. Mais l'heure et le lieu du rendez-vous ont changé ! Inès ne le sait pas encore. Trouve la nouvelle heure. Trouve le nouveau lieu et va là-bas. Écris un message à Inès."
+  "intro": "Tu participes à un échange scolaire à Marseille. Cet après-midi, tu retrouves ton amie Inès. Mais l'heure et le lieu du rendez-vous ont changé ! Inès ne le sait pas encore. Trouve la nouvelle heure. Trouve le nouveau lieu et va là-bas. Écris un message à Inès.",
+  "c2-salut": "Salut ! Ça va ? Tu as l'air bizarre ce matin.",
+  "c2-rouge": "Non, ma trousse est rouge. Regarde, elle est là.",
+  "c2-partout": "Inès cherche sa trousse partout. C'est peut-être sa trousse ! Elle est devant le gymnase.",
+  "c2-rapport": "Attends… Hier, il y avait beaucoup de monde sur la route. Nos sacs étaient ouverts dans le coffre. Tout à coup, ma mère a freiné, et des affaires sont tombées de nos sacs. Après, j'ai vu une trousse bleue. J'ai pensé que c'était ta trousse, et j'ai mis la trousse dans ton sac.",
+  "c2-seule": "Non, j'ai vu une seule trousse. Oh là là ! Il y avait deux trousses bleues !",
+  "c2-chercher": "On ne sait pas où est ta trousse. Mais on sait où les affaires sont tombées ! Alors, où est-ce qu'on peut chercher ?",
+  "c2-valise": "Quelle valise ? On n'avait pas de valise, hier !",
+  "c2-sac": "Non, elle a cherché partout et elle n'a rien trouvé.",
+  "c2-coffre": "Mais oui ! Elle est peut-être encore là. Je n'ai pas regardé sous la couverture. J'envoie un message à ma mère !",
+  "c2-psst-bonjour": "Commence par « Bonjour Madame ». Et n'oublie pas « s'il vous plaît » !",
+  "c2-psst-vous": "Avec ma mère, dis « vous » !",
+  "c2-intro": "Hier, après le Vieux-Port, tu étais dans la voiture de la mère de Camille, avec Camille et Inès. Ce matin, tu es au collège. Tu ouvres ton sac et tu prends ta trousse. Mais… ce n'est pas ta trousse ! Trouve à qui est cette trousse. Trouve ta trousse. Explique ce qui s'est passé.",
+  "c2-freiner": "Freiner, c'est arrêter la voiture très vite."
 }

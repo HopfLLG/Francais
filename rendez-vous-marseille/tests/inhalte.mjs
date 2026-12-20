@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { ecrire, terminer, verifier } from '../src/content/message.ts'
-import { conseils, suite } from '../src/content/phrase.ts'
+import { conseils, conseilsMot, suite } from '../src/content/phrase.ts'
 
 const jeu = JSON.parse(readFileSync(new URL('../src/content/jeu.fr.json', import.meta.url), 'utf8'))
 const { noeuds, debut, reprise } = jeu.dialogue
@@ -130,3 +130,49 @@ repond('', 'autre')
 for (const key of ['glace', 'promenade', 'autre']) assert(libre.suites[key], `Antwort „${key}“ von Inès fehlt`)
 for (const key of ['court', 'raison', 'infinitif', 'apostrophe']) assert(libre.retours[key]?.texte && libre.retours[key].aide, `Rückmeldung „${key}“ fehlt`)
 console.log(`Inhalte in Ordnung: ${Object.keys(noeuds).length} Dialogknoten, ${ids.length} Satzbausteine`)
+
+// ---------- Kapitel 2 ----------
+const c2 = JSON.parse(readFileSync(new URL('../src/content/chapitre2.fr.json', import.meta.url), 'utf8'))
+let n2 = 0
+const camille = {}, repliques2 = []
+for (const [nom, d] of Object.entries(c2.dialogues)) {
+  const suivants = (n) => (n.reponses ? n.reponses.map((r) => r.vers) : [n.suite])
+  const ab = (start) => { const vus = new Set([start]); for (const id of vus) { assert(d.noeuds[id], `Kapitel 2, „${nom}“: Abschnitt „${id}“ fehlt`); for (const v of suivants(d.noeuds[id])) if (v !== null) vus.add(v) } return vus }
+  const alle = ab(d.debut)
+  assert(c2.images[d.image], `Kapitel 2, „${nom}“: Bildbeschreibung fehlt`)
+  for (const [id, n] of Object.entries(d.noeuds)) {
+    n2++
+    assert(alle.has(id), `Kapitel 2: „${id}“ ist nie erreichbar`)
+    assert(n.texte && n.aide && n.qui in c2.personnages, `Kapitel 2: „${id}“ ist unvollständig`)
+    assert((n.reponses?.length > 0) !== (n.suite !== undefined), `Kapitel 2: „${id}“ braucht entweder „reponses“ oder „suite“`)
+    assert([...ab(id)].some((x) => suivants(d.noeuds[x]).includes(null)), `Kapitel 2: Ab „${id}“ endet das Gespräch nie`)
+    if (n.qui === 'camille') camille[id] = n.voix ?? n.texte
+    repliques2.push(...(n.reponses ?? []).map((r) => r.texte))
+  }
+}
+for (const [ou, objet] of Object.entries(c2)) for (const [cle, texte] of Object.entries(objet)) {
+  if (typeof texte !== 'string' || !(ou === 'consignes' || /^consigne(Jeu|Trouve|Fini)?$/.test(cle)) || (ou === 'mot' && cle === 'consigne')) continue
+  const mots = texte.match(/[\p{L}\d-]+/gu).length
+  assert(mots <= 8, `Kapitel 2, Bedienhinweis „${ou}.${cle}“ hat ${mots} Wörter, höchstens 8 sind erlaubt`)
+}
+const actions = c2.trier.phrases.filter((x) => x.categorie === 'action').map((x) => x.id).sort()
+assert.deepEqual([...c2.ordonner.solution].sort(), actions, 'Kapitel 2: „ordonner.solution“ passt nicht zu den Ereignissen')
+assert.deepEqual([...c2.ordonner.affichage].sort(), actions, 'Kapitel 2: „ordonner.affichage“ passt nicht zu den Ereignissen')
+assert.notDeepEqual(c2.ordonner.affichage, c2.ordonner.solution, 'Kapitel 2: Die Ereignisse stehen schon in der richtigen Reihenfolge da')
+assert.equal(c2.description.phrases.filter((x) => !x.indice).length, c2.description.nombre, 'Kapitel 2: Zahl der richtigen Beschreibungen stimmt nicht')
+const tipsMot = (texte, ...expected) => assert.deepEqual(conseilsMot(texte, c2.mot.minimum), expected, texte)
+tipsMot(c2.mot.exemple)
+tipsMot('Bonjour Monsieur, Inès est en retard.', 'court')
+tipsMot("Salut Monsieur, hier la mère de Camille a freiné et des affaires sont tombées dans le coffre de la voiture.", 'salut')
+tipsMot("Bonjour Monsieur, hier il y avait beaucoup de monde sur la route et les sacs étaient ouverts dans le coffre.", 'passe')
+tipsMot("Bonjour Monsieur, j'ai trouvé la trousse d'Inès dans mon sac ce matin et elle cherchait partout sa trousse.")
+tipsMot("Bonjour Monsieur, Inès n'a pas vu sa trousse ce matin, alors elle était en retard pour le contrôle.")
+tipsMot("Bonjour Monsieur, hier la voiture freine et les affaires tombent, alors Inès cherche sa trousse partout ce matin.", 'passe')
+for (const k of ['court', 'salut', 'passe']) assert(c2.mot.retours[k]?.texte && c2.mot.retours[k].aide, `Kapitel 2: Rückmeldung „${k}“ fehlt`)
+camille['c2-intro'] = [...c2.intro.texte, ...c2.intro.missions].join(' ')
+const veraltet2 = Object.keys(camille).filter((id) => textes[id] !== camille[id])
+if (veraltet2.length) console.warn(`Hinweis, Kapitel 2: ohne passende Aufnahme, hier spricht die Gerätestimme: ${veraltet2.join(', ')}`)
+repliques2.push(...c2.classe.objets.filter((o) => o.voix).map((o) => o.texte), c2.coffre.trouve)
+const muettes2 = [...new Set(repliques2)].filter((x) => !Object.values(repliques).includes(x))
+if (muettes2.length) console.warn(`Hinweis, Kapitel 2: Spielfigur ohne Aufnahme: ${muettes2.join(' | ')}`)
+console.log(`Kapitel 2 in Ordnung: ${n2} Gesprächsabschnitte`)

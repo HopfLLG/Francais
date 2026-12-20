@@ -33,6 +33,17 @@ Alle Texte stehen in `src/content/jeu.fr.json`:
 
 Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Dialogabschnitte, unerreichbare Hinweise und Satzbausteine ohne Rückmeldung. Wer die Musterlösung selbst ändert, passt auch die Beispiele in `tests/inhalte.mjs` an.
 
+## Kapitel 2: Le mystère des deux trousses
+
+Jederzeit über „Chapitre 2“ oben erreichbar. In der Tasche liegt ein fremdes Mäppchen; die Spielenden finden heraus, wem es gehört, wo ihr eigenes ist und was passiert ist, und schreiben es einem Lehrer.
+
+- **Texte:** `src/content/chapitre2.fr.json`. Gespräche stehen in `dialogues`; `qui` nennt die Figur, `reponses` die Antworten. Statt Antworten kann `suite` den nächsten Abschnitt nennen, dann erscheint „Continuer“. `lent` lässt den nächsten Satz langsamer laufen.
+- **Ablauf:** `ETAPES` in `src/content/chapitre2.ts`. Aus dem Schritt ergibt sich auch die Ermittlungskarte im Notizbuch.
+- **Bilder:** Fehlende Bilder erscheinen als beschriftete Platzhalter (`images`). Ein fertiges Bild nach `src/assets/` legen und in `IMAGES` in `src/ui/chapitre2/Scene.tsx` eintragen.
+- **Aufnahmen:** Camille unter der Kennung des Abschnitts (`c2-…`), der Einstieg als `c2-intro`, die Spielfigur wie in Kapitel 1. Inès, Camilles Mutter und M. Blanc erscheinen nur als Text. Die Schulklingel `sonnerie.mp3` ist selbst erzeugt.
+- **Spielstand:** nur der erreichte Schritt, nur im Browser dieses Geräts, nie online. Der Text an M. Blanc wird nicht gespeichert.
+- **Schreiben:** Das Spiel hält nur Texte unter `mot.minimum` Wörtern auf und weist auf „Salut“ als Anrede und ein fehlendes passé composé hin.
+
 ## Hören und Schreiben
 
 **Hören:** Camilles Sätze sind zuerst verdeckt. Die Spielenden hören sie an, auf Wunsch langsamer, und können den Text einblenden. Es spielt fertige Aufnahmen aus `src/assets/voix/` ab, beim Spielen geht also kein Text an einen Sprachdienst. Fehlt eine Aufnahme, springt eine französische Stimme ein, die auf dem Gerät selbst läuft. Geht auch das nicht, steht der Text da.
@@ -92,9 +103,9 @@ Das Repository ist öffentlich, die Lösung ist also für Neugierige auffindbar.
 ```bash
 npm run check             # Texte, Dialogwege, Satzbausteine
 npm run lint
-npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 5 Minuten)
+npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 10 Minuten)
 ```
 
-Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort und den Start ohne Supabase ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
+Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort, den Start ohne Supabase und Kapitel 2 mit allen Fehlerwegen ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
 
 Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`. Aus den beiden Ortsbildern (`lieu-…`) entstehen dabei WebP-Dateien, weil ihre Effekte Tablets sonst ausbremsen.

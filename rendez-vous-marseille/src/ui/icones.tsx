@@ -12,3 +12,4 @@ export const IconeMain = () => <Icone><path d="M9 11.5V5a1.8 1.8 0 0 1 3.6 0v5.5
 export const IconeAstuce = () => <Icone><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z" /></Icone>
 export const IconeErreur = () => <Icone><circle cx="12" cy="12" r="9" /><path d="M9 9l6 6M15 9l-6 6" /></Icone>
 export const IconeFait = () => <Icone><path d="M5 12.5l4.5 4.5L19 7" /></Icone>
+export const IconeChapitre = () => <Icone><path d="M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13.5c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5V20" /></Icone>

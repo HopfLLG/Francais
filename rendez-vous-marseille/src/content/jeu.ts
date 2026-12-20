@@ -13,7 +13,7 @@ export type Noeud = {
 
 /** Geschützte Leerzeichen nach französischer Regel, damit „?“ oder „h 30“ nie allein in der nächsten Zeile steht.
     In der JSON-Datei genügen normale Leerzeichen. */
-const soigner = <T,>(v: T): T => {
+export const soigner = <T,>(v: T): T => {
   if (typeof v === 'string') return v.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) h (\d)/g, '$1\u00a0h\u00a0$2') as T
   if (Array.isArray(v)) return v.map(soigner) as T
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, soigner(x)])) as T

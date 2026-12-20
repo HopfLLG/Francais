@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/portrait-ines.svg'
+import { c2 } from '../content/chapitre2'
 import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
-import { suite } from '../content/phrase'
+import { conseils, suite } from '../content/phrase'
 import type { Save } from '../save/save'
 import { Aide, Cadre } from './Cadre'
 import { Astuce, Consigne, Erreur } from './Consigne'
@@ -11,12 +12,12 @@ import { Libre } from './Libre'
 import { Rendezvous } from './Rendezvous'
 import { IconeEnvoyer, IconeFait } from './icones'
 
-type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; essais: Record<string, number>; onEssai: (key: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onCour: () => void; onFinish: () => void; onRestart: () => void }
+type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; essais: Record<string, number>; onEssai: (key: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onCour: () => void; onFinish: () => void; onRestart: () => void; onChapitre2: () => void }
 const t = jeu.telephone
 const retours = t.retours as Record<string, { texte: string; indice: string; aide: string }>
 const bloc = (id: string) => t.blocs.find((b) => b.id === id)!
 
-export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEssai, chosen, onChoose, onClose, onCarnet, onCour, onFinish, onRestart }: Props) {
+export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEssai, chosen, onChoose, onClose, onCarnet, onCour, onFinish, onRestart, onChapitre2 }: Props) {
   const [problem, setProblem] = useState<{ key: string; n: number } | null>(null)
   const end = useRef<HTMLHeadingElement>(null)
   const sentNow = useRef(false)
@@ -84,10 +85,13 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
             <p lang="de">{t.libre.rappel}</p>
           </div>
           <Aide>{choix === 'glace' ? `${t.libre.aideGlacier} ${jeu.fin.aide}` : jeu.fin.aide}</Aide>
-          <button type="button" className="principal" onClick={onRestart}>{jeu.ui.nouvellePartie}</button>
+          <div className="actions">
+            <button type="button" className="principal" onClick={onChapitre2}>{c2.ui.chapitre2}</button>
+            <button type="button" className="secondaire" onClick={onRestart}>{jeu.ui.nouvellePartie}</button>
+          </div>
         </div>
       ) : envoye ? (
-        <Libre texte={phrase} onTexte={onPhrase} onEnvoyer={answer} />
+        <Libre contenu={t.libre} consigne={jeu.consignes.libre} conseiller={conseils} texte={phrase} onTexte={onPhrase} onEnvoyer={answer} />
       ) : !ready ? (
         <div className="etapes">
           <Consigne>{jeu.consignes.pasEncore}</Consigne>

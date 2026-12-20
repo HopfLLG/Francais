@@ -97,7 +97,7 @@ try {
   const c = (name, ok, info) => check(`${label}: ${name}`, ok, info)
   const size = (width, height, mobile = false, scale = 1) => Promise.all([p('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile }), p('Emulation.setTouchEmulationEnabled', { enabled: mobile })])
   const motion = (value) => p('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
-  const ready = () => until('Hof bereit', () => js(`!!document.querySelector('.champ[data-state=ready]')`))
+  const ready = () => until('Hof bereit', () => js(`!!document.querySelector('.champ[data-state=ready],.jeu--c2')`))
   const load = async (url = site_) => { site_ = url; const mark = Math.random(); await js(`window.alt=${mark}`); await p('Page.navigate', { url }); await until('neue Seite', () => js(`window.alt!==${mark}&&document.readyState==='complete'`)); await ready() }
   const fresh = async (url) => { await load(url); await js('localStorage.clear()'); await load(url) }
   const settle = () => js(`Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{}))).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))`)
@@ -308,6 +308,88 @@ try {
     cloud.mode = 'ok'; await js(`window.dispatchEvent(new Event('online'))`); await until('nachgeholt', () => row()?.hints.join() === 'heure,lieu'); c('wieder online: Stand nachgeholt', true)
     supabase.s.closeAllConnections(); supabase.s.close(); await load(); await button('Non, c').catch(() => {}); await tapSpot('gauche'); await opened('Devant le gymnase'); c('Supabase nicht erreichbar: Spiel läuft', (await saved()).position === 'gymnase')
     await motion('no-preference')
+  })
+  /* ---------- Kapitel 2 ---------- */
+  const c2 = JSON.parse(readFileSync(join(root, 'src/content/chapitre2.fr.json'), 'utf8'))
+  const phraseC2 = (id) => c2.trier.phrases.find((x) => x.id === id).texte
+  const ansicht = () => js(`txt([...document.querySelectorAll('.panneau-ui')].find(e=>!e.closest('[inert]')))`)
+  const etape = (e) => until('Schritt ' + e, () => js(`document.querySelector('.jeu--c2')?.dataset.etape===${JSON.stringify(e)}`))
+  const zeigt = (t) => until('Text ' + t, async () => (await ansicht()).includes(t))
+  const standC2 = async (e) => { await js(`localStorage.setItem('rendez-vous-marseille:chapitre2',${JSON.stringify(JSON.stringify({ etape: e, ouvert: true }))})`); await load(); await etape(e) }
+  const trieC2 = async (categorie) => { for (const x of c2.trier.phrases) { const at = await (async () => { await js(`[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)})).scrollIntoView({block:'center'})`); return js(`(()=>{const l=[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)}));const b=[...l.querySelectorAll('button')].find(b=>txt(b)===${JSON.stringify(c2.trier.categories[categorie ?? x.categorie])});const q=b.getBoundingClientRect();return {x:q.x+q.width/2,y:q.y+q.height/2}})()`) })(); await click(at.x, at.y) } }
+  const offen = () => js(`document.querySelectorAll('.mystere .rdv__verifier').length`)
+  /** Kapitel 2 ganz durchspielen. `fehler`: auch falsche Wege und alle Hilfen */
+  const playC2 = async (fehler) => {
+    await button('Chapitre 2'); await etape('intro'); await fits('c2-01-intro')
+    await button("Mener l'enquête"); await etape('classe'); await fits('c2-02-classe')
+    await button('Ouvrir la trousse'); await button('Le stylo'); await zeigt("j'écris toujours en noir"); await button('La gomme'); c('weiter erst, wenn alles angesehen ist', !(await ansicht()).includes('Continuer')); await button('La photo'); await button('Retourner la photo'); await zeigt('Pistou'); await fits('c2-03-trousse'); await button('Continuer')
+    await etape('camille'); c('Camilles Text zuerst verdeckt', !(await ansicht()).includes('bizarre')); await fits('c2-04-camille')
+    await button('Afficher le texte'); await zeigt('bizarre')
+    if (fehler) { await button("C'est ta trousse, ça"); await zeigt('ma trousse est rouge'); await button('Alors') } else await button('Regarde')
+    await zeigt('Elle est devant le gymnase'); await button("Merci, j'y vais"); await etape('ines'); await zeigt('Je suis stressée'); await fits('c2-05-ines')
+    if (fehler) { await button("C'est quoi, un contrôle"); await zeigt("C'est un test en classe") }
+    await button('Elle est comment'); await zeigt('fermeture éclair jaune'); await button('Ma trousse aussi'); await etape('description')
+    const choisir = async (...i) => { for (const x of i) await button(c2.description.phrases[x].texte) }
+    if (fehler) {
+      await button('Vérifier'); await zeigt('Choisis trois phrases'); await choisir(0, 1, 2); await button('Vérifier'); await zeigt(c2.description.phrases[1].indice); await button('Vérifier'); await zeigt(c2.description.phrases[1].aide); await button('Revoir la trousse'); await button('La photo'); await fits('c2-06-fehler'); await choisir(1, 4)
+    } else await choisir(0, 2, 4)
+    await fits('c2-06-description'); await button('Vérifier'); await etape('photo'); await button('Retourner la photo'); await fits('c2-07-photo'); await button('Montrer la photo'); await etape('pistou')
+    await until('Meldung', () => js(`txt(document.querySelector('.avis')).includes('Noté dans le carnet')`)); await button('Carnet'); c('Karte: Besitzerin geklärt, zwei Fragen offen', (await offen()) === 2 && (await ansicht()).includes('à Inès')); await fits('c2-08-carnet'); await button('Fermer')
+    await button('Continuer'); await zeigt('Demande à Camille'); await button('Continuer'); await until('Es klingelt', () => js(`window.joue.at(-1)?.ton&&/sonnerie-/.test(window.joue.at(-1).src)`)); await button('Continuer')
+    await etape('recit'); await button("J'ai trouvé la trousse d'Inès"); await zeigt('Tout à coup, ma mère a freiné'); await fits('c2-09-recit')
+    if (fehler) { await button('Tu peux répéter plus lentement'); await until('Bericht langsam', () => js(`(window.joue.at(-1)?.rate<1&&/c2-rapport/.test(window.joue.at(-1).src))||window.dit.at(-1)?.rate===0.6`)); await button('Ça veut dire quoi'); await zeigt('arrêter la voiture très vite') }
+    await button("Mais c'était la trousse"); await zeigt('une seule trousse'); await button('Continuer'); await etape('trier')
+    if (fehler) {
+      await button('Vérifier'); await zeigt(c2.trier.incomplet); await trieC2('action')
+      for (const [da, weg] of [[c2.trier.indice, c2.trier.astuce], [c2.trier.astuce, c2.trier.modele], [c2.trier.modele, c2.trier.astuce]]) { await button('Vérifier'); await zeigt(da); c('Hilfe gestaffelt: ' + da.slice(0, 20), !(await ansicht()).includes(weg)) }
+      await fits('c2-10-modell'); await button('Carnet'); await zeigt('Le récit de Camille'); await button('Fermer'); c('Zuordnung bleibt nach dem Notizbuch', (await js(`document.querySelectorAll('.tri [aria-pressed=true]').length`)) === 6)
+    }
+    await trieC2(); await fits('c2-10-trier'); await button('Vérifier'); await etape('ordonner')
+    if (fehler) {
+      for (const x of c2.ordonner.affichage) await button(phraseC2(x))
+      for (const da of [c2.ordonner.indice, c2.ordonner.astuce, c2.ordonner.modele]) { await button('Vérifier'); await zeigt(da) }
+      await fits('c2-11-modell'); for (const x of c2.ordonner.affichage) await js(`[...document.querySelectorAll('.morceaux button')].find(b=>txt(b).includes(${JSON.stringify(phraseC2(x))})).click()`)
+    }
+    for (const x of c2.ordonner.solution) await button(phraseC2(x))
+    await fits('c2-11-ordonner'); await button('Vérifier'); await etape('chercher')
+    if (fehler) { await button('Dans la valise'); await zeigt('falscher Freund'); await fits('c2-12-valise'); await button("Dans le sac d'Inès"); await zeigt('elle a cherché partout') }
+    await button('Dans le coffre'); await zeigt("J'envoie un message"); c('Karte: Vermutung erst danach', true); await button('Continuer'); await etape('mere'); await fits('c2-13-mere')
+    await button('Carnet'); c('Karte: Vermutung bleibt offen', (await offen()) === 1 && (await ansicht()).includes('Peut-être dans le coffre')); await button('Fermer')
+    if (fehler) { await button('Salut ! Ouvre le coffre'); await zeigt('Commence par'); await button('Est-ce que tu peux'); await zeigt('dis « vous »') }
+    await button('Est-ce que vous pouvez'); await zeigt('Bien sûr'); await button('Continuer'); await etape('coffre')
+    if (fehler) { await button('Le sac de sport'); await button("La bouteille d'eau"); await zeigt('Camille hat an einer Stelle') }
+    await button('La couverture'); await fits('c2-14-coffre'); await button('Ouvrir la trousse'); await zeigt('Mon stylo noir'); await button('Continuer'); await etape('mot')
+    await button('Carnet'); c('Karte: alles geklärt', (await offen()) === 0); await button('Fermer')
+    if (fehler) { await ecrire('Salut Monsieur'); await button('Envoyer'); await zeigt('Explique un peu plus'); await ecrire('Salut Monsieur, hier il y avait beaucoup de monde sur la route et les sacs étaient ouverts dans le coffre.'); await button('Envoyer'); await zeigt('Vérifie la salutation'); await zeigt('Erzähl auch, was passiert ist'); await zeigt('Envoyer quand même') }
+    await ecrire('Bonjour Monsieur, hier la mère de Camille a freiné et des affaires sont tombées. Ce matin, Inès a cherché sa trousse partout.'); await fits('c2-15-mot')
+    await button('Envoyer'); await etape('fin'); await zeigt('a cherché sa trousse partout.'); await zeigt('Je vais en parler avec Inès'); await fits('c2-16-fin')
+    c('Text wird nicht gespeichert', !(await js(`JSON.stringify(localStorage)`)).includes('Monsieur'))
+    await load(); await etape('fin'); await zeigt("n'est pas enregistré"); c('nach dem Neuladen: Kapitel 2, Text weg', true)
+  }
+  await run('chapitre2', async () => {
+    await size(1400, 900); await fresh(sans.url); await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await button('Fermer'); await closed()
+    await playC2(true)
+    await button('Chapitre 1'); await ready(); await until('Hof', () => js(`!!document.querySelector('.champ')`)); c('Kapitel 1 behält seinen Stand', (await saved()).hints.join() === 'heure')
+    await button('Chapitre 2'); await etape('fin'); c('Kapitel 2 behält seinen Stand', true)
+    await js(`document.querySelector('.barre nav button:last-child').click()`); await zeigt('Rejouer le chapitre ?'); await button('Oui, recommencer'); await etape('intro'); c('Neubeginn lässt Kapitel 1 in Ruhe', (await saved()).hints.join() === 'heure')
+    // Ohne Aufnahme und ohne Stimme steht Camilles Text da
+    tonAus = true; await parler([]); await standC2('chercher'); await button('Écouter'); await zeigt('On ne sait pas où est ta trousse'); c('ohne Ton: Text sichtbar', true); tonAus = false; await parler(VOIX)
+    // Nur Tastatur: Entdecken, Auswählen, Ordnen
+    await standC2('ordonner'); const taste = async (key, code) => { for (const type of ['keyDown', 'keyUp']) await p('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }) }
+    const vers = async (t) => { for (let i = 0; i < 40; i++) { if (await js(`document.activeElement.tagName==='BUTTON'&&txt(document.activeElement).includes(${JSON.stringify(t)})`)) return; await taste('Tab', 9) } throw new Error('Nicht per Tab erreichbar: ' + t) }
+    for (const x of c2.ordonner.solution) { await vers(phraseC2(x)); await taste('Enter', 13) }
+    await vers('Vérifier'); await taste('Enter', 13); await etape('chercher'); c('Ordnen nur mit der Tastatur', true)
+    c('Fokus auf der neuen Überschrift', await js(`document.activeElement.tagName==='H2'`))
+    c('keine Programmfehler', errors.length === 0, errors.join(' | '))
+  })
+  await run('chapitre2handy', async () => {
+    touch = true; await size(390, 844, true, 2); await fresh(sans.url); await playC2(false); touch = false
+  })
+  await run('chapitre2tablet', async () => {
+    touch = true; await size(820, 1180, true, 1); await fresh(sans.url); await playC2(true)
+    await size(1180, 820, true, 1); await js(`localStorage.clear()`); await load(); await playC2(false)
+    for (const [w, h] of [[320, 568], [844, 390]]) { await size(w, h, true, 1); for (const e of ['classe', 'ines', 'trier', 'mot', 'fin']) { await standC2(e); await fits(`c2-klein-${w}-${e}`) } }
+    touch = false
   })
   ws.close()
 } finally {

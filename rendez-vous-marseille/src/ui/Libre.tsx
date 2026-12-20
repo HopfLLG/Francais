@@ -1,16 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { jeu } from '../content/jeu'
-import { conseils } from '../content/phrase'
 import { Aide } from './Cadre'
 import { Astuce, Consigne } from './Consigne'
 import { IconeEnvoyer } from './icones'
 
-const t = jeu.telephone.libre
-const retours = t.retours as Record<string, { texte: string; aide: string }>
-type Props = { texte: string; onTexte: (texte: string) => void; onEnvoyer: () => void }
+type Contenu = Pick<typeof jeu.telephone.libre, 'titre' | 'consigne' | 'debutsTitre' | 'debuts' | 'ideesTitre' | 'idees' | 'etiquette' | 'accentsTitre' | 'accents' | 'envoyerQuandMeme' | 'minimum' | 'aide'> & { retours: object }
+type Props = {
+  contenu: Contenu
+  /** Deutscher Bedienhinweis */
+  consigne: string
+  /** Liefert Schlüssel aus `contenu.retours` */
+  conseiller: (texte: string, minimum: number) => string[]
+  texte: string
+  onTexte: (texte: string) => void
+  onEnvoyer: () => void
+  lignes?: number
+  max?: number
+  children?: ReactNode
+}
 
-/** Freie Antwort an Inès. Hinweise erscheinen einmal, danach entscheidet die Schülerin oder der Schüler selbst. */
-export function Libre({ texte, onTexte, onEnvoyer }: Props) {
+/** Freies Schreiben: Antwort an Inès, Nachricht an M. Blanc. Hinweise erscheinen einmal, danach entscheidet die Schülerin oder der Schüler selbst. */
+export function Libre({ contenu: t, consigne, conseiller, texte, onTexte, onEnvoyer, lignes = 4, max = 400, children }: Props) {
+  const retours = t.retours as Record<string, { texte: string; aide: string }>
   const id = useId()
   const champ = useRef<HTMLTextAreaElement>(null)
   const titre = useRef<HTMLHeadingElement>(null)
@@ -34,7 +45,7 @@ export function Libre({ texte, onTexte, onEnvoyer }: Props) {
     })
   }
   const send = () => {
-    const keys = malgre ? [] : conseils(texte, t.minimum)
+    const keys = malgre ? [] : conseiller(texte, t.minimum)
     if (keys.length) return setProblem((p) => ({ keys, n: (p?.n ?? 0) + 1 }))
     onEnvoyer()
   }
@@ -42,15 +53,16 @@ export function Libre({ texte, onTexte, onEnvoyer }: Props) {
   return (
     <div className="libre">
       <h3 ref={titre} tabIndex={-1}>{t.titre}</h3>
-      <Consigne>{jeu.consignes.libre}</Consigne>
+      <Consigne>{consigne}</Consigne>
       <p>{t.consigne}</p>
+      {children}
       <div className="libre__idees">
         <p><strong>{t.debutsTitre}</strong> {t.debuts.join(' · ')}</p>
         <p><strong>{t.ideesTitre}</strong> {t.idees.join(' · ')}</p>
       </div>
       <label htmlFor={id}>{t.etiquette}</label>
       {/* Ohne Autokorrektur: Auf deutschen Geräten würde sie französische Wörter verändern */}
-      <textarea id={id} ref={champ} lang="fr" rows={4} maxLength={400} value={texte} spellCheck={false} autoCorrect="off" autoComplete="off" onChange={(e) => change(e.target.value)} />
+      <textarea id={id} ref={champ} lang="fr" rows={lignes} maxLength={max} value={texte} spellCheck={false} autoCorrect="off" autoComplete="off" onChange={(e) => change(e.target.value)} />
       <div className="accents" role="group" aria-label={t.accentsTitre}>
         {t.accents.map((a) => (
           <button key={a} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => accent(a)}>{a}</button>

@@ -1,0 +1,619 @@
+{
+  "titre": "Le mystère des deux trousses",
+  "ui": {
+    "chapitre1": "Chapitre 1",
+    "chapitre2": "Chapitre 2",
+    "continuer": "Continuer",
+    "verifier": "Vérifier",
+    "image": "Image à venir :",
+    "rejouer": "Rejouer le chapitre",
+    "recommencer": "Rejouer"
+  },
+  "images": {
+    "classe": "la salle de classe",
+    "trousse-ines": "la trousse ouverte, un stylo vert, une gomme et une photo",
+    "cour": "La cour du collège avec un grand platane",
+    "gymnase": "Un gymnase avec une porte fermée, un ballon et un cône orange",
+    "photo-recto": "la photo d'un chat gris",
+    "photo-verso": "le dos de la photo avec le nom « Pistou »",
+    "voiture": "une voiture devant le collège, le coffre est fermé",
+    "coffre": "le coffre ouvert avec une couverture",
+    "coffre-trousse": "la trousse bleue sous la couverture",
+    "autocollant": "une trousse bleue avec un autocollant de chat gris"
+  },
+  "personnages": {
+    "camille": "Camille",
+    "ines": "Inès",
+    "mere": "La mère de Camille",
+    "blanc": "M. Blanc",
+    "recit": ""
+  },
+  "carte": {
+    "titre": "Le mystère",
+    "aVerifier": "À vérifier",
+    "consigne": "Lies nach, was du schon weißt.",
+    "aide": "Hier steht, was du schon herausgefunden hast. „À vérifier“ heißt: Das musst du noch prüfen. „Peut-être“ heißt „vielleicht“: Das ist nur eine Vermutung.",
+    "qui": {
+      "question": "À qui est cette trousse ?",
+      "reponse": "à Inès"
+    },
+    "quoi": {
+      "question": "Qu'est-ce qui s'est passé ?",
+      "reponse": "La voiture a freiné, des affaires sont tombées."
+    },
+    "ou": {
+      "question": "Où est ma trousse ?",
+      "piste": "Peut-être dans le coffre…",
+      "reponse": "sous la couverture, dans le coffre"
+    },
+    "rapport": "Le récit de Camille"
+  },
+  "intro": {
+    "consigne": "Lies den Auftrag und starte das Kapitel.",
+    "texte": [
+      "Hier, après le Vieux-Port, tu étais dans la voiture de la mère de Camille, avec Camille et Inès.",
+      "Ce matin, tu es au collège. Tu ouvres ton sac et tu prends ta trousse. Mais… ce n'est pas ta trousse !"
+    ],
+    "missions": [
+      "Trouve à qui est cette trousse.",
+      "Trouve ta trousse.",
+      "Explique ce qui s'est passé."
+    ],
+    "bouton": "Mener l'enquête",
+    "aide": "Gestern bist du mit Camille und Inès im Auto von Camilles Mutter nach Hause gefahren. Heute liegt ein fremdes Mäppchen in deiner Tasche. Finde heraus, wem es gehört und wo deins ist. „Mener l'enquête“ heißt „ermitteln“."
+  },
+  "classe": {
+    "titre": "Dans la salle de classe",
+    "consigne": "Öffne das Mäppchen und tippe alles an.",
+    "ouvrir": "Ouvrir la trousse",
+    "trousse": "Une trousse bleue avec une fermeture éclair jaune. Ta trousse est exactement comme ça !",
+    "objets": [
+      {
+        "id": "stylo",
+        "nom": "Le stylo",
+        "texte": "Un stylo vert ? Moi, j'écris toujours en noir !",
+        "voix": true
+      },
+      {
+        "id": "gomme",
+        "nom": "La gomme",
+        "texte": "Une gomme en forme de poisson. Elle est drôle, mais elle n'est pas à moi.",
+        "voix": true
+      },
+      {
+        "id": "photo",
+        "nom": "La photo",
+        "texte": "Une photo d'un chat gris."
+      }
+    ],
+    "aide": "„La fermeture éclair“ ist der Reißverschluss, „en forme de“ heißt „in Form von“. Sieh dir alles genau an, du brauchst es später."
+  },
+  "photo": {
+    "titre": "La photo",
+    "qui": "ines",
+    "question": "Un chat gris ? Est-ce qu'il y a un nom derrière la photo ?",
+    "consigne": "Dreh das Foto um und zeig es Inès.",
+    "retourner": "Retourner la photo",
+    "nom": "Pistou",
+    "montrer": "Montrer la photo à Inès",
+    "aide": "Inès fragt, ob hinten auf dem Foto ein Name steht. „Retourner“ heißt hier „umdrehen“."
+  },
+  "dialogues": {
+    "camille": {
+      "titre": "Dans la salle de classe",
+      "image": "classe",
+      "debut": "c2-salut",
+      "noeuds": {
+        "c2-salut": {
+          "qui": "camille",
+          "texte": "Salut ! Ça va ? Tu as l'air bizarre ce matin.",
+          "aide": "Camille findet, dass du heute komisch aussiehst. „Avoir l'air“ heißt „aussehen“.",
+          "reponses": [
+            {
+              "texte": "Regarde, ce n'est pas ma trousse !",
+              "vers": "c2-partout"
+            },
+            {
+              "texte": "C'est ta trousse, ça ?",
+              "vers": "c2-rouge"
+            }
+          ]
+        },
+        "c2-rouge": {
+          "qui": "camille",
+          "texte": "Non, ma trousse est rouge. Regarde, elle est là.",
+          "aide": "Camilles Mäppchen hat eine andere Farbe.",
+          "reponses": [
+            {
+              "texte": "Alors, c'est la trousse de qui ?",
+              "vers": "c2-partout"
+            }
+          ]
+        },
+        "c2-partout": {
+          "qui": "camille",
+          "texte": "Inès cherche sa trousse partout. C'est peut-être sa trousse ! Elle est devant le gymnase.",
+          "aide": "Camille hat eine Vermutung. „Partout“ heißt „überall“, „peut-être“ heißt „vielleicht“.",
+          "reponses": [
+            {
+              "texte": "Merci, j'y vais !",
+              "vers": null
+            }
+          ]
+        }
+      }
+    },
+    "ines": {
+      "titre": "Devant le gymnase",
+      "image": "gymnase",
+      "debut": "ines-salut",
+      "noeuds": {
+        "ines-salut": {
+          "qui": "ines",
+          "texte": "Salut ! Je suis stressée. J'étais malade la semaine dernière, alors je fais mon contrôle de maths aujourd'hui, à dix heures. Et je ne trouve plus ma trousse !",
+          "aide": "Inès war krank und schreibt heute etwas nach. Sie ist gestresst, weil ihr etwas fehlt.",
+          "reponses": [
+            {
+              "texte": "Elle est comment, ta trousse ?",
+              "vers": "ines-bleue"
+            },
+            {
+              "texte": "C'est quoi, un contrôle ?",
+              "vers": "ines-test"
+            }
+          ]
+        },
+        "ines-test": {
+          "qui": "ines",
+          "texte": "C'est un test en classe. Et moi, je n'ai pas de stylo !",
+          "aide": "„Un contrôle“ ist eine Klassenarbeit oder ein Test.",
+          "reponses": [
+            {
+              "texte": "Elle est comment, ta trousse ?",
+              "vers": "ines-bleue"
+            }
+          ]
+        },
+        "ines-bleue": {
+          "qui": "ines",
+          "texte": "Elle est bleue, avec une fermeture éclair jaune. J'ai cherché partout, mais je n'ai rien trouvé.",
+          "aide": "Inès beschreibt ihr Mäppchen. „La fermeture éclair“ ist der Reißverschluss, „ne … rien“ heißt „nichts“.",
+          "reponses": [
+            {
+              "texte": "Ma trousse aussi est bleue et jaune ! Regarde, j'ai trouvé cette trousse dans mon sac.",
+              "vers": null
+            }
+          ]
+        }
+      }
+    },
+    "pistou": {
+      "titre": "Devant le gymnase",
+      "image": "gymnase",
+      "debut": "ines-pistou",
+      "noeuds": {
+        "ines-pistou": {
+          "qui": "ines",
+          "texte": "Pistou ! C'est mon chat ! C'est ma trousse ! Merci !",
+          "aide": "Inès hat ihr Mäppchen wiedererkannt: Pistou ist ihre Katze.",
+          "suite": "ines-demande"
+        },
+        "ines-demande": {
+          "qui": "ines",
+          "texte": "Et ta trousse ? Demande à Camille. Hier, elle a rangé les sacs dans la voiture.",
+          "aide": "Inès weiß nicht, wo dein Mäppchen ist. Sie sagt dir, wen du fragen kannst und warum.",
+          "suite": "ines-sonne"
+        },
+        "ines-sonne": {
+          "qui": "ines",
+          "bruit": "sonnerie",
+          "texte": "Oh non, ça sonne ! Et la salle de maths est de l'autre côté du collège !",
+          "aide": "„Ça sonne“ heißt „es klingelt“. Inès muss jetzt schnell ans andere Ende der Schule.",
+          "suite": null
+        }
+      }
+    },
+    "recit": {
+      "titre": "Dans la cour",
+      "image": "cour",
+      "debut": "recit-cour",
+      "noeuds": {
+        "recit-cour": {
+          "qui": "recit",
+          "texte": "C'est la récréation. Camille est dans la cour.",
+          "aide": "Es ist Pause, und Camille ist auf dem Hof. Frag sie, was gestern passiert ist.",
+          "reponses": [
+            {
+              "texte": "J'ai trouvé la trousse d'Inès… dans mon sac ! Qu'est-ce qui s'est passé hier ?",
+              "vers": "c2-rapport"
+            }
+          ]
+        },
+        "c2-rapport": {
+          "qui": "camille",
+          "texte": "Attends… Hier, il y avait beaucoup de monde sur la route. Nos sacs étaient ouverts dans le coffre. Tout à coup, ma mère a freiné, et des affaires sont tombées de nos sacs. Après, j'ai vu une trousse bleue. J'ai pensé que c'était ta trousse, et j'ai mis la trousse dans ton sac.",
+          "aide": "Camille erzählt von der Autofahrt. „Le coffre“ ist der Kofferraum, „des affaires“ sind Sachen. Verstehst du etwas nicht, frag nach.",
+          "reponses": [
+            {
+              "texte": "Mais c'était la trousse d'Inès ! Tu as vu une deuxième trousse ?",
+              "vers": "c2-seule"
+            },
+            {
+              "texte": "Tu peux répéter plus lentement, s'il te plaît ?",
+              "vers": "c2-rapport",
+              "lent": true
+            },
+            {
+              "texte": "Ça veut dire quoi, freiner ?",
+              "vers": "c2-freiner"
+            }
+          ]
+        },
+        "c2-freiner": {
+          "qui": "camille",
+          "texte": "Freiner, c'est arrêter la voiture très vite.",
+          "aide": "„Freiner“ heißt „bremsen“.",
+          "reponses": [
+            {
+              "texte": "Mais c'était la trousse d'Inès ! Tu as vu une deuxième trousse ?",
+              "vers": "c2-seule"
+            },
+            {
+              "texte": "Tu peux répéter plus lentement, s'il te plaît ?",
+              "vers": "c2-rapport",
+              "lent": true
+            }
+          ]
+        },
+        "c2-seule": {
+          "qui": "camille",
+          "texte": "Non, j'ai vu une seule trousse. Oh là là ! Il y avait deux trousses bleues !",
+          "aide": "Camille merkt, dass es zwei gleiche Mäppchen gab. „Une seule“ heißt „nur eine“.",
+          "suite": null
+        }
+      }
+    },
+    "chercher": {
+      "titre": "Où chercher ?",
+      "image": "cour",
+      "debut": "c2-chercher",
+      "noeuds": {
+        "c2-chercher": {
+          "qui": "camille",
+          "texte": "On ne sait pas où est ta trousse. Mais on sait où les affaires sont tombées ! Alors, où est-ce qu'on peut chercher ?",
+          "aide": "Camille fragt, wo ihr suchen könnt. Denk daran, wo gestern die Sachen herausgefallen sind.",
+          "reponses": [
+            {
+              "texte": "Dans la valise !",
+              "vers": "c2-valise"
+            },
+            {
+              "texte": "Dans le sac d'Inès !",
+              "vers": "c2-sac"
+            },
+            {
+              "texte": "Dans le coffre !",
+              "vers": "c2-coffre"
+            }
+          ]
+        },
+        "c2-valise": {
+          "qui": "camille",
+          "texte": "Quelle valise ? On n'avait pas de valise, hier !",
+          "aide": "Camille wundert sich: Gestern hatte niemand einen Koffer dabei.",
+          "astuce": "Vorsicht, falscher Freund! „Le coffre“ ist der Teil des Autos, in den man das Gepäck legt. Denk auch an den Film mit Jannis.",
+          "reponses": [
+            {
+              "texte": "Dans le sac d'Inès !",
+              "vers": "c2-sac"
+            },
+            {
+              "texte": "Dans le coffre !",
+              "vers": "c2-coffre"
+            }
+          ]
+        },
+        "c2-sac": {
+          "qui": "camille",
+          "texte": "Non, elle a cherché partout et elle n'a rien trouvé.",
+          "aide": "Inès hat ihre Tasche schon durchsucht.",
+          "astuce": "Wo sind gestern die Sachen aus den Taschen gefallen? Sieh dir Camilles Bericht noch einmal an.",
+          "reponses": [
+            {
+              "texte": "Dans la valise !",
+              "vers": "c2-valise"
+            },
+            {
+              "texte": "Dans le coffre !",
+              "vers": "c2-coffre"
+            }
+          ]
+        },
+        "c2-coffre": {
+          "qui": "camille",
+          "texte": "Mais oui ! Elle est peut-être encore là. Je n'ai pas regardé sous la couverture. J'envoie un message à ma mère !",
+          "aide": "Camille schreibt ihrer Mutter. „La couverture“ ist die Decke, „sous“ heißt „unter“.",
+          "suite": null
+        }
+      }
+    },
+    "mere": {
+      "titre": "Devant le collège",
+      "image": "voiture",
+      "debut": "mere-bonjour",
+      "noeuds": {
+        "mere-bonjour": {
+          "qui": "mere",
+          "texte": "Bonjour ! Camille m'a envoyé un message. Qu'est-ce que vous cherchez ?",
+          "aide": "Camilles Mutter ist mit dem Auto gekommen. Erwachsene, die du kaum kennst, begrüßt du mit „Bonjour Madame“ oder „Bonjour Monsieur“ und sprichst sie mit „vous“ an.",
+          "reponses": [
+            {
+              "texte": "Salut ! Ouvre le coffre !",
+              "vers": "c2-psst-bonjour"
+            },
+            {
+              "texte": "Bonjour Madame ! Est-ce que tu peux ouvrir le coffre, s'il te plaît ?",
+              "vers": "c2-psst-vous"
+            },
+            {
+              "texte": "Bonjour Madame ! Est-ce que vous pouvez ouvrir le coffre, s'il vous plaît ?",
+              "vers": "mere-voila"
+            }
+          ]
+        },
+        "c2-psst-bonjour": {
+          "qui": "camille",
+          "texte": "Psst ! Commence par « Bonjour Madame ». Et n'oublie pas « s'il vous plaît » !",
+          "voix": "Commence par « Bonjour Madame ». Et n'oublie pas « s'il vous plaît » !",
+          "aide": "Camille flüstert dir zu, wie du höflicher anfängst.",
+          "reponses": [
+            {
+              "texte": "Bonjour Madame ! Est-ce que tu peux ouvrir le coffre, s'il te plaît ?",
+              "vers": "c2-psst-vous"
+            },
+            {
+              "texte": "Bonjour Madame ! Est-ce que vous pouvez ouvrir le coffre, s'il vous plaît ?",
+              "vers": "mere-voila"
+            }
+          ]
+        },
+        "c2-psst-vous": {
+          "qui": "camille",
+          "texte": "Psst ! Avec ma mère, dis « vous » !",
+          "voix": "Avec ma mère, dis « vous » !",
+          "aide": "Camille flüstert dir zu, dass du ihre Mutter siezen sollst.",
+          "reponses": [
+            {
+              "texte": "Salut ! Ouvre le coffre !",
+              "vers": "c2-psst-bonjour"
+            },
+            {
+              "texte": "Bonjour Madame ! Est-ce que vous pouvez ouvrir le coffre, s'il vous plaît ?",
+              "vers": "mere-voila"
+            }
+          ]
+        },
+        "mere-voila": {
+          "qui": "mere",
+          "texte": "Bien sûr ! Voilà.",
+          "aide": "Camilles Mutter öffnet den Kofferraum.",
+          "suite": null
+        }
+      }
+    }
+  },
+  "consignes": {
+    "ecouter": "Höre Camille zu. Wähle dann eine Antwort.",
+    "ecouterSuite": "Höre Camille zu. Tippe dann auf „Continuer“.",
+    "lire": "Lies den Satz. Wähle dann eine Antwort.",
+    "lireSuite": "Lies den Satz. Tippe dann auf „Continuer“."
+  },
+  "description": {
+    "titre": "Qu'est-ce qu'il y a dans la trousse ?",
+    "consigne": "Wähle die drei Sätze, die stimmen.",
+    "nombre": 3,
+    "phrases": [
+      {
+        "texte": "Dedans, il y a un stylo vert."
+      },
+      {
+        "texte": "Il y a une photo d'un chien.",
+        "indice": "Sieh dir das Foto noch einmal an.",
+        "aide": "Welches Tier siehst du auf dem Foto? „Un chien“ ist ein Hund."
+      },
+      {
+        "texte": "Il y a une gomme en forme de poisson."
+      },
+      {
+        "texte": "Il y a un stylo noir.",
+        "indice": "Sieh noch einmal in das Mäppchen.",
+        "aide": "Welche Farbe hat der Stift? „Noir“ heißt „schwarz“."
+      },
+      {
+        "texte": "Il y a une photo d'un chat gris."
+      }
+    ],
+    "revoir": "Revoir la trousse",
+    "cacher": "Fermer la trousse",
+    "faux": "Ce n'est pas tout à fait ça.",
+    "incomplet": "Choisis trois phrases.",
+    "incompletAide": "Es fehlt noch etwas: Drei Sätze passen zu dem Mäppchen.",
+    "aide": "„Dedans“ heißt „darin“, „en forme de“ heißt „in Form von“. Wähle nur Sätze, die zu dem fremden Mäppchen passen."
+  },
+  "trier": {
+    "titre": "Comment c'était ? Qu'est-ce qui s'est passé ?",
+    "consigne": "Wie war es? Was ist passiert? Ordne zu.",
+    "categories": {
+      "etat": "Comment c'était ?",
+      "action": "Qu'est-ce qui s'est passé ?"
+    },
+    "phrases": [
+      {
+        "id": "freiner",
+        "texte": "Tout à coup, la mère de Camille a freiné.",
+        "categorie": "action"
+      },
+      {
+        "id": "monde",
+        "texte": "Il y avait beaucoup de monde sur la route.",
+        "categorie": "etat"
+      },
+      {
+        "id": "voir",
+        "texte": "Camille a vu une trousse bleue.",
+        "categorie": "action"
+      },
+      {
+        "id": "ouverts",
+        "texte": "Les sacs étaient ouverts dans le coffre.",
+        "categorie": "etat"
+      },
+      {
+        "id": "mettre",
+        "texte": "Elle a mis la trousse dans le mauvais sac.",
+        "categorie": "action"
+      },
+      {
+        "id": "tomber",
+        "texte": "Des affaires sont tombées des sacs.",
+        "categorie": "action"
+      }
+    ],
+    "incomplet": "Il manque encore une réponse.",
+    "incompletAide": "Ordne erst alle sechs Sätze zu.",
+    "faux": "Ce n'est pas encore ça.",
+    "indice": "Was war schon so, bevor etwas passierte?",
+    "astuce": "Wie es war, steht hier im imparfait, zum Beispiel „étaient“. Was dann passierte, steht im passé composé, zum Beispiel „a freiné“.",
+    "modele": "So passen die Sätze zusammen. Ordne sie jetzt selbst zu.",
+    "aide": "„Comment c'était ?“ fragt nach den Umständen: Wie war es? „Qu'est-ce qui s'est passé ?“ fragt nach den Ereignissen: Was ist passiert?"
+  },
+  "ordonner": {
+    "titre": "Dans quel ordre ?",
+    "consigne": "Bringe die vier Ereignisse in die richtige Reihenfolge.",
+    "affichage": [
+      "mettre",
+      "tomber",
+      "freiner",
+      "voir"
+    ],
+    "solution": [
+      "freiner",
+      "tomber",
+      "voir",
+      "mettre"
+    ],
+    "incomplet": "Choisis les quatre phrases.",
+    "incompletAide": "Tippe alle vier Sätze nacheinander an.",
+    "faux": "Les phrases ne sont pas encore dans le bon ordre.",
+    "indice": "Womit fing alles an? Achte auf „tout à coup“.",
+    "astuce": "Camille sieht das Mäppchen erst, nachdem Sachen herausgefallen sind.",
+    "modele": "Das ist die richtige Reihenfolge. Baue sie jetzt selbst nach.",
+    "aide": "Tippe zuerst an, was als Erstes passiert ist. Tippst du einen Satz noch einmal an, verschwindet seine Nummer wieder."
+  },
+  "coffre": {
+    "titre": "Dans le coffre",
+    "consigne": "Sieh dich im Kofferraum genau um.",
+    "consigneTrouve": "Öffne das Mäppchen.",
+    "texte": "Le coffre est ouvert. Tu ne vois pas ta trousse.",
+    "objets": [
+      {
+        "id": "sac",
+        "nom": "Le sac de sport",
+        "texte": "Il est vide."
+      },
+      {
+        "id": "couverture",
+        "nom": "La couverture",
+        "texte": "Sous la couverture, il y a une trousse bleue avec une fermeture éclair jaune !"
+      },
+      {
+        "id": "bouteille",
+        "nom": "La bouteille d'eau",
+        "texte": "Non, ce n'est pas ça."
+      }
+    ],
+    "astuce": "Camille hat an einer Stelle nicht nachgesehen. „La couverture“ ist die Decke.",
+    "ouvrir": "Ouvrir la trousse",
+    "trouve": "Mon stylo noir ! Cette fois, c'est ma trousse. Merci beaucoup, Madame !",
+    "aide": "Dein Mäppchen ist nicht sofort zu sehen. Tippe die Sachen im Kofferraum an. „Vide“ heißt „leer“.",
+    "consigneFini": "Tippe auf „Continuer“."
+  },
+  "mot": {
+    "messageInes": "Je suis arrivée en retard au contrôle, et M. Blanc m'a demandé pourquoi. Tu peux lui écrire un mot ? Toi, tu sais ce qui s'est passé !",
+    "consigneJeu": "Erkläre Monsieur Blanc, was passiert ist.",
+    "faits": "Les faits",
+    "titre": "Un mot pour M. Blanc",
+    "consigne": "Écris trois ou quatre phrases. Raconte ce qui s'est passé dans la voiture et explique pourquoi Inès est arrivée en retard.",
+    "debutsTitre": "Pour commencer :",
+    "debuts": [
+      "Bonjour Monsieur,",
+      "Hier, nos sacs…",
+      "Tout à coup, …",
+      "Ce matin, Inès…"
+    ],
+    "ideesTitre": "Des idées :",
+    "idees": [
+      "le coffre",
+      "freiner",
+      "deux trousses bleues",
+      "chercher partout"
+    ],
+    "etiquette": "Ton message",
+    "accentsTitre": "Lettres avec accent",
+    "accents": [
+      "é",
+      "è",
+      "ê",
+      "à",
+      "â",
+      "ç",
+      "î",
+      "ô",
+      "ù",
+      "œ"
+    ],
+    "envoyerQuandMeme": "Envoyer quand même",
+    "minimum": 15,
+    "aide": "Inès kam zu spät zur Arbeit, und ihr Lehrer möchte den Grund wissen. „Un mot“ ist hier eine kurze Nachricht. Erzähl ihm, was gestern im Auto passiert ist und warum Inès heute so lange suchen musste.",
+    "retours": {
+      "court": {
+        "texte": "Explique un peu plus.",
+        "aide": "Das ist noch zu kurz. Erzähl genauer, was passiert ist."
+      },
+      "salut": {
+        "texte": "Vérifie la salutation.",
+        "aide": "Einen Lehrer begrüßt man nicht mit „Salut“."
+      },
+      "passe": {
+        "texte": "Qu'est-ce qui s'est passé ?",
+        "aide": "Erzähl auch, was passiert ist, zum Beispiel mit „a freiné“ oder „sont tombées“."
+      }
+    },
+    "reponse": "Merci pour ton message. Je vais en parler avec Inès.",
+    "perdu": "(Ton message n'est pas enregistré.)",
+    "exempleTitre": "Compare avec un exemple",
+    "exemple": "Bonjour Monsieur,\nHier, nos sacs étaient ouverts dans le coffre de la voiture. Tout à coup, la mère de Camille a freiné, et des affaires sont tombées. Camille a mis la trousse d'Inès dans mon sac. Ce matin, Inès a cherché sa trousse partout. La salle de maths était loin, et elle est arrivée en retard.\nMerci et au revoir !",
+    "comparer": [
+      "Hast du Monsieur Blanc höflich begrüßt?",
+      "Steht im imparfait, wie es war, und im passé composé, was passiert ist?",
+      "Versteht man, warum Inès zu spät kam?"
+    ],
+    "rappel": "Das Spiel hat deinen Text nicht vollständig geprüft und speichert ihn nicht. Möchtest du eine Rückmeldung, zeig ihn Mme Hopf, bevor du das Spiel schließt.",
+    "titreScene": "Un message d'Inès"
+  },
+  "fin": {
+    "consigne": "Vergleiche deinen Text mit dem Beispiel.",
+    "titre": "Bravo, mystère résolu !",
+    "texte": "Inès a sa trousse, et toi aussi. Maintenant, il y a un autocollant de chat gris sur la trousse d'Inès.",
+    "ines": "Regarde : un chat gris ! Maintenant, c'est facile. Vive Pistou !",
+    "aide": "Geschafft! Inès hat einen Katzenaufkleber auf ihr Mäppchen geklebt, jetzt kann man die beiden unterscheiden. Spielt nach dir jemand anderes an diesem Gerät, tippe auf „Rejouer le chapitre“."
+  },
+  "nouvelle": {
+    "titre": "Rejouer le chapitre ?",
+    "consigne": "Möchtest du Kapitel 2 neu beginnen?",
+    "texte": "Ta progression dans ce chapitre sera effacée.",
+    "oui": "Oui, recommencer",
+    "non": "Non, continuer",
+    "aide": "Dein Stand in Kapitel 2 und dein Text werden gelöscht. Kapitel 1 bleibt, wie es ist."
+  }
+}
