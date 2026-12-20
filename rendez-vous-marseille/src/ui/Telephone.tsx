@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/portrait-ines.svg'
-import { c2 } from '../content/chapitre2'
+import { nomChapitre } from '../content/commun'
 import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
 import { conseils, suite } from '../content/phrase'
@@ -86,7 +86,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
           </div>
           <Aide>{choix === 'glace' ? `${t.libre.aideGlacier} ${jeu.fin.aide}` : jeu.fin.aide}</Aide>
           <div className="actions">
-            <button type="button" className="principal" onClick={onChapitre2}>{c2.ui.chapitre2}</button>
+            <button type="button" className="principal" onClick={onChapitre2}>{nomChapitre(2)}</button>
             <button type="button" className="secondaire" onClick={onRestart}>{jeu.ui.nouvellePartie}</button>
           </div>
         </div>

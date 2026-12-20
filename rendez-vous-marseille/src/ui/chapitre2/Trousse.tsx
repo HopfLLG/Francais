@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { direJoueur } from '../../audio/joueur'
 import { c2 } from '../../content/chapitre2'
+import { commun } from '../../content/commun'
 import { Aide } from '../Cadre'
-import { Astuce, Consigne, Erreur } from '../Consigne'
-import { Personne } from './Gespraech'
+import { Choisir } from '../commun/Choisir'
+import { Personne } from '../commun/Personne'
+import { Astuce, Consigne } from '../Consigne'
 import { Image, Scene } from './Scene'
 
 const t = c2.classe
@@ -53,7 +55,7 @@ export function Classe({ onFini }: { onFini: () => void }) {
       {ouverte
         ? <Objets onVu={(id) => setVus((v) => (v.includes(id) ? v : [...v, id]))} />
         : <div className="actions"><button type="button" className="principal" onClick={() => setOuverte(true)}>{t.ouvrir}</button></div>}
-      {vus.length === t.objets.length && <div className="actions"><button type="button" className="principal" onClick={onFini}>{c2.ui.continuer}</button></div>}
+      {vus.length === t.objets.length && <div className="actions"><button type="button" className="principal" onClick={onFini}>{commun.ui.continuer}</button></div>}
       <Aide>{t.aide}</Aide>
     </Scene>
   )
@@ -61,44 +63,11 @@ export function Classe({ onFini }: { onFini: () => void }) {
 
 export function Description({ onFini }: { onFini: () => void }) {
   const d = c2.description
-  const [choix, setChoix] = useState<string[]>([])
   const [revoir, setRevoir] = useState(false)
-  const [faux, setFaux] = useState(0)
-  const [probleme, setProbleme] = useState<{ type: 'faux' | 'incomplet'; n: number } | null>(null)
-  const basculer = (texte: string) => {
-    setProbleme(null)
-    setChoix((c) => (c.includes(texte) ? c.filter((x) => x !== texte) : [...c, texte]))
-  }
-  const erreurs = d.phrases.filter((p) => p.indice && choix.includes(p.texte))
-  const verifier = () => {
-    if (!erreurs.length && choix.length === d.nombre) return onFini()
-    if (erreurs.length) setFaux(faux + 1)
-    setProbleme((p) => ({ type: erreurs.length ? 'faux' : 'incomplet', n: (p?.n ?? 0) + 1 }))
-  }
   return (
-    <Scene titre={d.titre} image="gymnase">
-      <Consigne>{d.consigne}</Consigne>
-      <ul className="morceaux morceaux--lignes">
-        {d.phrases.map((p) => (
-          <li key={p.texte}><button type="button" aria-pressed={choix.includes(p.texte)} onClick={() => basculer(p.texte)}>{p.texte}</button></li>
-        ))}
-      </ul>
-      <div role="alert">
-        {probleme?.type === 'incomplet' && <Astuce key={probleme.n}><p>{d.incomplet}</p><p lang="de">{d.incompletAide}</p></Astuce>}
-        {probleme?.type === 'faux' && (
-          <div key={probleme.n}>
-            <Erreur>{d.faux}</Erreur>
-            <Astuce>{erreurs.map((p) => <p lang="de" key={p.texte}>{faux > 1 ? p.aide : p.indice}</p>)}</Astuce>
-          </div>
-        )}
-      </div>
-      <div className="actions">
-        <button type="button" className="principal" onClick={verifier}>{c2.ui.verifier}</button>
-        <button type="button" className="secondaire" aria-expanded={revoir} onClick={() => setRevoir(!revoir)}>{revoir ? d.cacher : d.revoir}</button>
-      </div>
+    <Choisir t={d} image={<Image id="gymnase" />} onFini={onFini} actions={<button type="button" className="secondaire" aria-expanded={revoir} onClick={() => setRevoir(!revoir)}>{revoir ? d.cacher : d.revoir}</button>}>
       {revoir && <Objets />}
-      <Aide>{d.aide}</Aide>
-    </Scene>
+    </Choisir>
   )
 }
 
@@ -140,7 +109,7 @@ export function Coffre({ onFini }: { onFini: () => void }) {
       {!trouvee && new Set(vus).size === d.objets.length - 1 && <Astuce><p lang="de">{d.astuce}</p></Astuce>}
       <div className="actions">
         {ouverte
-          ? <button type="button" className="principal" onClick={onFini}>{c2.ui.continuer}</button>
+          ? <button type="button" className="principal" onClick={onFini}>{commun.ui.continuer}</button>
           : trouvee && <button type="button" className="principal" onClick={() => { setOuverte(true); direJoueur(d.trouve) }}>{d.ouvrir}</button>}
       </div>
       <Aide>{d.aide}</Aide>

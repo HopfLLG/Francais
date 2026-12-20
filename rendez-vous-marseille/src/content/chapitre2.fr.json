@@ -1,14 +1,5 @@
 {
   "titre": "Le mystère des deux trousses",
-  "ui": {
-    "chapitre1": "Chapitre 1",
-    "chapitre2": "Chapitre 2",
-    "continuer": "Continuer",
-    "verifier": "Vérifier",
-    "image": "Image à venir :",
-    "rejouer": "Rejouer le chapitre",
-    "recommencer": "Rejouer"
-  },
   "images": {
     "classe": "la salle de classe",
     "trousse-ines": "la trousse ouverte, un stylo vert, une gomme et une photo",
@@ -20,13 +11,6 @@
     "coffre": "le coffre ouvert avec une couverture",
     "coffre-trousse": "la trousse bleue sous la couverture",
     "autocollant": "une trousse bleue avec un autocollant de chat gris"
-  },
-  "personnages": {
-    "camille": "Camille",
-    "ines": "Inès",
-    "mere": "La mère de Camille",
-    "blanc": "M. Blanc",
-    "recit": ""
   },
   "carte": {
     "titre": "Le mystère",
@@ -401,12 +385,6 @@
         }
       }
     }
-  },
-  "consignes": {
-    "ecouter": "Höre Camille zu. Wähle dann eine Antwort.",
-    "ecouterSuite": "Höre Camille zu. Tippe dann auf „Continuer“.",
-    "lire": "Lies den Satz. Wähle dann eine Antwort.",
-    "lireSuite": "Lies den Satz. Tippe dann auf „Continuer“."
   },
   "description": {
     "titre": "Qu'est-ce qu'il y a dans la trousse ?",

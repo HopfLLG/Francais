@@ -3,7 +3,7 @@ import ciel from '../../assets/ciel.svg'
 import facades from '../../assets/facades.svg'
 import platane from '../../assets/platane.svg'
 import { c2, type ImageC2 } from '../../content/chapitre2'
-import { Cadre } from '../Cadre'
+import { Scene as Cadre, Visuel } from '../commun/Scene'
 import { IMAGES } from './images'
 
 export function Image({ id }: { id: ImageC2 }) {
@@ -14,17 +14,7 @@ export function Image({ id }: { id: ImageC2 }) {
         <img src={ciel} alt="" /><img src={facades} alt="" /><img className="scene__platane" src={platane} alt="" />
       </div>
     )
-  const src = IMAGES[id]
-  if (src) return <img className="scene__photo" src={src} alt={texte} />
-  return <p className="ebauche"><span>{c2.ui.image}</span> {texte}</p>
+  return <Visuel src={IMAGES[id]} texte={texte} />
 }
 
-/** Bild des Ortes und daneben (auf kleinen Displays darunter) alles, was zu tun ist */
-export function Scene({ titre, image, className = '', children }: { titre: string; image: ImageC2; className?: string; children: ReactNode }) {
-  return (
-    <Cadre titre={titre} className={`scene ${className}`}>
-      <div className="scene__image"><Image id={image} /></div>
-      <div className="scene__texte">{children}</div>
-    </Cadre>
-  )
-}
+export const Scene = ({ image, ...reste }: { titre: string; image: ImageC2; className?: string; children: ReactNode }) => <Cadre image={<Image id={image} />} {...reste} />

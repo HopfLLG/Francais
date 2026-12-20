@@ -1,0 +1,32 @@
+{
+  "ui": {
+    "chapitre": "Chapitre",
+    "chapitres": "Chapitres",
+    "continuer": "Continuer",
+    "verifier": "Vérifier",
+    "image": "Image à venir :",
+    "rejouer": "Rejouer le chapitre",
+    "recommencer": "Rejouer"
+  },
+  "chapitres": {
+    "titre": "Quel chapitre ?",
+    "consigne": "Wähle ein Kapitel. Dein Stand bleibt erhalten.",
+    "ici": "Tu es ici",
+    "aide": "Du kannst jederzeit zwischen den Kapiteln wechseln. Jedes Kapitel merkt sich auf diesem Gerät, wie weit du bist."
+  },
+  "personnages": {
+    "camille": "Camille",
+    "ines": "Inès",
+    "mere": "La mère de Camille",
+    "blanc": "M. Blanc",
+    "opa": "Opa",
+    "moi": "",
+    "recit": ""
+  },
+  "consignes": {
+    "ecouter": "Höre Camille zu. Wähle dann eine Antwort.",
+    "ecouterSuite": "Höre Camille zu. Tippe dann auf „Continuer“.",
+    "lire": "Lies den Satz. Wähle dann eine Antwort.",
+    "lireSuite": "Lies den Satz. Tippe dann auf „Continuer“."
+  }
+}

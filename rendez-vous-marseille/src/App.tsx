@@ -3,13 +3,16 @@ import gymnase from './assets/lieu-gymnase.webp'
 import place from './assets/lieu-place.webp'
 import { taireJoueur } from './audio/joueur'
 import { basculerMusique, useMusique } from './audio/musique'
-import { c2 } from './content/chapitre2'
+import type { Article } from './content/chapitre3'
+import { commun, type NumeroChapitre } from './content/commun'
 import { jeu, type Endroit, type Indice } from './content/jeu'
 import type { Cour } from './game/cour'
 import { readCloud, retryWhenOnline, writeCloud } from './save/cloud'
-import { readC2, writeC2, type SaveC2 } from './save/chapitre2'
+import { readC2, readC3, writeChapitre } from './save/chapitres'
 import { NEW_SAVE, readLocal, writeLocal, type Save } from './save/save'
 import { Chapitre2 } from './ui/chapitre2/Chapitre2'
+import { Chapitre3 } from './ui/chapitre3/Chapitre3'
+import { Chapitres } from './ui/commun/Chapitres'
 import { Champ } from './ui/Champ'
 import { Carnet } from './ui/Carnet'
 import { Dialogue } from './ui/Dialogue'
@@ -19,17 +22,28 @@ import { Telephone } from './ui/Telephone'
 import { tropTot, useGarde } from './ui/garde'
 import { IconeCarnet, IconeChapitre, IconeMusique, IconeNouvelle, IconeTelephone } from './ui/icones'
 
-type Panel = 'intro' | 'panneau' | 'camille' | 'carnet' | 'telephone' | 'nouvelle'
+type Panel = 'intro' | 'panneau' | 'camille' | 'carnet' | 'telephone' | 'chapitres' | 'nouvelle'
 
 export default function App() {
   const [save, setSave] = useState<Save | null>(readLocal)
   const [chapitre2, setChapitre2] = useState(readC2)
-  // Nur für diese Sitzung: Der Text an M. Blanc wird nirgends gespeichert
+  const [chapitre3, setChapitre3] = useState(readC3)
+  // Nur für diese Sitzung: Die Texte an M. Blanc und für den Blog werden nirgends gespeichert
   const [mot, setMot] = useState('')
-  const changer = useCallback((next: SaveC2) => {
+  const [article, setArticle] = useState<Article>({ sujet: null, texte: '' })
+  const changer2 = (next: typeof chapitre2) => {
     setChapitre2(next)
-    writeC2(next)
-  }, [])
+    writeChapitre(2, next)
+  }
+  const changer3 = (next: typeof chapitre3) => {
+    setChapitre3(next)
+    writeChapitre(3, next)
+  }
+  const aller = (n: NumeroChapitre) => {
+    taireJoueur()
+    if (chapitre2.ouvert !== (n === 2)) changer2({ ...chapitre2, ouvert: n === 2 })
+    if (chapitre3.ouvert !== (n === 3)) changer3({ ...chapitre3, ouvert: n === 3 })
+  }
   // Ohne lokalen Stand einmal nachsehen, ob die Sitzung online einen hat
   useEffect(() => {
     if (save) return
@@ -39,14 +53,16 @@ export default function App() {
       alive = false
     }
   }, [save])
+  if (chapitre3.ouvert)
+    return <Chapitre3 etape={chapitre3.etape} onEtape={(etape) => changer3({ etape, ouvert: true })} article={article} onArticle={setArticle} onChapitre={aller} />
   if (chapitre2.ouvert)
-    return <Chapitre2 etape={chapitre2.etape} onEtape={(etape) => changer({ etape, ouvert: true })} mot={mot} onMot={setMot} onChapitre1={() => changer({ ...chapitre2, ouvert: false })} />
-  return save ? <Jeu initial={save} onChapitre2={(actuel) => { setSave(actuel); changer({ ...chapitre2, ouvert: true }) }} /> : <p className="attente" role="status">{jeu.ui.chargement}</p>
+    return <Chapitre2 etape={chapitre2.etape} onEtape={(etape) => changer2({ etape, ouvert: true })} mot={mot} onMot={setMot} onChapitre={aller} />
+  return save ? <Jeu initial={save} onChapitre={(n, actuel) => { setSave(actuel); aller(n) }} /> : <p className="attente" role="status">{jeu.ui.chargement}</p>
 }
 
 const isNew = (s: Save) => s.position === 'depart' && s.hints.length === 0 && !s.finished
 
-function Jeu({ initial, onChapitre2 }: { initial: Save; onChapitre2: (actuel: Save) => void }) {
+function Jeu({ initial, onChapitre }: { initial: Save; onChapitre: (n: NumeroChapitre, actuel: Save) => void }) {
   const [save, setSave] = useState(initial)
   const [panel, setPanel] = useState<Panel | null>(isNew(initial) ? 'intro' : null)
   const [online, setOnline] = useState(false)
@@ -158,10 +174,9 @@ function Jeu({ initial, onChapitre2 }: { initial: Save; onChapitre2: (actuel: Sa
     return () => window.removeEventListener('keydown', onKey)
   }, [panel, close])
 
-  const chapitre2 = () => {
+  const partir = (n: NumeroChapitre) => {
     errand.current++
-    taireJoueur()
-    onChapitre2(save)
+    onChapitre(n, save)
   }
 
   const tool = (id: Panel, label: string, icon: React.ReactNode, extra?: React.ReactNode) => (
@@ -179,7 +194,7 @@ function Jeu({ initial, onChapitre2 }: { initial: Save; onChapitre2: (actuel: Sa
           {tool('carnet', jeu.ui.carnet, <IconeCarnet />, save.hints.length > 0 && <span className="compte">{save.hints.length}</span>)}
           {tool('telephone', jeu.ui.telephone, <IconeTelephone />)}
           <button type="button" className="outil outil--icone" aria-pressed={musique} title={musique ? jeu.ui.couperMusique : jeu.ui.mettreMusique} onClick={basculerMusique}><IconeMusique active={musique} /><span className="lecteur">{jeu.ui.musique}</span></button>
-          <button type="button" className="outil" onClick={chapitre2}><IconeChapitre /><span className="outil__nom">{c2.ui.chapitre2}</span></button>
+          {tool('chapitres', commun.ui.chapitres, <IconeChapitre />)}
           {tool('nouvelle', jeu.ui.nouvellePartie, <IconeNouvelle />)}
         </nav>
       </header>
@@ -192,8 +207,9 @@ function Jeu({ initial, onChapitre2 }: { initial: Save; onChapitre2: (actuel: Sa
             {view === 'camille' && <Dialogue hints={save.hints} texteVisible={texteVisible} onTexteVisible={setTexteVisible} onLearn={learn} onClose={close} />}
             {view === 'carnet' && <Carnet hints={save.hints} onClose={close} onCour={away ? back : close} />}
             {view === 'telephone' && (
-              <Telephone save={save} essais={essais} onEssai={(key) => setEssais((e) => ({ ...e, [key]: (e[key] ?? 0) + 1 }))} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onCour={away ? back : close} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} onChapitre2={chapitre2} />
+              <Telephone save={save} essais={essais} onEssai={(key) => setEssais((e) => ({ ...e, [key]: (e[key] ?? 0) + 1 }))} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onCour={away ? back : close} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} onChapitre2={() => partir(2)} />
             )}
+            {view === 'chapitres' && <Chapitres actuel={1} onAller={partir} onClose={close} />}
             {view === 'nouvelle' && <Nouvelle onYes={restart} onClose={close} />}
             {view === 'lieu' && away && <Lieu lieu={away} detours={detours} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}
           </div>

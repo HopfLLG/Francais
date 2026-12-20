@@ -1,9 +1,10 @@
 import { c2, texteDe } from '../../content/chapitre2'
+import { commun, nomChapitre } from '../../content/commun'
 import { conseilsMot } from '../../content/phrase'
 import { Aide } from '../Cadre'
+import { Personne } from '../commun/Personne'
 import { Consigne } from '../Consigne'
 import { Libre } from '../Libre'
-import { Personne } from './Gespraech'
 import { Scene } from './Scene'
 
 const t = c2.mot
@@ -23,7 +24,7 @@ export function Mot({ texte, onTexte, onFini }: { texte: string; onTexte: (texte
   )
 }
 
-export function Fin({ texte, onRejouer, onChapitre1 }: { texte: string; onRejouer: () => void; onChapitre1: () => void }) {
+export function Fin({ texte, onRejouer, onChapitre3 }: { texte: string; onRejouer: () => void; onChapitre3: () => void }) {
   const f = c2.fin
   return (
     <Scene titre={f.titre} image="autocollant" className="scene--large">
@@ -43,8 +44,8 @@ export function Fin({ texte, onRejouer, onChapitre1 }: { texte: string; onRejoue
       <Personne qui="ines" />
       <p className="bulle bulle--recue">{f.ines}</p>
       <div className="actions">
-        <button type="button" className="principal" onClick={onRejouer}>{c2.ui.rejouer}</button>
-        <button type="button" className="secondaire" onClick={onChapitre1}>{c2.ui.chapitre1}</button>
+        <button type="button" className="principal" onClick={onChapitre3}>{nomChapitre(3)}</button>
+        <button type="button" className="secondaire" onClick={onRejouer}>{commun.ui.rejouer}</button>
       </div>
       <Aide>{f.aide}</Aide>
     </Scene>

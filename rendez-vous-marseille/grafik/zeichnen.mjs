@@ -564,6 +564,7 @@ for (const i of [1, 2]) { const s = joueur(i === 2); save(`joueur-${i}`, [10, 0,
 }
 
 /* ========== 9. Porträts ========== */
+let figurInes, figurMutter // für das Essen in Kapitel 3 noch einmal gebraucht
 const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 24, 20]].map(([a, b, c, d]) => rRund(x + a * k, y + b * k, c * k, d * k, 'wolke', 0)).join('')
 { // Camille, dieselbe Zeichnung wie im Hof
   knetSeed = 7; teilNr = 0
@@ -585,6 +586,7 @@ const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 
   f += teil(links, 'haar3', 14, 2) + straehne('M80 76C81 98 78 118 77 138M86 94C88 110 87 126 83 141') + teil(rechts, 'haar3', 14, 2) + straehne('M155 74C154 88 156 100 156 111')
   f += teil('M80 74C73 32 98 14 120 14C146 14 163 34 156 74Q155 80 151 75C149 58 140 50 130 42C118 57 100 63 86 75Q81 80 80 74Z', 'haar3', 20, 1.5) + straehne('M129 38C114 48 98 54 87 64M124 28C108 34 94 44 86 54M136 40C146 48 151 56 154 66M134 28C146 34 154 44 156 54') + glanz(104, 27, 17, 6, -24, 0.5)
   f += group(rBlock(-9, -3.5, 18, 7, 3, 'rouge', { k: 2, tief: 1 }), 'translate(146 50) rotate(52)')
+  figurInes = f
   let s = rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="56" cy="50" r="90" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(48, 74, 1)
   // Meer und Segelboot
   s += rect(0, 206, 320, 114, ton('bleu'), 0) + rRolle('M-6 208H326', 7, 'eau', 0) + rRolle('M8 236q12 7 24 0M262 246q12 7 24 0M20 268q10 6 20 0', 4, 'eau', 1)
@@ -842,6 +844,7 @@ const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 
     for (const x of [83, 153]) f += rRund(x, 91, 5, 7, 'haut1', 0.3) + `<circle cx="${x}" cy="106" r="7" fill="none" stroke="#8a5a14" stroke-width="3.4" opacity=".5"/><circle cx="${x - 0.4}" cy="105.4" r="7" fill="none" stroke="${TON.jaune[0]}" stroke-width="2.6"/>`
     f += gesicht('haut1', 'haar1', '#5a3420', true) + '<path d="M99 92Q95 98 98 104M137 92Q141 98 138 104" fill="none" stroke="#6b3524" stroke-width="1.3" stroke-linecap="round" opacity=".3"/>'
     f += teil('M82 68C80 38 98 28 118 28C138 28 156 38 154 68C146 52 134 47 118 47C102 47 90 52 82 68Z', 'haar1', 12, 1) + teil('M80 54C88 32 102 25 118 25C134 25 148 32 156 54L151 61C143 45 132 39 118 39C104 39 93 45 85 61Z', 'jaune', 8, 1.5) + rRolle('M100 37Q104 33 108 32M128 32Q134 33 138 37', 2.6, 'orange', 0.3)
+    figurMutter = f
     portraet('portrait-mere', rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="262" cy="56" r="96" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(50, 70, 0.9) + rBlock(-24, 190, 92, 150, 12, 'mur', { k: 8 }) + rBlock(-30, 178, 106, 18, 7, 'creme', { k: 5, tief: 5 }) + rBlock(262, 190, 92, 150, 12, 'mur', { k: 8 }) + rBlock(254, 178, 106, 18, 7, 'creme', { k: 5, tief: 5 }), f, 'translate(-55 30) scale(1.82)')
   }
   { // M. Blanc: graues Haar, Brille, Schnurrbart, vor der Tafel
@@ -857,6 +860,171 @@ const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 
     f += teil('M118 92.5C110 89 102 92 98 99C106 102 113 101 118 97.5C123 101 130 102 138 99C134 92 126 89 118 92.5Z', 'gris', 6, 1)
     for (const [w, c, o, v] of [[4.2, '#2a1a26', 0.3, 1.2], [3.4, '#34303f', 1, 0], [1, '#8f8a9c', 0.9, -0.7]]) f += `<g transform="translate(${n(v * 0.6)} ${v})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"><rect x="92.5" y="68" width="23" height="20" rx="8"/><rect x="120.5" y="68" width="23" height="20" rx="8"/><path d="M115.5 76Q118 73.5 120.5 76M92.5 75L84 73M143.5 75L152 73"/></g>`
     portraet('portrait-blanc', rect(0, 0, 320, 320, ton('mur'), 0) + rBlock(-20, 34, 360, 196, 9, 'terre', { k: 6, tief: 4 }) + rect(-8, 48, 336, 168, '#2f6b52', 0) + saum(-8, 48, 336, 16) + kreide(40, 112, 34, 'x²') + kreide(281, 112, 34, '= 9'), f)
+  }
+
+  /* ---------- Kapitel 3: Un dîner, trois malentendus ----------
+     Gegenstände einzeln auf durchsichtigem Grund, 320 × 200, Mitte bei 160/100. Die Szenen benutzen dieselben Zeichnungen. */
+  const ding = (name, s) => save(name, [0, 0, 320, 200], struktur(s), hofDefs(s) + strukturFilter([0, 0, 320, 200]))
+  const teller = (rx, ry, rand = 'bleu') => knete(rund(0, 0, rx, ry, 'blanc') + luft(-rx - 14, -ry - 12, 2 * rx + 30, 2 * ry + 30), 'mittel')
+    + `<ellipse rx="${n(rx * 0.86)}" ry="${n(ry * 0.85)}" fill="none" stroke="${TON[rand][1]}" stroke-width="${n(rx * 0.05)}" opacity=".8"/>` + oval(0, ry * 0.03, rx * 0.66, ry * 0.64, TON.blanc[2], 0) + oval(rx * 0.015, ry * 0.07, rx * 0.63, ry * 0.6, TON.blanc[1], 0) + glanz(-rx * 0.26, -ry * 0.22, rx * 0.3, ry * 0.16, -8, 0.9)
+  /** Besteck liegt waagerecht, Griff rechts, etwa 200 lang */
+  const griff = (x, b, farbe) => knete(block(x, -b / 2, 100 - x, b, b / 2, farbe) + luft(x - 14, -24, 130 - x, 48), 'mittel') + glanz(x + (100 - x) / 2, -b * 0.2, (100 - x) * 0.34, b * 0.16, 0, 0.8)
+  const gabel = () => knete(form('M-58 -17H-97Q-101 -14 -97 -11H-62V-7H-99Q-103 -4 -99 -1H-62V2H-99Q-103 5 -99 8H-62V11H-97Q-101 14 -97 18H-58C-44 18 -38 7 -24 5H16V-4H-24C-38 -6 -44 -17 -58 -17Z', 'metall') + luft(-118, -30, 150, 62), 'fein') + griff(4, 13, 'metall')
+  const loeffel = () => knete(form('M-100 0C-100 -22 -78 -27 -58 -25C-40 -23 -36 -7 -22 -5H16V5H-22C-36 7 -40 23 -58 25C-78 27 -100 22 -100 0Z', 'metall') + luft(-118, -40, 150, 80), 'mittel') + oval(-67, 0, 25, 17, TON.metall[2], 0, 'opacity=".55"') + oval(-65, 2, 23, 15, TON.metall[1], 0) + glanz(-74, -7, 13, 5, -14, 0.9) + griff(4, 12, 'metall')
+  const messer = () => knete(form('M14 -13V11H-72C-92 10 -100 2 -102 -7C-90 -12 -80 -13 -66 -13Z', 'metall') + luft(-118, -28, 150, 56), 'mittel') + path('M10 4H-74C-84 4 -92 0 -97 -5', 'none', 0, 'stroke="#fffaf0" stroke-width="3" stroke-linecap="round" opacity=".7"') + griff(8, 22, 'marine') + [34, 78].map((x) => oval(x, 0, 3, 3, TON.metall[0], 0)).join('')
+  const brotmesser = () => {
+    const zaehne = Array.from({ length: 17 }, () => `q-3.4 6 -6.8 0`).join('')
+    return knete(form(`M22 -14V10${zaehne}C-100 10 -116 4 -118 -8Q-117 -14 -108 -14Z`, 'metall') + luft(-134, -30, 176, 60), 'mittel') + glanz(-46, -6, 56, 4, 0, 0.9) + griff(16, 25, 'ziegel') + [40, 80].map((x) => oval(x, 0, 3.4, 3.4, TON.jaune[0], 0)).join('')
+  }
+  /** Glas mit Wasser, steht auf 0/0, 48 breit und 74 hoch */
+  const glas = () => bodenSchatten('M-20 -2h44q18 3 8 7q-28 5 -54 0Z', 0.35) + `<path d="M-24 -72L-18 -6Q-17 1 0 1Q17 1 18 -6L24 -72Z" fill="#cdeef3" opacity=".62"/><path d="M-21.5 -46L-18 -7Q-17 0 0 0Q17 0 18 -7L21.5 -46Q0 -39 -21.5 -46Z" fill="${TON.eau[1]}" opacity=".85"/><ellipse cy="-46" rx="21.5" ry="5" fill="#d9f6f8" opacity=".9"/><ellipse cy="-72" rx="24" ry="6.4" fill="#eefafa" opacity=".55" stroke="#fff" stroke-width="2.6"/><path d="M-24 -72L-18 -6Q-17 1 0 1Q17 1 18 -6L24 -72" fill="none" stroke="#6b9fb4" stroke-width="2.4" opacity=".75"/><path d="M-15 -60L-11.5 -14" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".75"/>`
+  const apfel = (x, y, r, farbe = 'rouge') => group(knete(form('M0 -24C-12 -34 -34 -28 -34 -2C-34 22 -16 34 0 29C16 34 34 22 34 -2C34 -28 12 -34 0 -24Z', farbe) + luft(-46, -44, 92, 92), 'mittel') + path('M-9 -26Q0 -18 9 -26', 'none', 0, 'stroke="#5d2630" stroke-width="3" stroke-linecap="round" opacity=".45"') + rRolle('M0 -24Q1 -36 7 -41', 4.6, 'haar2', 0.8) + teil('M4 -32Q14 -46 30 -40Q22 -27 4 -32Z', 'feuille', 6, 1) + glanz(-15, -10, 8, 12, 24, 0.85), `translate(${x} ${y}) scale(${r / 34})`)
+  /** Ein Streusel: kantiger Teigkrümel. Nicht rund zeichnen, sonst sehen die Streusel wie Nüsse aus (Opas Kuchen ist ohne Haselnüsse) */
+  const krume = (x, y, r, i) => {
+    const e = Array.from({ length: 6 }, (_, k) => { const w = k * 60 + wackel(18), t = r * (0.95 + wackel(0.3)); return [x + Math.cos((w * Math.PI) / 180) * t, y + Math.sin((w * Math.PI) / 180) * t * 0.78] })
+    return oval(x + r * 0.2, y + r * 0.45, r, r * 0.75, '#9a6230', 0, 'opacity=".28"') + teil(weich(e, r * 0.35, 'sable').match(/ d="([^"]+)"/)[1], ['sable', 'sable', 'kork', 'sable', 'jaune'][i % 5], r * 0.7, 0.6)
+  }
+  /** Streuselkuchen: Mitte der Oberseite bei 0/0. fehlt: Winkelbereich der schon gegessenen Stücke, 90 zeigt nach vorn */
+  const kuchen = (rx, ry, h, fehlt) => {
+    const p = (w, r = 1, tief = 0) => [Math.cos((w * Math.PI) / 180) * rx * r, Math.sin((w * Math.PI) / 180) * ry * r + tief], xy = (q) => `${n(q[0])} ${n(q[1])}`
+    const drin = (x, y) => { if (!fehlt) return true; const w = (Math.atan2(y / ry, x / rx) * 180) / Math.PI; return w < fehlt[0] - 4 || w > fehlt[1] + 4 || Math.hypot(x / rx, y / ry) < 0.06 }
+    let s = knete(form(`M${-rx} 0A${rx} ${ry} 0 0 1 ${rx} 0V${h}A${rx} ${ry} 0 0 1 ${-rx} ${h}Z`, 'kork') + luft(-rx - 16, -ry - 14, 2 * rx + 34, 2 * ry + h + 34), 'mittel')
+    for (let i = 0; i <= 26; i++) { const w = 4 + (i * 172) / 26, [x, y] = p(w); if (!fehlt || w < fehlt[0] || w > fehlt[1]) s += line(x, y + 3, x, y + h - 2, rx * 0.022, '#8a5a2c', 'opacity=".4"') }
+    s += knete(rund(0, 0, rx, ry, 'sable'), 'flach') + oval(0, 0, rx * 0.92, ry * 0.91, '#d99f58', 0)
+    // Apfelscheiben im Kreis, darüber Streusel
+    for (let i = 0; i < 12; i++) { const w = i * 30 + 12, [x, y] = p(w, 0.7); if (drin(x, y)) s += group(teil(`M${n(-rx * 0.15)} 0Q0 ${n(-rx * 0.14)} ${n(rx * 0.15)} 0Q0 ${n(rx * 0.07)} ${n(-rx * 0.15)} 0Z`, i % 2 ? 'jaune' : 'creme', rx * 0.06, 1), `translate(${n(x)} ${n(y)}) scale(1 ${n((ry / rx) * 1.25)}) rotate(${w + 90})`) }
+    const krumen = []
+    for (let i = 0; i < 400; i++) { const r = Math.sqrt(Math.abs(wackel(1))) * 0.9, [x, y] = p(wackel(180), r); if (drin(x, y)) krumen.push([x, y, rx * (0.036 + Math.abs(wackel(0.03)))]) }
+    krumen.sort((a, b) => a[1] - b[1]).forEach(([x, y, r], i) => { s += krume(x, y, r, i) })
+    if (fehlt) {
+      const [a, b] = fehlt, A = p(a), B = p(b), At = p(a, 1, h), Bt = p(b, 1, h)
+      s += path(`M0 0L${xy(A)}L${xy(At)}A${rx} ${ry} 0 0 1 ${xy(Bt)}L${xy(B)}Z`, TON.blanc[1], 0)
+      for (const [E, T, hell] of [[A, At, 0.12], [B, Bt, 0]]) {
+        const streifen = (von, bis, f) => path(`M0 ${n(h * von)}L${n(E[0])} ${n(E[1] + h * von)}L${n(E[0])} ${n(E[1] + h * bis)}L0 ${n(h * bis)}Z`, f, 0)
+        s += streifen(0, 1, TON.sable[1]) + streifen(0.28, 0.62, TON.jaune[0]) + streifen(0.82, 1, TON.kork[1]) + path(`M0 0L${xy(E)}L${xy(T)}L0 ${h}Z`, '#5d2630', 0, `opacity="${hell}"`)
+      }
+      s += bodenSchatten(`M0 ${n(h * 0.9)}L${xy(At)}L${xy(Bt)}Z`, 0.22)
+    }
+    return s
+  }
+  /** Ein Stück Kuchen, Spitze nach links vorn, etwa 100 breit */
+  const stueck = () => {
+    let s = bodenSchatten('M-44 36L46 34L56 22L40 44Q0 50 -44 42Z', 0.4)
+    s += knete(form('M-52 8L46 12L46 40L-50 34Z', 'sable') + form('M46 12L54 -12V14L46 40Z', 'kork') + luft(-66, -38, 136, 94), 'mittel') + path('M-51.5 15L46 19.5V29.5L-51 24Z', TON.jaune[0], 0) + path('M-50.5 30L46 34.5V40L-50 34.5Z', TON.kork[1], 0)
+    s += knete(form('M-54 8Q-54 2 -46 0L30 -24Q42 -27 50 -18Q57 -8 48 10Q46 14 40 13Z', 'sable'), 'fein')
+    for (let i = 0; i < 80; i++) { const u = Math.abs(wackel(1)) ** 0.6, v = wackel(1), x = -48 + u * 94, y = 5 - u * 9 + v * (2 + u * 14); s += krume(x, y, 3.6 + Math.abs(wackel(2.4)), i) }
+    return s + group(teil('M-15 0Q0 -14 15 0Q0 7 -15 0Z', 'creme', 6, 1), 'translate(14 -6) rotate(-14)')
+  }
+  /** Platz bei Tisch: Gabel links, Messer rechts, vom Gast aus gesehen. drueben: Der Gast sitzt gegenüber */
+  const gedeck = (x, y, rx, drueben) => { const v = drueben ? -1 : 1, w = drueben ? 180 : 0; return group(bodenSchatten('M-96 14h200q20 20 -10 28q-100 16 -190 -4Z', 0.3) + teller(100, 42) + group(gabel(), `translate(${-134 * v} 4) rotate(${84 + w}) scale(.5 .62)`) + group(messer(), `translate(${134 * v} 4) rotate(${96 + w}) scale(.5 .62)`), `translate(${x} ${y}) scale(${n(rx) / 100})`) }
+  const tischdecke = (y) => knete(form(`M${-20} ${y}H660V420H-20Z`, 'bleu'), 'gross') + Array.from({ length: 13 }, (_, i) => line(320 + (i - 6) * 46, y + 4, 320 + (i - 6) * 92, 410, 9, '#fffaf0', 'opacity=".16"')).join('') + [0.12, 0.32, 0.6, 0.94].map((t) => line(-20, y + 8 + (400 - y) * t, 660, y + 8 + (400 - y) * t, 5 + 9 * t, '#fffaf0', 'opacity=".16"')).join('')
+  const wand = (bis) => rect(-8, -8, 656, bis + 20, ton('peche'), 0)
+  const platte = (rx, ry) => teller(rx, ry, 'terre')
+
+  { // Küche: Herd in der Mitte, Äpfel und Mehl auf der Arbeitsplatte
+    neu()
+    let s = rect(-8, -8, 656, 200, ton('mur'), 0) + rect(-8, 190, 656, 220, TON.vert[2], 0)
+    // Kacheln
+    for (let r = 0; r < 3; r++) s += knete(Array.from({ length: 15 }, (_, i) => block(-30 + i * 46 + (r % 2) * 23, 92 + r * 33, 43, 30, 5, (i + r) % 5 === 0 ? 'eau' : 'blanc')).join(''), 'fein')
+    s += fenster(52, 22, 66, 86, { lw: 0.1 }) + knete(block(464, 46, 150, 11, 4, 'kork') + luft(450, 32, 180, 46))
+    for (const [x, f, h] of [[484, 'rouge', 30], [520, 'jaune', 24], [556, 'vert', 32]]) s += knete(block(x, 46 - h, 26, h, 6, f) + block(x - 2, 40 - h, 30, 9, 4, 'creme'), 'fein')
+    // Dunstabzug
+    s += knete(form('M286 -10H354V44L404 84H236L286 44Z', 'metall') + luft(216, -20, 210, 124), 'vorn') + knete(block(228, 78, 184, 13, 5, 'metall') + luft(210, 66, 222, 42))
+    // Unterschränke und Arbeitsplatte
+    for (const x of [-14, 112, 428, 554]) s += knete(block(x, 206, 122, 168, 7, 'vert') + luft(x - 12, 192, 150, 200)) + knete(block(x + 14, 222, 94, 130, 6, 'feuille'), 'flach') + knete(rund(x < 300 ? x + 100 : x + 22, 284, 6, 6, 'jaune'), 'fein')
+    s += knete(block(-16, 372, 672, 44, 4, 'ziegel'), 'flach')
+    // Backofen
+    s += knete(block(230, 196, 180, 178, 10, 'blanc') + luft(212, 182, 220, 210), 'vorn') + knete(block(240, 205, 160, 30, 7, 'metall'), 'flach')
+    for (const x of [258, 284, 356, 382]) s += knete(rund(x, 220, 8.5, 8.5, 'marine'), 'fein') + line(x, 220, x, 213.5, 2.4, '#fffaf0')
+    s += knete(block(304, 211, 32, 18, 4, 'nacht'), 'flach') + text(320, 225, 13, '180', '#f9a95e')
+    s += knete(block(246, 262, 148, 96, 9, 'nacht') + luft(230, 250, 182, 124)) + `<rect x="256" y="272" width="128" height="76" rx="7" fill="#5a2c24"/><ellipse cx="320" cy="336" rx="62" ry="26" fill="${TON.orange[1]}" opacity=".55" filter="url(#weich)"/>` + line(262, 320, 378, 320, 3, '#cdd7e4', 'opacity=".7"') + path('M256 279q0 -7 7 -7h46l-38 76h-8q-7 0 -7 -7Z', '#e9ecf8', 0, 'opacity=".12"')
+    s += knete(block(252, 245, 136, 11, 5.5, 'metall') + luft(236, 234, 170, 36))
+    s += knete(block(-16, 184, 672, 17, 5, 'kork') + luft(-16, 170, 672, 48), 'vorn') + knete(block(238, 179, 164, 9, 4, 'nacht') + luft(224, 168, 194, 34))
+    // Topf
+    s += knete(block(282, 136, 76, 42, 10, 'rouge') + block(268, 146, 16, 9, 4, 'rouge') + block(356, 146, 16, 9, 4, 'rouge') + luft(254, 112, 134, 80), 'vorn') + knete(block(277, 128, 86, 11, 5, 'rouge') + rund(320, 124, 8, 6, 'marine') + luft(262, 110, 118, 42)) + glanz(298, 152, 6, 13, 8, 0.7)
+    // Äpfel in der Schale
+    s += apfel(176, 138, 17) + apfel(212, 138, 17, 'vert') + apfel(194, 129, 18) + bodenSchatten('M160 184h78l8 5q-40 6 -92 0Z', 0.5) + knete(form('M146 146H242Q240 184 210 184H178Q148 184 146 146Z', 'bleu') + luft(130, 130, 130, 70), 'vorn') + glanz(172, 160, 14, 7, 10, 0.7) + apfel(120, 169, 15)
+    // Mehltüte und Eier
+    s += bodenSchatten('M424 184h62l10 5q-40 6 -78 0Z', 0.5) + knete(weich([[422, 108], [482, 106], [487, 184], [419, 184]], 8, 'blanc') + luft(404, 90, 100, 112), 'vorn') + knete(block(420, 98, 64, 16, 5, 'creme') + luft(406, 86, 92, 42)) + knete(block(426, 132, 54, 24, 4, 'terre'), 'flach') + text(453, 149, 13, 'FARINE', '#fffaf0', 'textLength="46" lengthAdjust="spacing"')
+    s += knete(rund(510, 174, 9, 11, 'abricot') + luft(494, 156, 36, 36)) + knete(rund(530, 176, 9, 10, 'blanc') + luft(514, 160, 36, 34))
+    ort('c3-cuisine', '', s)
+  }
+  { // Gedeckter Tisch mit Kuchen
+    neu()
+    let s = wand(90) + fenster(296, -14, 52, 82, { lw: 22 }) + knete(block(130, 10, 78, 58, 6, 'kork') + luft(114, -4, 112, 92)) + rect(138, 18, 62, 42, ton('eau'), 0, 'rx="3"') + form('M138 60V46Q156 30 172 44Q186 34 200 48V60Z', 'huegel')
+    s += knete(block(434, 16, 70, 54, 6, 'jaune') + luft(418, 2, 104, 88)) + group(apfel(0, 0, 17), 'translate(469 47)') + tischdecke(92)
+    for (const x of [196, 444]) s += gedeck(x, 138, 47, true)
+    s += group(glas(), 'translate(160 206) scale(.62)') + group(glas(), 'translate(408 206) scale(.62)')
+    s += bodenSchatten('M254 222h132l14 8q-80 20 -160 0Z', 0.45) + group(platte(78, 29), 'translate(320 212)') + group(kuchen(64, 23, 22), 'translate(320 187)')
+    for (const [x, y, r] of [[198, 316, 66], [442, 316, 66]]) s += gedeck(x, y, r)
+    s += group(glas(), 'translate(234 286) scale(.84)') + group(glas(), 'translate(478 286) scale(.84)')
+    ort('c3-table', '', s)
+  }
+  { // Alle essen, nur der eigene Teller vorn ist leer
+    neu()
+    const person = (f, x, name, k = 0.98) => group(f.replace(/teil(\d+)/g, `${name}$1`), `translate(${n(x - 118 * k)} ${n(150 - 80 * k)}) scale(${k})`)
+    let s = wand(240) + knete(block(120, 8, 96, 44, 6, 'kork') + luft(104, -6, 130, 76)) + rect(128, 16, 80, 28, ton('eau'), 0, 'rx="3"') + fenster(446, -30, 60, 92, { lw: 0.1 })
+    s += person(camilleOben(true), 200, 'ca') + person(figurInes, 440, 'in') + person(figurMutter, 320, 'me', 1)
+    s += tischdecke(226)
+    for (const x of [200, 320, 440]) s += group(bodenSchatten('M-40 8h84q12 8 -4 12q-40 6 -78 -2Z', 0.35) + teller(44, 15) + group(stueck(), 'translate(0 -13) scale(.5)') + group(gabel(), 'translate(22 -32) rotate(-58) scale(.28)'), `translate(${x} 248)`)
+    s += bodenSchatten('M150 328h116l14 6q-60 16 -142 0Z', 0.45) + group(platte(74, 26), 'translate(204 318)') + group(kuchen(60, 21, 20, [35, 120]), 'translate(204 294)')
+    s += gedeck(390, 314, 74)
+    ort('c3-assiette-vide', '', s)
+  }
+  { // Das Stück auf dem eigenen Teller
+    neu()
+    let s = wand(110) + fenster(292, -22, 60, 92, { lw: 24 }) + tischdecke(110)
+    s += bodenSchatten('M206 180h226l18 8q-120 24 -262 0Z', 0.45) + group(platte(118, 38), 'translate(320 168)') + group(kuchen(94, 29, 28, [40, 112]), 'translate(320 130)')
+    s += group(glas(), 'translate(466 226) scale(1.05)') + gedeck(320, 286, 122) + group(stueck(), 'translate(322 262) scale(1.32)')
+    ort('c3-fin', '', s)
+  }
+  { // Das Foto für Opa: der Kuchen von oben
+    neu()
+    let s = holz(-30) + bodenSchatten('M150 300h340l30 12q-190 40 -400 0Z', 0.5) + group(platte(196, 108), 'translate(320 214)') + group(kuchen(158, 82, 34), 'translate(320 180)')
+    s += apfel(92, 130, 36) + apfel(556, 300, 34, 'vert') + group(gabel(), 'translate(92 270) rotate(-72) scale(.9)')
+    ort('c3-gateau', '', s)
+  }
+
+  { // Gegenstände
+    const mitte = (s, lage = '') => group(s, `translate(160 100) ${lage}`)
+    neu()
+    // Sparschäler, dazu ein Streifen Apfelschale
+    ding('c3-epluche', group(rRolle('M-26 -46Q-64 -56 -72 -28T-104 6Q-120 24 -98 34', 15, 'rouge', 2) + knete(form('M-30 -56Q-40 -56 -38 -44L-22 -2Q-16 12 -11 18V78Q-11 92 2 92Q15 92 15 78V18Q20 12 26 -2L42 -44Q44 -56 34 -56Q28 -56 26 -50L12 -8Q2 0 -8 -8L-22 -50Q-24 -56 -30 -56Z', 'vert') + luft(-58, -74, 120, 186), 'vorn')
+      + knete(block(-36, -62, 76, 19, 6, 'metall') + luft(-50, -76, 104, 48)) + rect(-25, -55.5, 54, 4.6, '#3d3a46', 0, 'rx="2.3" opacity=".75"') + glanz(2, 50, 4.4, 26, 0, 0.7), 'translate(176 94) rotate(24) scale(.95)'))
+    ding('c3-couteau', mitte(messer(), 'rotate(-24) scale(1.3)'))
+    ding('c3-couteau-pain', mitte(brotmesser(), 'translate(10 0) rotate(-24) scale(1.32)'))
+    ding('c3-fourchettes', mitte(gabel(), 'rotate(-24) scale(1.36)'))
+    ding('c3-cuillere', mitte(loeffel(), 'rotate(-24) scale(1.36)'))
+    ding('c3-petites-cuilleres', mitte(group(loeffel(), 'translate(-6 -32) rotate(-24) scale(.92)') + group(loeffel(), 'translate(10 34) rotate(-24) scale(.92)')))
+    ding('c3-assiettes', mitte(teller(128, 72), 'translate(0 4)'))
+    ding('c3-verres', mitte(glas(), 'translate(0 86) scale(2.2 2.3)'))
+    ding('c3-bols', mitte(bodenSchatten('M-44 70h96l18 8q-60 12 -130 0Z', 0.35) + knete(form('M-34 60H34L38 78H-38Z', 'bleu') + luft(-60, 40, 122, 60), 'mittel') + knete(form('M-92 -32Q-88 44 -42 66H42Q88 44 92 -32Z', 'bleu') + luft(-110, -60, 222, 148), 'vorn') + knete(rund(0, -32, 92, 25, 'blanc') + luft(-110, -70, 222, 76)) + oval(0, -29, 80, 18, TON.blanc[2], 0) + oval(3, -25, 72, 13, TON.blanc[1], 0) + path('M-84 6Q0 36 84 6', 'none', 0, 'stroke="#fffaf0" stroke-width="7" stroke-linecap="round" opacity=".8"') + glanz(-52, 8, 12, 20, 22, 0.5), 'translate(0 -10)'))
+    // Küchenwaage mit Schale, die Anzeige zeigt Gramm
+    ding('c3-balance', mitte(bodenSchatten('M-70 82h150l14 6q-80 14 -172 0Z', 0.35) + knete(weich([[-62, 16], [62, 16], [80, 84], [-80, 84]], 14, 'terre') + luft(-98, 2, 200, 104), 'vorn') + knete(block(-14, 0, 28, 20, 5, 'metall') + luft(-28, -12, 56, 46)) + knete(form('M-94 -56H94Q86 2 44 6H-44Q-86 2 -94 -56Z', 'blanc') + luft(-112, -74, 226, 98), 'vorn') + knete(rund(0, -56, 94, 17, 'blanc') + luft(-112, -84, 226, 56)) + oval(0, -53, 82, 11, TON.blanc[2], 0) + glanz(-50, -24, 16, 12, 24, 0.8)
+      + knete(block(-45, 34, 90, 34, 7, 'nacht') + luft(-60, 22, 120, 62)) + text(0, 60, 25, '300 g', '#a9e6c0')))
+    // Ofenhandschuh: gesteppt, mit Daumen und Aufhänger
+    const hand = 'M-40 54L-44 -20C-46 -74 -24 -92 2 -92C30 -92 46 -72 45 -32Q62 -46 74 -36Q84 -26 74 -10L44 36V54Z'
+    ding('c3-gant', mitte(rRolle('M44 66Q66 62 62 78Q56 88 42 80', 5, 'creme', 1) + knete(form(hand, 'rouge') + luft(-62, -110, 158, 184), 'gross') + `<clipPath id="hand"><path d="${hand}"/></clipPath><g clip-path="url(#hand)" fill="none" stroke="#7c1f1a" stroke-width="2.2" stroke-dasharray="6 4" opacity=".55"><path d="M-90 -50L60 100M-90 -90L90 90M-60 -100L100 60M-20 -100L110 30M90 -90L-60 60M60 -110L-70 20M100 -50L-30 80"/></g>` + knete(block(-50, 48, 104, 32, 9, 'creme') + luft(-66, 34, 138, 60), 'vorn') + glanz(-18, -52, 10, 20, 12, 0.5), 'translate(-10 4) rotate(8)'))
+    // Skihandschuh mit fünf Fingern
+    ding('c3-gant-ski', mitte(knete([[-33, -50, 20, 66, -10], [-11, -68, 21, 80, -3], [12, -66, 21, 78, 4], [34, -48, 19, 62, 12]].map(([x, y, b, h, w]) => group(block(-b / 2, 0, b, h, 9, 'marine'), `translate(${x} ${y}) rotate(${w})`)).join('') + luft(-64, -90, 130, 110), 'vorn') + group(knete(block(-11, -44, 22, 62, 10, 'marine') + luft(-26, -58, 54, 90), 'vorn'), 'translate(54 26) rotate(48)') + knete(block(-44, -14, 88, 66, 18, 'marine') + luft(-60, -30, 122, 98), 'vorn')
+      + knete(block(-50, 46, 100, 34, 11, 'jaune') + luft(-66, 32, 134, 62), 'vorn') + knete(block(-38, 36, 76, 10, 4, 'rouge'), 'fein') + '<path d="M-4 -6V26M-18 2L10 18M-18 18L10 2" stroke="#eefafa" stroke-width="4.4" stroke-linecap="round"/><path d="M-9 -3l5 5l5 -5M-9 23l5 -5l5 5" fill="none" stroke="#eefafa" stroke-width="3" stroke-linecap="round"/>', 'translate(-4 4) rotate(-6)'))
+    // Briefumschlag
+    ding('c3-enveloppe', mitte(knete(block(-104, -64, 208, 132, 8, 'blanc') + luft(-122, -80, 246, 168), 'vorn') + `<path d="M-99 64L-18 4M99 64L18 4" stroke="${TON.blanc[2]}" stroke-width="4" stroke-linecap="round"/>` + knete(form('M-104 -56Q-104 -64 -94 -64H94Q104 -64 104 -56L10 16Q0 24 -10 16Z', 'creme') + luft(-122, -80, 246, 120), 'mittel') + knete(rund(0, 14, 17, 17, 'rouge') + luft(-28, -14, 58, 58), 'fein') + path('M0 22C-12 14 -9 4 0 9C9 4 12 14 0 22Z', '#fde0d6', 0), 'rotate(-6) scale(1.1)'))
+    // Gefaltete Wolldecke
+    const lage = (y, h, f) => { const d = `M-96 ${y + 10}Q-98 ${y} -84 ${y}H92Q106 ${y} 106 ${y + h / 2}T92 ${y + h}H-84Q-98 ${y + h} -96 ${y + h - 10}Z`; return knete(form(d, f) + luft(-116, y - 16, 242, h + 34), 'vorn') + `<clipPath id="lage${y + 99}"><path d="${d}"/></clipPath><g clip-path="url(#lage${y + 99})">` + [-70, -22, 26, 74].map((x) => line(x, y, x, y + h, 11, '#f6dfae', 'opacity=".75"') + line(x + 11, y, x + 11, y + h, 3, '#24356b', 'opacity=".65"')).join('') + line(-110, y + h * 0.5, 120, y + h * 0.5, 7, '#f6dfae', 'opacity=".5"') + '</g>' }
+    ding('c3-couverture', mitte(bodenSchatten('M-96 72h196l16 8q-110 14 -226 0Z', 0.35) + rRolle(Array.from({ length: 8 }, (_, i) => `M-94 ${-50 + i * 17}h-13`).join(''), 5, 'creme', 1) + lage(34, 44, 'laine') + lage(-10, 46, 'laine') + lage(-54, 46, 'laine'), 'translate(0 -10)'))
+  }
+  { // Opa: weißer Bart, runde Brille, Schiebermütze
+    neu()
+    let f = teil('M80 92C72 60 82 44 118 44C154 44 164 60 156 92Z', 'blanc', 14) + schultern('laine') + teil('M84 126Q96 116 108 116H130Q142 116 154 126L158 230H80Z', 'laine', 18) + teil('M105 98H133V120Q119 130 105 120Z', 'haut2', 10)
+    f += teil('M98 116Q119 132 140 116L146 126Q119 148 92 126Z', 'creme', 8, 2) + rRolle('M119 150V226', 3, 'laine', 1) + [160, 184, 208].map((y) => rRund(119, y, 3.6, 3.6, 'jaune', 0.7)).join('')
+    for (const x of [82, 154]) f += rRund(x, 83, 6, 9, 'haut2', 0.3)
+    f += gesicht('haut2', 'gris', '#4a7a9c', true)
+    f += teil('M82 78C80 112 96 136 118 137C140 136 156 112 154 78C151 92 146 97 137 95C130 91 124 90 118 93C112 90 106 91 99 95C90 97 85 92 82 78Z', 'blanc', 14, 2)
+    f += '<path d="M106 99Q118 104 130 99Q128 110 118 110Q108 110 106 99Z" fill="#7c2730"/><path d="M110 107Q118 103 126 107Q122 110 118 110Q114 110 110 107Z" fill="#e8716a"/>' + teil('M118 92C110 87 99 90 93 99C102 104 112 103 118 98C124 103 134 104 143 99C137 90 126 87 118 92Z', 'blanc', 7, 1)
+    for (const [w, c, o, v] of [[4.2, '#2a1a26', 0.28, 1.2], [3.2, '#8a5a14', 1, 0], [1, '#fcd86c', 0.9, -0.7]]) f += `<g transform="translate(${n(v * 0.6)} ${v})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"><circle cx="105" cy="78.5" r="12"/><circle cx="131.5" cy="78.5" r="12"/><path d="M117 77Q118.3 74.5 119.6 77M93 77L83 75M143.5 77L153 75"/></g>`
+    f += teil('M76 58C70 30 94 12 122 13C150 14 166 32 160 56C152 48 138 45 118 45C98 45 84 50 76 58Z', 'jean', 18, 2) + teil('M78 60C84 44 102 41 120 41C138 41 154 46 159 58C146 54 134 53 119 53C103 53 90 55 78 60Z', 'marine', 8, 2.5) + rRund(120, 13, 5, 3.6, 'marine', 0.6)
+    portraet('portrait-opa', rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="56" cy="50" r="90" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(272, 66, 0.9) + rRund(16, 210, 70, 62, 'laub3') + rRund(306, 214, 72, 66, 'laub3') + rBlock(-20, 236, 360, 100, 8, 'huegel', { k: 8 }) + apfel(38, 190, 13) + apfel(290, 186, 13) + apfel(16, 222, 13) + apfel(312, 226, 13), f, 'translate(-64 8) scale(1.9)')
   }
 }
 

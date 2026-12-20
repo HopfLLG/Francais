@@ -1,0 +1,661 @@
+{
+  "titre": "Un dîner, trois malentendus",
+  "images": {
+    "cuisine": "la cuisine de Camille avec un four, des pommes et de la farine",
+    "table": "une table avec quatre assiettes, des verres et un gâteau aux pommes",
+    "assiette-vide": "La mère de Camille, Camille et Inès mangent du gâteau. Il y a encore du gâteau sur la table, mais ton assiette est vide.",
+    "fin": "la table avec un morceau de gâteau dans ton assiette",
+    "gateau": "la photo du gâteau aux pommes",
+    "epluche": "un épluche-légumes",
+    "couteau": "un couteau",
+    "couteau-pain": "un couteau à pain",
+    "balance": "une balance de cuisine",
+    "gant": "un gant de cuisine",
+    "gant-ski": "un gant de ski",
+    "cuillere": "une cuillère à soupe",
+    "enveloppe": "une enveloppe",
+    "couverture": "une couverture",
+    "assiettes": "une assiette",
+    "verres": "un verre",
+    "fourchettes": "une fourchette",
+    "petites-cuilleres": "une petite cuillère",
+    "bols": "un bol"
+  },
+  "intro": {
+    "consigne": "Lies den Auftrag und starte das Kapitel.",
+    "texte": [
+      "Samedi, la mère de Camille t'invite à dîner avec Inès. Pour le dessert, tu prépares un gâteau de chez toi.",
+      "Mais dans la cuisine, tu ne connais pas tous les mots. Et à table, il y a des surprises !"
+    ],
+    "missions": [
+      "Prépare le gâteau avec Camille.",
+      "Comprends les trois malentendus.",
+      "Raconte un malentendu pour le blog de l'échange."
+    ],
+    "bouton": "Allons-y !",
+    "aide": "Camilles Mutter lädt dich zum Abendessen ein, und du backst den Nachtisch. „Un malentendu“ ist ein Missverständnis. Finde heraus, wer was falsch versteht, und erzähl am Ende davon."
+  },
+  "carte": {
+    "titre": "Mes malentendus",
+    "consigne": "Lies nach, was du schon weißt.",
+    "aDecouvrir": "À découvrir",
+    "compris": "On a compris",
+    "veutDire": "Ça veut dire",
+    "phrase": "La phrase qui aide",
+    "aide": "Hier sammelst du die drei Missverständnisse: was jemand verstanden hat, was wirklich gemeint war und welcher Satz hilft. „À découvrir“ heißt: Das kommt noch.",
+    "lignes": [
+      {
+        "id": "couvert",
+        "malentendu": "« mettre le couvert »",
+        "compris": "une enveloppe",
+        "veutDire": "mettre les assiettes, les verres, les fourchettes et les couteaux sur la table",
+        "phrase": "Qu'est-ce que ça veut dire ?"
+      },
+      {
+        "id": "merci",
+        "malentendu": "« Merci ! »",
+        "compris": "« Non, merci ! »",
+        "etiquette": "Je voulais dire",
+        "veutDire": "« Oui, je veux bien ! »",
+        "phrase": "Oui, je veux bien, s'il vous plaît !"
+      },
+      {
+        "id": "pouces",
+        "malentendu": "„Ich drücke dir die Daumen“",
+        "compris": "« Je presse tes pouces. »",
+        "veutDire": "Bonne chance !",
+        "phrase": "C'est comme « croiser les doigts »."
+      }
+    ]
+  },
+  "dialogues": {
+    "message": {
+      "titre": "Le message d'Opa",
+      "image": "cuisine",
+      "debut": "mere-dessert",
+      "message": {
+        "qui": "opa",
+        "texte": "Hallo! Schön, dass du für alle backst. Hier ist mein Rezept für Apfelkuchen mit Streuseln: 4 Äpfel, 300 g Mehl, 150 g Zucker, 150 g Butter, 1 Ei. Zum Schluss streust du 50 g gehackte Haselnüsse darüber. Der Kuchen muss 45 Minuten in den Ofen, bei 180 Grad. Unser Nachbar hat ihn auch gebacken, aber seiner war viel zu trocken! Viel Spaß und liebe Grüße, Opa"
+      },
+      "noeuds": {
+        "mere-dessert": {
+          "qui": "mere",
+          "texte": "Bonjour ! Entre ! Alors, qu'est-ce que tu prépares pour le dessert ?",
+          "consigne": "Lies Opas Nachricht. Antworte dann Camilles Mutter.",
+          "aide": "Camilles Mutter versteht kein Deutsch. Gib nur weiter, was sie wissen will. „La recette“ ist das Rezept, „sec“ heißt „trocken“.",
+          "reponses": [
+            { "texte": "Un « Apfelkuchen mit Streuseln » !", "vers": "mere-allemand" },
+            { "texte": "Un gâteau aux pommes. C'est la recette de mon grand-père.", "vers": "mere-four" },
+            { "texte": "Le gâteau du voisin était trop sec !", "vers": "mere-voisin" }
+          ]
+        },
+        "mere-allemand": {
+          "qui": "mere",
+          "texte": "Pardon ? Je ne parle pas allemand !",
+          "astuce": "Sag auf Französisch, womit du den Kuchen backst.",
+          "aide": "Camilles Mutter versteht kein Deutsch. Gib nur weiter, was sie wissen will. „La recette“ ist das Rezept, „sec“ heißt „trocken“.",
+          "reponses": [
+            { "texte": "Le gâteau du voisin était trop sec !", "vers": "mere-voisin" },
+            { "texte": "Un gâteau aux pommes. C'est la recette de mon grand-père.", "vers": "mere-four" }
+          ]
+        },
+        "mere-voisin": {
+          "qui": "mere",
+          "texte": "Euh… le voisin ?",
+          "astuce": "Das ist nur eine Nebenbemerkung. Was will sie wissen?",
+          "aide": "„Le voisin“ ist der Nachbar. Camilles Mutter möchte wissen, welchen Nachtisch du machst.",
+          "reponses": [
+            { "texte": "Un gâteau aux pommes. C'est la recette de mon grand-père.", "vers": "mere-four" },
+            { "texte": "Un « Apfelkuchen mit Streuseln » !", "vers": "mere-allemand" }
+          ]
+        },
+        "mere-four": {
+          "qui": "mere",
+          "texte": "Quelle bonne idée ! Et combien de temps est-ce qu'il reste au four ?",
+          "aide": "„Le four“ ist der Backofen. Camilles Mutter fragt, wie lange der Kuchen backen muss. Die Antwort steht in Opas Nachricht.",
+          "reponses": [
+            { "texte": "Cent quatre-vingts minutes.", "vers": "mere-cent-quatre-vingts" },
+            { "texte": "Quarante-cinq minutes.", "vers": "mere-noisettes" },
+            { "texte": "Cent cinquante minutes.", "vers": "mere-cent-cinquante" }
+          ]
+        },
+        "mere-cent-quatre-vingts": {
+          "qui": "mere",
+          "texte": "Trois heures ? C'est très long !",
+          "astuce": "180 ist eine andere Angabe. Sieh noch einmal nach.",
+          "aide": "„Le four“ ist der Backofen. Camilles Mutter fragt, wie lange der Kuchen backen muss.",
+          "reponses": [
+            { "texte": "Cent cinquante minutes.", "vers": "mere-cent-cinquante" },
+            { "texte": "Quarante-cinq minutes.", "vers": "mere-noisettes" }
+          ]
+        },
+        "mere-cent-cinquante": {
+          "qui": "mere",
+          "texte": "C'est très long !",
+          "astuce": "Suche in der Nachricht nach „Minuten“.",
+          "aide": "„Le four“ ist der Backofen. Camilles Mutter fragt, wie lange der Kuchen backen muss.",
+          "reponses": [
+            { "texte": "Quarante-cinq minutes.", "vers": "mere-noisettes" },
+            { "texte": "Cent quatre-vingts minutes.", "vers": "mere-cent-quatre-vingts" }
+          ]
+        },
+        "mere-noisettes": {
+          "qui": "mere",
+          "texte": "Très bien ! J'ai encore une question, et c'est important : Inès est allergique aux noisettes. Est-ce qu'il y a des noisettes dans ton gâteau ?",
+          "aide": "„Allergique à“ heißt „allergisch gegen“. Lies Opas Rezept genau.",
+          "reponses": [
+            { "texte": "Non, il n'y a pas de noisettes.", "vers": "mere-sur" },
+            { "texte": "Je ne sais pas.", "vers": "mere-regarde" },
+            { "texte": "Oui, dans la recette. Mais on peut faire le gâteau sans noisettes.", "vers": "mere-parfait" }
+          ]
+        },
+        "mere-sur": {
+          "qui": "mere",
+          "texte": "C'est sûr ? Regarde encore une fois, s'il te plaît.",
+          "astuce": "„Les noisettes“ sind Haselnüsse. Lies das Rezept bis zum Ende.",
+          "aide": "„Allergique à“ heißt „allergisch gegen“. „Sans“ heißt „ohne“.",
+          "reponses": [
+            { "texte": "Oui, dans la recette. Mais on peut faire le gâteau sans noisettes.", "vers": "mere-parfait" },
+            { "texte": "Je ne sais pas.", "vers": "mere-regarde" }
+          ]
+        },
+        "mere-regarde": {
+          "qui": "mere",
+          "texte": "Regarde dans le message, s'il te plaît. C'est important pour Inès.",
+          "astuce": "„Les noisettes“ sind Haselnüsse.",
+          "aide": "„Allergique à“ heißt „allergisch gegen“. „Sans“ heißt „ohne“.",
+          "reponses": [
+            { "texte": "Non, il n'y a pas de noisettes.", "vers": "mere-sur" },
+            { "texte": "Oui, dans la recette. Mais on peut faire le gâteau sans noisettes.", "vers": "mere-parfait" }
+          ]
+        },
+        "mere-parfait": {
+          "qui": "mere",
+          "texte": "Parfait ! Alors, on fait ça. Merci !",
+          "aide": "Deine Antwort war wichtig: Ihr lasst die Haselnüsse weg, und Inès kann mitessen.",
+          "suite": null
+        }
+      }
+    },
+    "eplucher": {
+      "titre": "Je ne connais pas le mot !",
+      "image": "cuisine",
+      "debut": "c3-besoin",
+      "pense": { "image": "epluche", "allemand": "der Sparschäler" },
+      "noeuds": {
+        "c3-besoin": {
+          "qui": "camille",
+          "texte": "Super, on commence ! De quoi est-ce que tu as besoin ?",
+          "aide": "Camille fragt, was du brauchst. In der Denkblase siehst du es, aber das französische Wort fehlt dir.",
+          "reponses": [
+            { "texte": "Je ne sais pas comment on dit en français…", "vers": "moi-mot" }
+          ]
+        },
+        "moi-mot": {
+          "qui": "moi",
+          "texte": "Je ne sais pas comment on dit en français…",
+          "consigne": "Umschreibe, was du brauchst.",
+          "aide": "Wenn dir ein Wort fehlt, sag, was für ein Ding es ist und wofür man es braucht: „C'est un objet qu'on utilise pour …“. „Enlever la peau“ heißt hier „schälen“.",
+          "reponses": [
+            { "texte": "C'est un truc en métal.", "vers": "c3-metal" },
+            { "texte": "C'est un petit objet. On l'utilise pour enlever la peau des pommes.", "vers": "c3-epluche" },
+            { "texte": "C'est un objet qu'on utilise pour couper.", "vers": "c3-couteau" }
+          ]
+        },
+        "c3-metal": {
+          "qui": "camille",
+          "texte": "Mais il y a beaucoup de choses en métal, ici ! On l'utilise pour quoi ?",
+          "aide": "Camille braucht mehr Hinweise. Sag ihr, wofür man den Gegenstand benutzt. „Enlever la peau“ heißt hier „schälen“.",
+          "reponses": [
+            { "texte": "C'est un objet qu'on utilise pour couper.", "vers": "c3-couteau" },
+            { "texte": "C'est un petit objet. On l'utilise pour enlever la peau des pommes.", "vers": "c3-epluche" }
+          ]
+        },
+        "c3-couteau": {
+          "qui": "camille",
+          "texte": "Ah, un couteau ! Tiens !",
+          "objet": "couteau",
+          "aide": "Camille bringt dir, was du beschrieben hast. Das ist aber nicht der Gegenstand aus deiner Denkblase. Beschreib ihn genauer.",
+          "reponses": [
+            { "texte": "Non, c'est plus petit. C'est pour enlever la peau des pommes.", "vers": "c3-epluche" },
+            { "texte": "Non, c'est plus grand. C'est pour couper le pain.", "vers": "c3-pain" }
+          ]
+        },
+        "c3-pain": {
+          "qui": "camille",
+          "texte": "Un couteau à pain ? Pour des pommes ?",
+          "objet": "couteau-pain",
+          "astuce": "Dein Gegenstand ist kleiner. Was machst du damit?",
+          "aide": "Camille wundert sich: „Le pain“ ist das Brot. Beschreib den Gegenstand aus deiner Denkblase.",
+          "reponses": [
+            { "texte": "Non, c'est plus petit. C'est pour enlever la peau des pommes.", "vers": "c3-epluche" }
+          ]
+        },
+        "c3-epluche": {
+          "qui": "camille",
+          "texte": "Ah, tu veux dire un épluche-légumes ! Voilà !",
+          "objet": "epluche",
+          "aide": "Camille hat dich verstanden. „L'épluche-légumes“ ist der Sparschäler.",
+          "suite": null
+        }
+      }
+    },
+    "balance": {
+      "titre": "Je ne connais pas le mot !",
+      "image": "cuisine",
+      "debut": "c3-balance",
+      "noeuds": {
+        "c3-balance": {
+          "qui": "camille",
+          "texte": "Ah, une balance ! Elle est là, à côté du four.",
+          "objet": "balance",
+          "aide": "„Une balance“ ist eine Waage. Das deutsche Wort „Balance“ heißt auf Französisch „l'équilibre“.",
+          "suite": null
+        }
+      }
+    },
+    "four": {
+      "titre": "Je ne connais pas le mot !",
+      "image": "cuisine",
+      "debut": "c3-gant",
+      "noeuds": {
+        "c3-gant": {
+          "qui": "camille",
+          "texte": "Ah, le gant de cuisine ! Voilà. Attention, le four est très chaud !",
+          "objet": "gant",
+          "aide": "„Le gant de cuisine“ ist der Ofenhandschuh, „le four“ der Backofen. Jetzt kann der Kuchen in den Ofen.",
+          "suite": null
+        }
+      }
+    },
+    "couvert": {
+      "titre": "Le premier malentendu",
+      "image": "cuisine",
+      "debut": "mere-couvert",
+      "noeuds": {
+        "mere-couvert": {
+          "qui": "mere",
+          "texte": "Le dîner est bientôt prêt. Est-ce que tu peux mettre le couvert, s'il te plaît ?",
+          "pense": { "image": "enveloppe", "allemand": "Le couvert? Das Kuvert?" },
+          "consigne": "Was machst du? Wähle eine Antwort.",
+          "aide": "Camilles Mutter bittet dich um etwas, aber „le couvert“ kennst du nicht. „Une enveloppe“ ist ein Briefumschlag, „une couverture“ eine Decke.",
+          "reponses": [
+            { "texte": "Voilà, une enveloppe !", "vers": "mere-enveloppe" },
+            { "texte": "Pardon, qu'est-ce que ça veut dire, « mettre le couvert » ?", "vers": "mere-question" },
+            { "texte": "Voilà, une couverture !", "vers": "mere-couverture" }
+          ]
+        },
+        "mere-enveloppe": {
+          "qui": "mere",
+          "texte": "Une enveloppe ? C'est pour qui ?",
+          "objet": "enveloppe",
+          "aide": "Camilles Mutter wundert sich über den Briefumschlag. Camille kann dir das Wort erklären.",
+          "suite": "c3-couvert"
+        },
+        "mere-couverture": {
+          "qui": "mere",
+          "texte": "Une couverture ? Tu as froid ?",
+          "objet": "couverture",
+          "aide": "Camilles Mutter denkt, dass dir kalt ist. Camille kann dir das Wort erklären.",
+          "suite": "c3-couvert"
+        },
+        "mere-question": {
+          "qui": "mere",
+          "texte": "Bonne question ! Camille, tu peux expliquer ?",
+          "aide": "Nachfragen hilft: „Qu'est-ce que ça veut dire ?“ Jetzt erklärt dir Camille das Wort.",
+          "suite": "c3-couvert"
+        },
+        "c3-couvert": {
+          "qui": "camille",
+          "texte": "Le couvert, ce n'est pas une enveloppe ! « Mettre le couvert », c'est mettre les assiettes, les verres, les fourchettes et les couteaux sur la table.",
+          "aide": "„Mettre le couvert“ heißt „den Tisch decken“. „Le couvert“ klingt wie „Kuvert“, bedeutet aber „Gedeck“.",
+          "reponses": [
+            { "texte": "Ah, d'accord ! En allemand, « Kuvert », ça veut dire « enveloppe ».", "vers": "c3-faux-ami" }
+          ]
+        },
+        "c3-faux-ami": {
+          "qui": "camille",
+          "texte": "C'est drôle ! Alors, c'est un faux ami !",
+          "aide": "Wörter, die ähnlich klingen, aber etwas anderes bedeuten, heißen „faux amis“, falsche Freunde.",
+          "suite": null
+        }
+      }
+    },
+    "merci": {
+      "titre": "Le deuxième malentendu",
+      "image": "table",
+      "debut": "ines-gateau",
+      "noeuds": {
+        "ines-gateau": {
+          "qui": "ines",
+          "texte": "Oh, il a l'air super bon, ton gâteau ! Et sans noisettes. C'est gentil, merci !",
+          "aide": "Inès freut sich: Dein Kuchen sieht sehr gut aus, und sie kann ihn essen. „Avoir l'air bon“ heißt „gut aussehen“.",
+          "suite": "mere-tu-veux"
+        },
+        "mere-tu-veux": {
+          "qui": "mere",
+          "texte": "Tu veux du gâteau ?",
+          "aide": "Camilles Mutter bietet dir Kuchen an.",
+          "consigne": "Lies den Satz. Antworte dann.",
+          "reponses": [
+            { "texte": "Merci !", "vers": "recit-vide" }
+          ]
+        },
+        "recit-vide": {
+          "qui": "recit",
+          "image": "assiette-vide",
+          "texte": "La mère de Camille dit : « D'accord ! » Elle donne du gâteau à Camille et à Inès. Mais ton assiette est vide. Pourquoi est-ce que ton assiette est vide ?",
+          "consigne": "Was denkt Camilles Mutter? Wähle eine Antwort.",
+          "aide": "„Vide“ heißt „leer“. Überleg, was du gerade gesagt hast und wie Camilles Mutter es verstanden hat.",
+          "reponses": [
+            { "texte": "Elle pense qu'il n'y a plus de gâteau.", "vers": "recit-plus" },
+            { "texte": "Elle pense que je ne veux pas de gâteau.", "vers": "c3-psst-merci" },
+            { "texte": "Elle pense que le gâteau n'est pas bon.", "vers": "recit-bon" }
+          ]
+        },
+        "recit-plus": {
+          "qui": "recit",
+          "image": "assiette-vide",
+          "texte": "Pourquoi est-ce que ton assiette est vide ?",
+          "consigne": "Was denkt Camilles Mutter? Wähle eine Antwort.",
+          "astuce": "Sieh dir den Tisch an. Ist der Kuchen leer?",
+          "aide": "„Il n'y a plus de gâteau“ heißt „Es ist kein Kuchen mehr da“.",
+          "reponses": [
+            { "texte": "Elle pense que le gâteau n'est pas bon.", "vers": "recit-bon" },
+            { "texte": "Elle pense que je ne veux pas de gâteau.", "vers": "c3-psst-merci" }
+          ]
+        },
+        "recit-bon": {
+          "qui": "recit",
+          "image": "assiette-vide",
+          "texte": "Pourquoi est-ce que ton assiette est vide ?",
+          "consigne": "Was denkt Camilles Mutter? Wähle eine Antwort.",
+          "astuce": "Sie isst ihn selbst. Was hast du gerade gesagt?",
+          "aide": "Überleg, wie Camilles Mutter dein „Merci !“ verstanden hat.",
+          "reponses": [
+            { "texte": "Elle pense que je ne veux pas de gâteau.", "vers": "c3-psst-merci" },
+            { "texte": "Elle pense qu'il n'y a plus de gâteau.", "vers": "recit-plus" }
+          ]
+        },
+        "c3-psst-merci": {
+          "qui": "camille",
+          "image": "assiette-vide",
+          "texte": "Psst ! Tu as dit « merci ». Alors, ma mère a compris « non, merci » ! Dis : « Oui, je veux bien ! »",
+          "voix": "Tu as dit « merci ». Alors, ma mère a compris « non, merci » ! Dis : « Oui, je veux bien ! »",
+          "aide": "Camille flüstert dir zu, was passiert ist. Bietet dir jemand etwas an und du sagst nur „Merci“, klingt das auf Französisch oft wie „Nein, danke“.",
+          "suite": "mere-gouter"
+        },
+        "mere-gouter": {
+          "qui": "mere",
+          "image": "assiette-vide",
+          "texte": "Alors, tu veux goûter ton gâteau ?",
+          "aide": "„Goûter“ heißt „probieren“. Sag „Oui, je veux bien“, wenn du etwas möchtest. Camilles Mutter siezt du.",
+          "reponses": [
+            { "texte": "Merci !", "vers": "c3-psst-seulement" },
+            { "texte": "Oui, je veux bien, s'il vous plaît !", "vers": "mere-voila" },
+            { "texte": "Je veux du gâteau !", "vers": "c3-psst-direct" }
+          ]
+        },
+        "c3-psst-seulement": {
+          "qui": "camille",
+          "image": "assiette-vide",
+          "texte": "Psst ! Pas seulement « merci » !",
+          "voix": "Pas seulement « merci » !",
+          "aide": "Camille flüstert: Nur „Merci“ reicht nicht. Sag dazu, dass du etwas möchtest.",
+          "reponses": [
+            { "texte": "Je veux du gâteau !", "vers": "c3-psst-direct" },
+            { "texte": "Oui, je veux bien, s'il vous plaît !", "vers": "mere-voila" }
+          ]
+        },
+        "c3-psst-direct": {
+          "qui": "camille",
+          "image": "assiette-vide",
+          "texte": "Psst ! C'est un peu direct ! Dis : « Je veux bien » !",
+          "voix": "C'est un peu direct ! Dis : « Je veux bien » !",
+          "aide": "Camille flüstert: „Je veux“ klingt fordernd. „Je veux bien“ heißt „gern“ und ist höflich.",
+          "reponses": [
+            { "texte": "Oui, je veux bien, s'il vous plaît !", "vers": "mere-voila" },
+            { "texte": "Merci !", "vers": "c3-psst-seulement" }
+          ]
+        },
+        "mere-voila": {
+          "qui": "mere",
+          "image": "fin",
+          "texte": "Ah, voilà ! Tiens ! Il est vraiment très bon !",
+          "aide": "Jetzt hat es geklappt. Entschuldige dich noch kurz für das Missverständnis.",
+          "reponses": [
+            { "texte": "Pardon, je ne savais pas !", "vers": "mere-pas-grave" }
+          ]
+        },
+        "mere-pas-grave": {
+          "qui": "mere",
+          "image": "fin",
+          "texte": "Ce n'est pas grave !",
+          "aide": "„Ce n'est pas grave“ heißt „Das ist nicht schlimm“. Überleg mal: Wie ist das im Deutschen, wenn jemand nur „Danke“ sagt?",
+          "suite": null
+        }
+      }
+    },
+    "pouces": {
+      "titre": "Le troisième malentendu",
+      "image": "fin",
+      "debut": "ines-pouces",
+      "message": {
+        "qui": "opa",
+        "photo": "gateau",
+        "texte": "Der sieht ja toll aus! Und sag Inès: Ich drücke ihr die Daumen für die nächste Mathearbeit!"
+      },
+      "noeuds": {
+        "ines-pouces": {
+          "qui": "ines",
+          "texte": "Je comprends un peu l'allemand ! « Daumen », c'est « le pouce ». Alors, ton grand-père… presse mes pouces ? Aïe ! Pourquoi ?",
+          "consigne": "Erkläre Inès, was Opa meint.",
+          "aide": "Diesmal versteht Inès etwas falsch, weil sie Wort für Wort übersetzt. Erkläre, was gemeint ist, nicht die einzelnen Wörter. „Le pouce“ ist der Daumen.",
+          "reponses": [
+            { "texte": "Oui, c'est une tradition allemande !", "vers": "ines-tradition" },
+            { "texte": "Mais non ! Ça veut dire « bonne chance » ! C'est comme « croiser les doigts ».", "vers": "ines-doigts" },
+            { "texte": "Il veut dire : « Attention à tes mains ! »", "vers": "ines-mains" }
+          ]
+        },
+        "ines-tradition": {
+          "qui": "ines",
+          "texte": "Elle est bizarre, cette tradition !",
+          "astuce": "Opa meint es nicht wörtlich. Was wünscht er Inès?",
+          "aide": "Erkläre, was gemeint ist, nicht die einzelnen Wörter. Auf Französisch „kreuzt man die Finger“: „croiser les doigts“.",
+          "reponses": [
+            { "texte": "Il veut dire : « Attention à tes mains ! »", "vers": "ines-mains" },
+            { "texte": "Mais non ! Ça veut dire « bonne chance » ! C'est comme « croiser les doigts ».", "vers": "ines-doigts" }
+          ]
+        },
+        "ines-mains": {
+          "qui": "ines",
+          "texte": "Pourquoi ? C'est un contrôle de maths !",
+          "astuce": "Was wünscht man jemandem bei einer Arbeit?",
+          "aide": "Erkläre, was gemeint ist, nicht die einzelnen Wörter. Auf Französisch „kreuzt man die Finger“: „croiser les doigts“.",
+          "reponses": [
+            { "texte": "Mais non ! Ça veut dire « bonne chance » ! C'est comme « croiser les doigts ».", "vers": "ines-doigts" },
+            { "texte": "Oui, c'est une tradition allemande !", "vers": "ines-tradition" }
+          ]
+        },
+        "ines-doigts": {
+          "qui": "ines",
+          "texte": "Ah ! Nous, on croise les doigts ! C'est gentil. Merci, Opa !",
+          "aide": "Auf Französisch „kreuzt man die Finger“: „croiser les doigts“. Beides bedeutet: Viel Glück!",
+          "suite": null
+        }
+      }
+    }
+  },
+  "peser": {
+    "titre": "Je ne connais pas le mot !",
+    "consigne": "Tippe die Bausteine in richtiger Reihenfolge an.",
+    "pense": { "image": "balance", "allemand": "die Küchenwaage" },
+    "brouillon": "Ma phrase",
+    "vide": "Choisis des morceaux de phrase.",
+    "phrases": [
+      { "id": "savoir", "texte": "pour savoir" },
+      { "id": "qui", "texte": "qui utilise" },
+      { "id": "objet", "texte": "C'est un objet" },
+      { "id": "grammes", "texte": "combien de grammes" },
+      { "id": "manger", "texte": "pour manger" },
+      { "id": "que", "texte": "qu'on utilise" },
+      { "id": "ilya", "texte": "il y a." }
+    ],
+    "solution": ["objet", "que", "savoir", "grammes", "ilya"],
+    "incomplet": "Ta phrase n'est pas encore complète.",
+    "incompletAide": "Es fehlt noch etwas: Dein Satz braucht fünf Bausteine.",
+    "faux": "Ce n'est pas encore ça.",
+    "indice": "Beginne mit „C'est un objet“. Was macht man damit?",
+    "astuce": "„Den man benutzt“ heißt „qu'on utilise“. Danach sagst du, wofür.",
+    "modele": "So ist der Satz richtig. Baue ihn jetzt selbst nach.",
+    "aide": "Wenn dir ein Wort fehlt, sag, was für ein Ding es ist und wofür man es braucht: „C'est un objet qu'on utilise pour …“. Zwei Bausteine bleiben übrig. Tippst du einen noch einmal an, verschwindet er wieder aus dem Satz."
+  },
+  "gant": {
+    "titre": "Je ne connais pas le mot !",
+    "consigne": "Wähle die drei Sätze, die passen.",
+    "pense": { "image": "gant", "allemand": "der Ofenhandschuh" },
+    "nombre": 3,
+    "phrases": [
+      { "texte": "On le trouve dans la cuisine." },
+      {
+        "texte": "On le met quand il fait froid.",
+        "indice": "Wann brauchst du ihn: bei Kälte oder bei Hitze?",
+        "objet": "gant-ski",
+        "reaction": { "id": "c3-ski", "texte": "Un gant pour le ski ? Dans la cuisine ?" }
+      },
+      { "texte": "On le met sur la main." },
+      {
+        "texte": "On l'utilise pour manger de la soupe.",
+        "indice": "Den Gegenstand zieht man an.",
+        "objet": "cuillere",
+        "reaction": { "id": "c3-cuillere", "texte": "Une cuillère ? Tiens !" }
+      },
+      { "texte": "On l'utilise quand quelque chose est très chaud." }
+    ],
+    "incomplet": "Choisis trois phrases.",
+    "incompletAide": "Es fehlt noch etwas: Drei Sätze passen zum Ofenhandschuh.",
+    "faux": "Ce n'est pas tout à fait ça.",
+    "aide": "Sag, wo man den Gegenstand findet, wohin er gehört und wann man ihn braucht. „Chaud“ heißt „heiß“, „froid“ heißt „kalt“."
+  },
+  "pause": {
+    "titre": "Le gâteau est au four. On fait une pause ?",
+    "consigne": "Mach weiter oder mach eine Pause.",
+    "texte": "Tu es à la moitié du chapitre.",
+    "pause": "Faire une pause",
+    "merci": "À bientôt !",
+    "merciAide": "Du kannst das Spiel jetzt schließen. Auf diesem Gerät geht es später genau hier weiter.",
+    "aide": "Der Kuchen ist im Ofen, und die Hälfte des Kapitels ist geschafft. Im zweiten Teil geht es ans Essen und um die drei Missverständnisse."
+  },
+  "table": {
+    "titre": "Mettre le couvert",
+    "consigne": "Höre Camille zu. Decke dann den Tisch.",
+    "camille": {
+      "id": "c3-quatre",
+      "texte": "Ce soir, on est quatre. Il faut une assiette, un verre, une fourchette et un couteau pour chaque personne. Et pour le gâteau, il faut aussi des petites cuillères."
+    },
+    "combien": "Combien de personnes ?",
+    "nombres": [3, 4, 5],
+    "nombre": 4,
+    "quoi": "Qu'est-ce que tu mets sur la table ?",
+    "objets": [
+      { "id": "assiettes", "nom": "les assiettes", "juste": true },
+      { "id": "bols", "nom": "les bols", "juste": false },
+      { "id": "verres", "nom": "les verres", "juste": true },
+      { "id": "couteau", "nom": "les couteaux", "juste": true },
+      { "id": "enveloppe", "nom": "les enveloppes", "juste": false },
+      { "id": "fourchettes", "nom": "les fourchettes", "juste": true },
+      { "id": "petites-cuilleres", "nom": "les petites cuillères", "juste": true }
+    ],
+    "incomplet": "Il manque encore quelque chose.",
+    "incompletAide": "Wähle eine Zahl und die Dinge, die auf den Tisch kommen.",
+    "faux": "Ce n'est pas encore ça.",
+    "indice": "Hör noch einmal zu. Camille nennt am Ende noch etwas für den Kuchen.",
+    "astuce": "Es sind fünf verschiedene Dinge, und ihr seid zu viert.",
+    "modele": "Das hat Camille gesagt. Decke jetzt selbst den Tisch.",
+    "aide": "„Mettre le couvert“ heißt „den Tisch decken“. „Le couvert“ klingt wie „Kuvert“, bedeutet aber „Gedeck“. Solche Wörter heißen „faux amis“, falsche Freunde. „Il faut“ heißt hier „man braucht“."
+  },
+  "trier": {
+    "titre": "Pour le blog de l'échange",
+    "ines": "Trois malentendus en une soirée ! On écrit un article pour le blog de l'échange ? D'abord, les phrases qui aident !",
+    "consigne": "Was klingt freundlich? Ordne die Sätze zu.",
+    "categories": { "poli": "C'est poli", "pas": "Ce n'est pas poli" },
+    "phrases": [
+      { "id": "savais", "texte": "Pardon, je ne savais pas.", "categorie": "poli" },
+      { "id": "importe", "texte": "C'est n'importe quoi !", "categorie": "pas" },
+      { "id": "beurk", "texte": "Beurk, c'est quoi, ce truc ?", "categorie": "pas" },
+      { "id": "expliquer", "texte": "Tu peux m'expliquer, s'il te plaît ?", "categorie": "poli" },
+      { "id": "nul", "texte": "C'est nul, chez vous !", "categorie": "pas" },
+      { "id": "different", "texte": "Chez nous, c'est différent.", "categorie": "poli" }
+    ],
+    "incomplet": "Il manque encore une réponse.",
+    "incompletAide": "Ordne erst alle sechs Sätze zu.",
+    "faux": "Ce n'est pas encore ça.",
+    "indice": "Stell dir vor, jemand sagt das bei dir zu Hause über euer Essen.",
+    "astuce": "Wer fragt oder sich entschuldigt, klingt freundlich. Wer abwertet, nicht.",
+    "modele": "So passen die Sätze zusammen. Ordne sie jetzt selbst zu.",
+    "aide": "Nach einem Missverständnis helfen Sätze, die erklären, nachfragen oder um Entschuldigung bitten. „N'importe quoi“ heißt „Quatsch“, „nul“ heißt „blöd“."
+  },
+  "blog": {
+    "titreScene": "Raconte un malentendu",
+    "consigneJeu": "Wähle ein Missverständnis und erzähle davon.",
+    "choisir": "Quel malentendu est-ce que tu racontes ?",
+    "titre": "Mon article",
+    "consigne": "Écris quatre ou cinq phrases. Où est-ce que tu étais ? Qu'est-ce qui s'est passé ? Qu'est-ce que ça voulait dire ? Donne aussi un conseil.",
+    "debutsTitre": "Pour commencer :",
+    "etiquette": "Ton texte",
+    "accentsTitre": "Lettres avec accent",
+    "accents": ["é", "è", "ê", "à", "â", "ç", "î", "ô", "ù", "œ"],
+    "envoyerQuandMeme": "Envoyer quand même",
+    "minimum": 25,
+    "aide": "Erzähl von einem der drei Missverständnisse: wo du warst, was passiert ist, was wirklich gemeint war. Am Ende gibst du einen Rat. „Un conseil“ ist ein Rat. Die Karte oben hilft dir.",
+    "sujets": [
+      {
+        "id": "couvert",
+        "nom": "Le couvert",
+        "debuts": ["Samedi soir, j'étais…", "La mère de Camille m'a demandé…", "J'ai pensé que…", "Mon conseil : …"],
+        "exemple": "Samedi soir, j'étais chez Camille. Sa mère m'a demandé de mettre le couvert. J'ai pensé à une enveloppe, parce qu'en allemand, « Kuvert » veut dire « enveloppe ». Mais Camille m'a expliqué : le couvert, ce sont les assiettes, les verres, les fourchettes et les couteaux ! Mon conseil : demande « Qu'est-ce que ça veut dire ? »"
+      },
+      {
+        "id": "merci",
+        "nom": "Merci !",
+        "debuts": ["Samedi soir, j'étais…", "La mère de Camille m'a demandé…", "J'ai pensé que…", "Mon conseil : …"],
+        "exemple": "Samedi soir, j'étais chez Camille. Sa mère m'a demandé : « Tu veux du gâteau ? » J'ai dit « merci », et elle a compris « non, merci ». Mon assiette était vide ! Après, j'ai dit « oui, je veux bien », et j'ai mangé du gâteau. Mon conseil : ne dis pas seulement « merci » !"
+      },
+      {
+        "id": "pouces",
+        "nom": "Les pouces",
+        "debuts": ["Samedi soir, j'étais…", "Mon grand-père a écrit…", "Inès a compris que…", "Mon conseil : …"],
+        "exemple": "Samedi soir, j'étais chez Camille avec Inès. Mon grand-père a écrit : « Ich drücke ihr die Daumen. » Inès a compris : « Je presse ses pouces. » Mais ça veut dire « bonne chance » ! En France, on croise les doigts. Mon conseil : ne traduis pas mot à mot !"
+      }
+    ],
+    "retours": {
+      "court": { "texte": "Raconte un peu plus.", "aide": "Das ist noch zu kurz. Erzähl genauer, was passiert ist." },
+      "passe": { "texte": "Qu'est-ce qui s'est passé ?", "aide": "Erzähl auch, was passiert ist, zum Beispiel mit „a demandé“ oder „j'ai compris“." },
+      "sujet": { "texte": "C'est quel malentendu ?", "aide": "Nenne das Wort, das falsch verstanden wurde." }
+    },
+    "reponse": "Super, merci ! Ton histoire est parfaite pour le blog !",
+    "perdu": "(Ton texte n'est pas enregistré.)",
+    "exempleTitre": "Compare avec un exemple",
+    "comparer": [
+      "Versteht man, wo du warst und was passiert ist?",
+      "Hast du erklärt, was das Wort oder der Satz wirklich bedeutet?",
+      "Gibst du einen Rat, der anderen im Austausch hilft?"
+    ],
+    "rappel": "Das Spiel hat deinen Text nicht vollständig geprüft und speichert ihn nicht. Er erscheint auch in keinem echten Blog. Möchtest du eine Rückmeldung, zeig ihn Mme Hopf, bevor du das Spiel schließt."
+  },
+  "fin": {
+    "titre": "Bravo ! Trois malentendus, trois solutions !",
+    "consigne": "Vergleiche deinen Text mit dem Beispiel.",
+    "mere": "Ton gâteau était délicieux ! Tu peux me donner la recette de ton grand-père ?",
+    "camille": { "id": "c3-prochaine", "texte": "Et la prochaine fois, c'est toi qui mets le couvert !" },
+    "aide": "Geschafft! „Mot à mot“ heißt „Wort für Wort“, „croiser les doigts“ heißt „die Daumen drücken“. Im Notizbuch stehen noch einmal alle drei Missverständnisse. Spielt nach dir jemand anderes an diesem Gerät, tippe auf „Rejouer le chapitre“."
+  },
+  "nouvelle": {
+    "titre": "Rejouer le chapitre ?",
+    "consigne": "Möchtest du Kapitel 3 neu beginnen?",
+    "texte": "Ta progression dans ce chapitre sera effacée.",
+    "oui": "Oui, recommencer",
+    "non": "Non, continuer",
+    "aide": "Dein Stand in Kapitel 3 und dein Text werden gelöscht. Die anderen Kapitel bleiben, wie sie sind."
+  }
+}

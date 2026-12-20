@@ -97,7 +97,7 @@ try {
   const c = (name, ok, info) => check(`${label}: ${name}`, ok, info)
   const size = (width, height, mobile = false, scale = 1) => Promise.all([p('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile }), p('Emulation.setTouchEmulationEnabled', { enabled: mobile })])
   const motion = (value) => p('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] })
-  const ready = () => until('Hof bereit', () => js(`!!document.querySelector('.champ[data-state=ready],.jeu--c2')`))
+  const ready = () => until('Hof bereit', () => js(`!!document.querySelector('.champ[data-state=ready],.jeu--recit')`))
   const load = async (url = site_) => { site_ = url; const mark = Math.random(); await js(`window.alt=${mark}`); await p('Page.navigate', { url }); await until('neue Seite', () => js(`window.alt!==${mark}&&document.readyState==='complete'`)); await ready() }
   const fresh = async (url) => { await load(url); await js('localStorage.clear()'); await load(url) }
   const settle = () => js(`Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>{}))).then(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))))`)
@@ -124,9 +124,9 @@ try {
   const spotPoint = (spot) => js(`(()=>{const f=document.querySelector('.champ').getBoundingClientRect();const b=document.querySelector('[data-endroit=${spot}]');const s=getComputedStyle(b);const n=k=>parseFloat(s.getPropertyValue(k));return {x:f.x+n('--x')+n('--w')/2,y:f.y+n('--y')+n('--h')/2}})()`)
   const tapSpot = async (spot) => { await settle(); const { x, y } = await spotPoint(spot); await click(x, y) }
   const overflow = () => js(`(()=>{const w=innerWidth;const bad=[...document.querySelectorAll('.barre *,.panneau-ui *,.endroits *')].filter(e=>!e.closest('.lecteur,.outil__nom,[inert]')&&e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>w+1||r.left<-1}).map(e=>e.className||e.tagName);return (document.documentElement.scrollWidth>w?['Seite']:[]).concat(bad).join()})()`)
-  // Kapitel 2: kein Platzhalter, jedes sichtbare Bild geladen
-  const bilderC2 = async (name) => { if (!(await js(`!!document.querySelector('.jeu--c2')`))) return; const fehlt = `[...document.querySelectorAll('.jeu--c2 img')].filter(i=>i.offsetParent&&!(i.complete&&i.naturalWidth)).map(i=>i.src).concat([...document.querySelectorAll('.ebauche')].map(e=>'Platzhalter '+txt(e))).join(' | ')`; await until('Bilder', async () => !(await js(fehlt)), 5000).catch(() => {}); const o = await js(fehlt); c('Bilder vollständig: ' + name, o === '', o) }
-  const fits = async (name) => { const o = await overflow(); await bilderC2(name); c('nichts ragt heraus: ' + name, o === '', o); await shot(name) }
+  // Kapitel 2 und 3: jedes sichtbare Bild geladen, kein Platzhalter mehr
+  const bilder = async (name) => { if (!(await js(`!!document.querySelector('.jeu--recit')`))) return; const fehlt = `[...document.querySelectorAll('.jeu--recit img')].filter(i=>i.offsetParent&&!(i.complete&&i.naturalWidth)).map(i=>i.src).concat([...document.querySelectorAll('.jeu--recit .ebauche, .jeu--recit .personne__initiale')].map(e=>'Platzhalter '+txt(e))).join(' | ')`; await until('Bilder', async () => !(await js(fehlt)), 5000).catch(() => {}); const o = await js(fehlt); c('Bilder vollständig: ' + name, o === '', o) }
+  const fits = async (name) => { const o = await overflow(); await bilder(name); c('nichts ragt heraus: ' + name, o === '', o); await shot(name) }
   const blocks = Object.fromEntries(jeu.telephone.blocs.map((b) => [b.id, b.texte]))
   const says = (t) => until('Text ' + t, () => js(`txt(document.querySelector('.panneau-ui')).includes(${JSON.stringify(t)})`))
 
@@ -315,14 +315,15 @@ try {
   const c2 = JSON.parse(readFileSync(join(root, 'src/content/chapitre2.fr.json'), 'utf8'))
   const phraseC2 = (id) => c2.trier.phrases.find((x) => x.id === id).texte
   const ansicht = () => js(`txt([...document.querySelectorAll('.panneau-ui')].find(e=>!e.closest('[inert]')))`)
-  const etape = (e) => until('Schritt ' + e, () => js(`document.querySelector('.jeu--c2')?.dataset.etape===${JSON.stringify(e)}`))
+  const etape = (e) => until('Schritt ' + e, () => js(`document.querySelector('.jeu--recit')?.dataset.etape===${JSON.stringify(e)}`))
   const zeigt = (t) => until('Text ' + t, async () => (await ansicht()).includes(t))
   const standC2 = async (e) => { await js(`localStorage.setItem('rendez-vous-marseille:chapitre2',${JSON.stringify(JSON.stringify({ etape: e, ouvert: true }))})`); await load(); await etape(e) }
   const trieC2 = async (categorie) => { for (const x of c2.trier.phrases) { const at = await (async () => { await js(`[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)})).scrollIntoView({block:'center'})`); return js(`(()=>{const l=[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)}));const b=[...l.querySelectorAll('button')].find(b=>txt(b)===${JSON.stringify(c2.trier.categories[categorie ?? x.categorie])});const q=b.getBoundingClientRect();return {x:q.x+q.width/2,y:q.y+q.height/2}})()`) })(); await click(at.x, at.y) } }
   const offen = () => js(`document.querySelectorAll('.mystere .rdv__verifier').length`)
+  const kapitel = async (n) => { await button('Chapitres'); await zeigt('Quel chapitre ?'); await button('Chapitre ' + n) }
   /** Kapitel 2 ganz durchspielen. `fehler`: auch falsche Wege und alle Hilfen */
   const playC2 = async (fehler) => {
-    await button('Chapitre 2'); await etape('intro'); await fits('c2-01-intro')
+    await button('Chapitres'); await zeigt('Un dîner, trois malentendus'); c('Kapitelwahl: aktuelles Kapitel markiert', await js(`txt(document.querySelector('.chapitres [aria-current]')).includes('Chapitre 1')`)); await fits('c2-00-kapitelwahl'); await button('Chapitre 2'); await etape('intro'); await fits('c2-01-intro')
     await button("Mener l'enquête"); await etape('classe'); await fits('c2-02-classe')
     await button('Ouvrir la trousse'); await button('Le stylo'); await zeigt("j'écris toujours en noir"); await button('La gomme'); c('weiter erst, wenn alles angesehen ist', !(await ansicht()).includes('Continuer')); await button('La photo'); await button('Retourner la photo'); await zeigt('Pistou'); await fits('c2-03-trousse'); await button('Continuer')
     await etape('camille'); c('Camilles Text zuerst verdeckt', !(await ansicht()).includes('bizarre')); await fits('c2-04-camille')
@@ -371,8 +372,8 @@ try {
   await run('chapitre2', async () => {
     await size(1400, 900); await fresh(sans.url); await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await button('Fermer'); await closed()
     await playC2(true)
-    await button('Chapitre 1'); await ready(); await until('Hof', () => js(`!!document.querySelector('.champ')`)); c('Kapitel 1 behält seinen Stand', (await saved()).hints.join() === 'heure')
-    await button('Chapitre 2'); await etape('fin'); c('Kapitel 2 behält seinen Stand', true)
+    await kapitel(1); await ready(); await until('Hof', () => js(`!!document.querySelector('.champ')`)); c('Kapitel 1 behält seinen Stand', (await saved()).hints.join() === 'heure')
+    await kapitel(2); await etape('fin'); c('Kapitel 2 behält seinen Stand', true)
     await js(`document.querySelector('.barre nav button:last-child').click()`); await zeigt('Rejouer le chapitre ?'); await button('Oui, recommencer'); await etape('intro'); c('Neubeginn lässt Kapitel 1 in Ruhe', (await saved()).hints.join() === 'heure')
     // Ohne Aufnahme und ohne Stimme steht Camilles Text da
     tonAus = true; await parler([]); await standC2('chercher'); await button('Écouter'); await zeigt('On ne sait pas où est ta trousse'); c('ohne Ton: Text sichtbar', true); tonAus = false; await parler(VOIX)
@@ -391,6 +392,117 @@ try {
     touch = true; await size(820, 1180, true, 1); await fresh(sans.url); await playC2(true)
     await size(1180, 820, true, 1); await js(`localStorage.clear()`); await load(); await playC2(false)
     for (const [w, h] of [[320, 568], [844, 390]]) { await size(w, h, true, 1); for (const e of ['classe', 'ines', 'trier', 'mot', 'fin']) { await standC2(e); await fits(`c2-klein-${w}-${e}`) } }
+    touch = false
+  })
+  /* ---------- Kapitel 3 ---------- */
+  const c3 = JSON.parse(readFileSync(join(root, 'src/content/chapitre3.fr.json'), 'utf8'))
+  const standC3 = async (e) => { await js(`localStorage.setItem('rendez-vous-marseille:chapitre3',${JSON.stringify(JSON.stringify({ etape: e, ouvert: true }))})`); await load(); await etape(e) }
+  const gewaehlt = () => js(`document.querySelectorAll('.feuille--scene .morceaux [aria-pressed=true]').length`)
+  const trieC3 = async (alles) => { for (const x of c3.trier.phrases) { await js(`[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)})).scrollIntoView({block:'center'})`); const at = await js(`(()=>{const l=[...document.querySelectorAll('.tri li')].find(l=>txt(l).includes(${JSON.stringify(x.texte)}));const b=[...l.querySelectorAll('button')].find(b=>txt(b)===${JSON.stringify(c3.trier.categories[alles ?? x.categorie])});const q=b.getBoundingClientRect();return {x:q.x+q.width/2,y:q.y+q.height/2}})()`); await click(at.x, at.y) } }
+  /** Der neue Satz ist nach einer Antwort ohne Scrollen zu sehen */
+  const imBlick = async (wann) => { await settle(); c('Reaktion im Blick: ' + wann, await js(`(()=>{const q=document.querySelector('.feuille--scene .dialogue__phrase').getBoundingClientRect();return q.top>=0&&q.top<innerHeight-40})()`)) }
+  const spricht = (id) => until('Aufnahme ' + id, () => js(`window.joue.at(-1)?.ton&&window.joue.at(-1).src.includes('/${id}-')`))
+  const fiches = () => js(`document.querySelectorAll('.malentendus .fiche').length`)
+  const baue = async (...ids) => { for (const x of ids) await button(c3.peser.phrases.find((y) => y.id === x).texte) }
+  const pose = async (...ids) => { for (const x of ids) await button(c3.table.objets.find((y) => y.id === x).nom) }
+  const ARTICLE = "Samedi soir, j'étais chez Camille. Sa mère m'a demandé de mettre le couvert. Je ne savais pas ce que ça voulait dire. Camille m'a expliqué le mot. Mon conseil : pose des questions !"
+  /** Kapitel 3 ganz durchspielen. `fehler`: auch falsche Wege und alle Hilfen */
+  const playC3 = async (fehler) => {
+    await kapitel(3); await etape('intro'); await fits('c3-01-intro'); await button('Écouter'); await spricht('c3-intro'); await button('Allons-y'); await etape('message')
+    // Opas Nachricht bleibt stehen
+    const opa = () => js(`(()=>{const m=document.querySelector('.message');const f=m.parentElement;return txt(m).includes('Haselnüsse')&&m.scrollHeight<=m.clientHeight+1&&m.offsetHeight<=f.clientHeight+1})()`)
+    await zeigt('Entre !'); c('Opas Nachricht ist da', await opa()); await fits('c3-02-message')
+    if (fehler) { await button('Apfelkuchen mit'); await zeigt('Je ne parle pas allemand'); await zeigt('Sag auf Französisch'); await imBlick('Nachfrage'); await fits('c3-02-nachfrage'); await button('Le gâteau du voisin'); await zeigt('Nebenbemerkung') }
+    await button('Un gâteau aux pommes'); await zeigt('au four ?'); await imBlick('Backzeit')
+    if (fehler) { await button('Cent quatre-vingts'); await zeigt('Trois heures'); await button('Cent cinquante'); await zeigt('Suche in der Nachricht') }
+    await button('Quarante-cinq'); await zeigt('allergique aux noisettes')
+    if (fehler) { await button('Non, il n'); await zeigt('C\'est sûr'); await button('Je ne sais pas'); await zeigt('Regarde dans le message') }
+    c('Opas Nachricht bleibt sichtbar', await opa()); c('Nachricht verdeckt nichts', await js(`(()=>{const a=document.querySelector('.message').parentElement.getBoundingClientRect(),b=document.querySelector('.scene h2').getBoundingClientRect();return b.top>=a.bottom-1||b.left>=a.right-1})()`)); await fits('c3-03-noisettes'); await button('sans noisettes'); await zeigt('Parfait'); await button('Continuer')
+    // Umschreiben, Runde 1
+    await etape('eplucher'); c('Camilles Text zuerst verdeckt', !(await ansicht()).includes('De quoi')); c('Denkblase: deutsches Wort, französisches nicht', (await ansicht()).includes('der Sparschäler')); await fits('c3-04-denkblase')
+    await button('Afficher le texte'); await zeigt('De quoi est-ce que tu as besoin'); await button('Je ne sais pas comment'); await zeigt('Umschreibe, was du brauchst'); await fits('c3-05-umschreiben')
+    if (fehler) { await button('un truc en métal'); await spricht('c-est-un-truc-en-metal'); await spricht('c3-metal'); c('Camille antwortet mit Aufnahme', true); await zeigt('beaucoup de choses en métal'); await button('pour couper'); await zeigt('Ah, un couteau'); await fits('c3-05-messer'); await button('plus grand'); await zeigt('Un couteau à pain'); await button('plus petit') } else await button('un petit objet')
+    await zeigt('un épluche-légumes'); await fits('c3-05-sparschaeler'); await button('Continuer'); await etape('peser')
+    // Runde 2
+    if (fehler) {
+      await button('Vérifier'); await zeigt(c3.peser.incomplet); await baue('objet', 'qui', 'manger', 'grammes', 'ilya')
+      for (const [da, weg] of [[c3.peser.indice, c3.peser.astuce], [c3.peser.astuce, c3.peser.modele], [c3.peser.modele, c3.peser.astuce]]) { await button('Vérifier'); await zeigt(da); c('Waage, Hilfe gestaffelt: ' + da.slice(0, 20), !(await ansicht()).includes(weg)) }
+      await fits('c3-06-modell'); await js(`document.querySelectorAll('.morceaux [aria-pressed=true]').forEach(b=>b.click())`); await until('Satz leer', async () => (await gewaehlt()) === 0)
+    }
+    await baue(...c3.peser.solution); c('Satz wächst mit', (await js(`txt(document.querySelector('.brouillon p'))`)) === "C'est un objet qu'on utilise pour savoir combien de grammes il y a."); await fits('c3-06-waage'); await button('Vérifier'); await etape('balance'); await spricht('c-est-un-objet-qu-on-utilise-pour-savoir-combien-de-grammes'); await button('Écouter'); await spricht('c3-balance'); c('gebauter Satz und Waage zu hören', true); await zeigt('Ah, une balance'); await button('Continuer'); await etape('gant')
+    // Runde 3
+    const gants = async (...i) => { for (const x of i) await button(c3.gant.phrases[x].texte) }
+    if (fehler) {
+      await button('Vérifier'); await zeigt('Choisis trois phrases')
+      await gants(0, 1); await button('Vérifier'); await zeigt('Un gant pour le ski'); await zeigt('bei Kälte oder bei Hitze'); await settle(); c('Camilles Reaktion ganz im Blick', await js(`(()=>{const q=document.querySelector('.retour').getBoundingClientRect();return q.top>=0&&(q.bottom<=innerHeight||q.height>innerHeight-120)})()`)); await until('Camille reagiert hörbar', () => js(`window.joue.at(-1)?.ton&&/c3-ski/.test(window.joue.at(-1).src)`)); await fits('c3-07-skihandschuh')
+      await gants(1, 3); await button('Vérifier'); await zeigt('Une cuillère'); await gants(3, 2, 4)
+    } else await gants(0, 2, 4)
+    await fits('c3-07-handschuh'); await button('Vérifier'); await etape('four'); await zeigt('Ah, le gant de cuisine'); await button('Continuer')
+    // Haltepunkt
+    await etape('pause'); await button('Faire une pause'); await zeigt('genau hier weiter'); await fits('c3-08-pause'); await load(); await etape('pause'); c('nach der Pause geht es hier weiter', true); await button('Continuer')
+    await etape('couvert'); await zeigt('mettre le couvert'); await zeigt('Das Kuvert?'); await fits('c3-09-couvert')
+    if (fehler) { await button('une enveloppe'); await zeigt("C'est pour qui"); await fits('c3-09-umschlag'); await button('Continuer') } else { await button('ça veut dire, « mettre'); await zeigt('Bonne question'); await button('Continuer') }
+    await button('Afficher le texte'); await zeigt("ce n'est pas une enveloppe"); await button('Carnet'); c('Karte: noch nichts geklärt', (await fiches()) === 0); await button('Fermer')
+    await button("Ah, d'accord"); await zeigt('un faux ami'); await button('Continuer'); await etape('table')
+    await until('Meldung', () => js(`txt(document.querySelector('.avis')).includes('Noté dans le carnet')`)); await button('Carnet'); c('Karte: erstes Missverständnis', (await fiches()) === 1 && (await ansicht()).includes('À découvrir')); await fits('c3-10-karte'); await button('Fermer')
+    // Tisch decken
+    await button('Cacher le texte'); c('Hörauftrag: Text verdeckt', !(await ansicht()).includes('Ce soir, on est quatre')); const richtig = c3.table.objets.filter((x) => x.juste).map((x) => x.id)
+    if (fehler) {
+      await button('Vérifier'); await zeigt(c3.table.incomplet); await button('3'); await pose('assiettes', 'bols')
+      for (const [da, weg] of [[c3.table.indice, c3.table.astuce], [c3.table.astuce, c3.table.modele], ['Ce soir, on est quatre', c3.table.astuce]]) { await button('Vérifier'); await zeigt(da); c('Tisch, Hilfe gestaffelt: ' + da.slice(0, 20), !(await ansicht()).includes(weg)) }
+      await fits('c3-11-modell'); await pose('assiettes', 'bols')
+    }
+    await button('4'); await pose(...richtig); await fits('c3-11-tisch'); await button('Vérifier'); await etape('merci')
+    // Merci
+    await zeigt('Oh, il a l\'air super bon'); await button('Continuer'); await zeigt('Tu veux du gâteau ?'); c('nur eine Antwort: Merci', await js(`document.querySelectorAll('.feuille--scene .reponses button').length===1`)); await fits('c3-12-merci'); await button('Merci !'); await zeigt('ton assiette est vide'); await fits('c3-13-leer')
+    if (fehler) { await button("il n'y a plus"); await zeigt('Ist der Kuchen leer'); await button("n'est pas bon"); await zeigt('Sie isst ihn selbst') }
+    await button('je ne veux pas de gâteau'); await button('Afficher le texte'); await zeigt('ma mère a compris'); await button('Continuer'); await zeigt('goûter ton gâteau')
+    if (fehler) { await button('Merci !'); await zeigt('Pas seulement'); await button('Je veux du gâteau'); await zeigt('un peu direct') }
+    await button('Oui, je veux bien'); await zeigt('Il est vraiment très bon'); await button('je ne savais pas'); await zeigt("Ce n'est pas grave"); await button('Continuer')
+    await etape('pouces'); await zeigt('presse mes pouces'); c('Opas zweite Nachricht', await js(`txt(document.querySelector('.message')).includes('Ich drücke ihr die Daumen')`)); await fits('c3-14-daumen')
+    if (fehler) { await button('une tradition'); await zeigt('nicht wörtlich'); await imBlick('Tradition'); await button('Attention à tes mains'); await zeigt('Was wünscht man') }
+    await button('bonne chance'); await zeigt('on croise les doigts'); await button('Continuer'); await etape('trier')
+    await button('Carnet'); c('Karte: alle drei geklärt', (await fiches()) === 3 && !(await js(`txt(document.querySelector('.malentendus')).includes('À découvrir')`))); await fits('c3-15-karte-voll'); await button('Fermer')
+    if (fehler) { await button('Vérifier'); await zeigt(c3.trier.incomplet); await trieC3('pas'); for (const da of [c3.trier.indice, c3.trier.astuce, c3.trier.modele]) { await button('Vérifier'); await zeigt(da) } await fits('c3-16-modell') }
+    await trieC3(); await fits('c3-16-zuordnen'); await button('Vérifier'); await etape('blog')
+    // Schreiben
+    c('Schreibfeld erst nach der Wahl', !(await js(`!!document.querySelector('.libre')`))); await fits('c3-17-wahl')
+    if (fehler) {
+      await button('Les pouces'); await zeigt('Inès a compris que'); await ecrire('Trop court.'); await button('Envoyer'); await zeigt('Raconte un peu plus')
+      await ecrire("Samedi soir, j'étais chez Camille. Je ne comprends pas le mot et tout le monde est autour de la table. Mon conseil : pose des questions et regarde bien."); await button('Envoyer'); await zeigt("Qu'est-ce qui s'est passé"); await zeigt('Nenne das Wort'); await zeigt('Envoyer quand même')
+      await button('Le couvert'); await zeigt("J'ai pensé que"); c('Text bleibt beim Themenwechsel', (await js(`document.querySelector('.libre textarea').value`)).startsWith('Samedi soir'))
+    } else await button('Le couvert')
+    await ecrire(ARTICLE); await fits('c3-18-schreiben'); await button('Carnet'); await button('Fermer'); c('Text bleibt hinter dem Notizbuch', (await js(`document.querySelector('.libre textarea').value`)) === ARTICLE)
+    await button('Envoyer'); await etape('fin'); await zeigt('pose des questions !'); await zeigt('parfaite pour le blog'); await zeigt('Camille m\'a expliqué : le couvert'); await zeigt('Mme Hopf'); await fits('c3-19-fin')
+    c('keine Gerätestimme nötig', (await js('window.dit.length')) === 0, JSON.stringify(await js('window.dit')))
+    c('Artikel wird nicht gespeichert', !(await js(`JSON.stringify(localStorage)`)).includes('Samedi'))
+    await load(); await etape('fin'); await zeigt("n'est pas enregistré"); await button('Merci !'); await zeigt('Mon assiette était vide'); c('nach dem Neuladen: Text weg, alle Beispiele wählbar', true)
+  }
+  await run('chapitre3', async () => {
+    await size(1400, 900); await fresh(sans.url); await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await button('Fermer'); await closed()
+    await playC3(true)
+    await kapitel(2); await etape('intro'); await kapitel(3); await etape('fin'); c('Kapitel 2 und 3 haben getrennte Stände', true)
+    await kapitel(1); await ready(); await until('Hof', () => js(`!!document.querySelector('.champ')`)); c('Kapitel 1 behält seinen Stand', (await saved()).hints.join() === 'heure')
+    await button('Chapitres'); await zeigt('Quel chapitre ?'); await button('Chapitre 1'); await closed(); c('aktuelles Kapitel schließt nur die Auswahl', true)
+    await kapitel(3); await etape('fin'); await js(`document.querySelector('.barre nav button:last-child').click()`); await zeigt('Rejouer le chapitre ?'); await button('Oui, recommencer'); await etape('intro'); c('Neubeginn lässt Kapitel 1 in Ruhe', (await saved()).hints.join() === 'heure')
+    for (const junk of ['kaputt{', '{"etape":"mond","ouvert":true}', 'null']) { await js(`localStorage.setItem('rendez-vous-marseille:chapitre3',${JSON.stringify(junk)})`); await load() }
+    c('beschädigter Stand von Kapitel 3 startet trotzdem', true)
+    // Ohne Aufnahme und ohne Stimme steht Camilles Text da
+    const stumm = await parler([]); tonAus = true; await standC3('table'); await button('Écouter').catch(() => {}); await zeigt('Ce soir, on est quatre'); c('ohne Ton: Text sichtbar', true); tonAus = false; await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: stumm.identifier })
+    // Nur Tastatur: Satz bauen und Tisch decken
+    const taste = async (key, code) => { for (const type of ['keyDown', 'keyUp']) await p('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }) }
+    const vers = async (t) => { for (let i = 0; i < 60; i++) { if (await js(`document.activeElement.tagName==='BUTTON'&&txt(document.activeElement).includes(${JSON.stringify(t)})`)) return; await taste('Tab', 9) } throw new Error('Nicht per Tab erreichbar: ' + t) }
+    await standC3('peser'); for (const x of c3.peser.solution) { await vers(c3.peser.phrases.find((y) => y.id === x).texte); await taste('Enter', 13) }
+    await vers('Vérifier'); await taste('Enter', 13); await etape('balance'); c('Satz bauen nur mit der Tastatur', true)
+    await standC3('table'); await vers('4'); await taste('Enter', 13); for (const x of c3.table.objets.filter((y) => y.juste)) { await vers(x.nom); await taste('Enter', 13) }
+    await vers('Vérifier'); await taste('Enter', 13); await etape('merci'); c('Tisch decken nur mit der Tastatur', true)
+  })
+  await run('chapitre3handy', async () => { touch = true; await size(390, 844, true, 2); await fresh(sans.url); await button("C'est parti"); await closed(); await playC3(true); touch = false })
+  await run('chapitre3tablet', async () => {
+    touch = true; await size(1180, 820, true, 1); await fresh(sans.url); await button("C'est parti"); await closed(); await playC3(true)
+    await size(820, 1180, true, 1); await js(`localStorage.clear()`); await load(); await button("C'est parti"); await closed(); await playC3(false)
+    for (const [w, h] of [[320, 568], [844, 390]]) { await size(w, h, true, 1); for (const e of ['message', 'eplucher', 'peser', 'gant', 'table', 'pouces', 'trier', 'blog', 'fin']) { await standC3(e); await fits(`c3-klein-${w}-${e}`) }
+      await standC3('message'); c(`Opas Nachricht ganz zu sehen: ${w}`, await js(`(()=>{const m=document.querySelector('.message');const b=m.parentElement.getBoundingClientRect();if(document.querySelector('.scene h2').getBoundingClientRect().top<b.bottom-1)return false;return m.offsetHeight>150&&m.offsetHeight<=m.parentElement.clientHeight+1&&m.scrollHeight<=m.clientHeight+1})()`)); await button('Apfelkuchen mit'); await zeigt('Je ne parle pas allemand'); await imBlick(`Nachfrage ${w}`); await shot(`c3-klein-${w}-nachfrage`) }
     touch = false
   })
   ws.close()

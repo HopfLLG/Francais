@@ -43,3 +43,12 @@ export function conseilsMot(texte: string, minimum: number): string[] {
   if ((t.match(/\p{L}+/gu) ?? []).length < minimum) return ['court']
   return [...(SALUT.test(t) ? ['salut'] : []), ...(PASSE_COMPOSE.test(t) ? [] : ['passe'])]
 }
+
+const SUJETS = { couvert: mot('couverts?'), merci: mot('merci'), pouces: mot('pouces?|daumen') }
+
+/** Text für den Blog (Kapitel 3). Auch hier hält nur „court“ das Senden auf. */
+export function conseilsBlog(texte: string, minimum: number, sujet: keyof typeof SUJETS): string[] {
+  const t = texte.replace(/\s+/g, ' ').trim()
+  if ((t.match(/\p{L}+/gu) ?? []).length < minimum) return ['court']
+  return [...(PASSE_COMPOSE.test(t) ? [] : ['passe']), ...(SUJETS[sujet].test(t) ? [] : ['sujet'])]
+}

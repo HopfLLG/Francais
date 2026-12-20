@@ -7,8 +7,10 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ASSETS = fileURLToPath(new URL('../src/assets/', import.meta.url))
-/** Breite in Pixeln, Höhe im Verhältnis 8 : 5. Das Katzenfoto erscheint nur klein. */
-const ORTE = { 'lieu-gymnase': 1920, 'lieu-place': 1920, 'c2-classe': 1920, 'c2-trousse-ines': 1920, 'c2-voiture': 1920, 'c2-coffre': 1920, 'c2-coffre-trousse': 1920, 'c2-autocollant': 1920, 'c2-photo': 640 }
+/** Breite in Pixeln, Höhe im Verhältnis 8 : 5. Das Katzenfoto, der Kuchen im Chat und die Gegenstände von Kapitel 3 (durchsichtiger Grund) erscheinen nur klein. */
+const ORTE = { 'lieu-gymnase': 1920, 'lieu-place': 1920, 'c2-classe': 1920, 'c2-trousse-ines': 1920, 'c2-voiture': 1920, 'c2-coffre': 1920, 'c2-coffre-trousse': 1920, 'c2-autocollant': 1920, 'c2-photo': 640,
+  'c3-cuisine': 1920, 'c3-table': 1920, 'c3-assiette-vide': 1920, 'c3-fin': 1920, 'c3-gateau': 1280,
+  ...Object.fromEntries(['epluche', 'couteau', 'couteau-pain', 'balance', 'gant', 'gant-ski', 'cuillere', 'enveloppe', 'couverture', 'assiettes', 'verres', 'fourchettes', 'petites-cuilleres', 'bols'].map((x) => [`c3-${x}`, 480])) }
 const profile = mkdtempSync(join(tmpdir(), 'orte-'))
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' })
 const gone = new Promise((r) => chrome.once('exit', r))

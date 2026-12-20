@@ -35,14 +35,29 @@ Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Di
 
 ## Kapitel 2: Le mystère des deux trousses
 
-Jederzeit über „Chapitre 2“ oben erreichbar. In der Tasche liegt ein fremdes Mäppchen; die Spielenden finden heraus, wem es gehört, wo ihr eigenes ist und was passiert ist, und schreiben es einem Lehrer.
+Jederzeit über „Chapitres“ oben erreichbar. In der Tasche liegt ein fremdes Mäppchen; die Spielenden finden heraus, wem es gehört, wo ihr eigenes ist und was passiert ist, und schreiben es einem Lehrer.
 
 - **Texte:** `src/content/chapitre2.fr.json`. Gespräche stehen in `dialogues`; `qui` nennt die Figur, `reponses` die Antworten. Statt Antworten kann `suite` den nächsten Abschnitt nennen, dann erscheint „Continuer“. `lent` lässt den nächsten Satz langsamer laufen.
 - **Ablauf:** `ETAPES` in `src/content/chapitre2.ts`. Aus dem Schritt ergibt sich auch die Ermittlungskarte im Notizbuch.
-- **Bilder:** Sie entstehen wie alle anderen in `grafik/zeichnen.mjs` (Abschnitt „Kapitel 2“) und stehen in `IMAGES` in `src/ui/chapitre2/images.ts`, die Porträts in `Gespraech.tsx`. Wichtiges gehört in die Bildmitte, weil das Spiel je nach Display die Seiten oder oben und unten abschneidet. Die Bildbeschreibungen stehen unter `images` in den Texten. Fehlt ein Bild, erscheint dort ein beschrifteter Platzhalter, und der Browsertest meldet es.
+- **Bilder:** Sie entstehen wie alle anderen in `grafik/zeichnen.mjs` (Abschnitt „Kapitel 2“) und stehen in `IMAGES` in `src/ui/chapitre2/images.ts`, die Porträts in `src/ui/commun/Personne.tsx`. Wichtiges gehört in die Bildmitte, weil das Spiel je nach Display die Seiten oder oben und unten abschneidet. Die Bildbeschreibungen stehen unter `images` in den Texten. Fehlt ein Bild, erscheint dort ein beschrifteter Platzhalter, und der Browsertest meldet es.
 - **Aufnahmen:** Camille unter der Kennung des Abschnitts (`c2-…`), der Einstieg als `c2-intro`, die Spielfigur wie in Kapitel 1. Inès, Camilles Mutter und M. Blanc erscheinen nur als Text. Die Schulklingel `sonnerie.mp3` ist selbst erzeugt.
 - **Spielstand:** nur der erreichte Schritt, nur im Browser dieses Geräts, nie online. Der Text an M. Blanc wird nicht gespeichert.
 - **Schreiben:** Das Spiel hält nur Texte unter `mot.minimum` Wörtern auf und weist auf „Salut“ als Anrede und ein fehlendes passé composé hin.
+
+## Kapitel 3: Un dîner, trois malentendus
+
+Die Spielenden sind bei Camille zum Abendessen eingeladen. Sie geben Wichtiges aus einer deutschen Nachricht weiter, umschreiben Küchengeräte, klären drei Missverständnisse und erzählen von einem davon.
+
+- **Texte:** `src/content/chapitre3.fr.json`, Gespräche wie in Kapitel 2. Zusätzlich gibt es `message` (Handynachricht, die während des ganzen Gesprächs stehen bleibt), `pense` (Denkblase mit Bild und deutschem Wort), `objet` (Bild dessen, was jemand bringt), `image` (anderes Bild für einen Abschnitt) und `consigne` (eigener Bedienhinweis). `qui: "moi"` ist die Spielfigur. Ihr Geschlecht ist nicht festgelegt: In Sätzen von ihr und an sie keine angeglichenen Formen verwenden.
+- **Ablauf:** `ETAPES` in `src/content/chapitre3.ts`. Aus dem Schritt ergibt sich auch die Karte „Mes malentendus“ im Notizbuch. Beim Schritt `pause` in der Mitte lässt sich unterbrechen.
+- **Bilder:** `grafik/zeichnen.mjs`, Abschnitt „Kapitel 3“; eingetragen in `IMAGES` in `src/ui/chapitre3/images.ts`. Die Gegenstände haben einen durchsichtigen Grund und erscheinen auch klein in der Denkblase und beim Tischdecken auf den Knöpfen. In `c3-assiette-vide` muss noch Kuchen auf dem Tisch stehen, weil ein Hinweis darauf verweist. Die Streusel kantig lassen: Runde sehen wie Nüsse aus, und der Kuchen ist wegen der Allergie ohne.
+- **Aufnahmen:** Camille unter `c3-…`, der Einstieg als `c3-intro`, die Spielfigur wie in Kapitel 1. Auch der aus Bausteinen gebaute Satz wird gesprochen. Inès, Camilles Mutter und Opa erscheinen nur als Text.
+- **Spielstand:** nur der erreichte Schritt, nur im Browser dieses Geräts. Thema und Text für den Blog werden nicht gespeichert.
+- **Schreiben:** Das Spiel hält nur Texte unter `blog.minimum` Wörtern auf und weist auf ein fehlendes passé composé und auf das fehlende Schlüsselwort des gewählten Missverständnisses hin.
+
+## Gemeinsame Bausteine
+
+Kapitel 2 und 3 nutzen dieselben Komponenten aus `src/ui/commun/`: Rahmen mit Kopfleiste (`Chapitre`), Kapitelauswahl (`Chapitres`), Gespräch (`Gespraech`), Zuordnen und Ordnen (`Ordre`), Sätze auswählen (`Choisir`) und Camilles Einzelsätze (`Replique`). Ihre Beschriftungen, die Namen der Figuren und die üblichen Bedienhinweise stehen in `src/content/commun.fr.json`. Wer dort etwas ändert, prüft beide Kapitel.
 
 ## Hören und Schreiben
 
@@ -103,9 +118,9 @@ Das Repository ist öffentlich, die Lösung ist also für Neugierige auffindbar.
 ```bash
 npm run check             # Texte, Dialogwege, Satzbausteine
 npm run lint
-npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 10 Minuten)
+npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 20 Minuten)
 ```
 
-Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort, den Start ohne Supabase und Kapitel 2 mit allen Fehlerwegen ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
+Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort, den Start ohne Supabase sowie Kapitel 2 und 3 mit allen Fehlerwegen ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
 
-Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`. Aus den Ortsbildern (`lieu-…`) und den Bildern von Kapitel 2 (`c2-…`) entstehen dabei WebP-Dateien, weil ihre Effekte Tablets sonst ausbremsen. Neue Bilder dieser Art in `ORTE` in `grafik/orte.mjs` eintragen.
+Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`. Aus den Ortsbildern (`lieu-…`) und den Bildern von Kapitel 2 und 3 (`c2-…`, `c3-…`) entstehen dabei WebP-Dateien, weil ihre Effekte Tablets sonst ausbremsen. Neue Bilder dieser Art in `ORTE` in `grafik/orte.mjs` eintragen.

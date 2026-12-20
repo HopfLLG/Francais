@@ -4,7 +4,7 @@ import { Aide } from './Cadre'
 import { Astuce, Consigne } from './Consigne'
 import { IconeEnvoyer } from './icones'
 
-type Contenu = Pick<typeof jeu.telephone.libre, 'titre' | 'consigne' | 'debutsTitre' | 'debuts' | 'ideesTitre' | 'idees' | 'etiquette' | 'accentsTitre' | 'accents' | 'envoyerQuandMeme' | 'minimum' | 'aide'> & { retours: object }
+type Contenu = Pick<typeof jeu.telephone.libre, 'titre' | 'consigne' | 'debutsTitre' | 'debuts' | 'etiquette' | 'accentsTitre' | 'accents' | 'envoyerQuandMeme' | 'minimum' | 'aide'> & { retours: object; ideesTitre?: string; idees?: string[] }
 type Props = {
   contenu: Contenu
   /** Deutscher Bedienhinweis */
@@ -58,7 +58,7 @@ export function Libre({ contenu: t, consigne, conseiller, texte, onTexte, onEnvo
       {children}
       <div className="libre__idees">
         <p><strong>{t.debutsTitre}</strong> {t.debuts.join(' · ')}</p>
-        <p><strong>{t.ideesTitre}</strong> {t.idees.join(' · ')}</p>
+        {t.idees && <p><strong>{t.ideesTitre}</strong> {t.idees.join(' · ')}</p>}
       </div>
       <label htmlFor={id}>{t.etiquette}</label>
       {/* Ohne Autokorrektur: Auf deutschen Geräten würde sie französische Wörter verändern */}

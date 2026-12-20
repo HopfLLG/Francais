@@ -1,27 +1,11 @@
 import data from './chapitre2.fr.json'
+import type { Dialogue } from './commun'
 import { soigner } from './jeu'
-
-export type Personnage = 'camille' | 'ines' | 'mere' | 'blanc' | 'recit'
-export type NoeudC2 = {
-  qui: Personnage
-  texte: string
-  aide: string
-  /** Abweichender Wortlaut zum Vorlesen */
-  voix?: string
-  /** Deutscher Tipp, sofort sichtbar */
-  astuce?: string
-  bruit?: string
-  /** `lent`: Der nächste Satz läuft langsamer */
-  reponses?: { texte: string; vers: string | null; lent?: boolean }[]
-  /** Statt Antworten: Knopf „Continuer“ zum nächsten Satz, `null` beendet das Gespräch */
-  suite?: string | null
-}
-export type DialogueC2 = { titre: string; image: ImageC2; debut: string; noeuds: Record<string, NoeudC2> }
 
 export const c2 = soigner(data)
 export type ImageC2 = keyof typeof data.images
 export type DialogueId = keyof typeof data.dialogues
-export const dialogues = c2.dialogues as unknown as Record<DialogueId, DialogueC2>
+export const dialogues = c2.dialogues as unknown as Record<DialogueId, Dialogue>
 
 /** Ablauf des Kapitels. Aus dem Schritt ergibt sich auch, was auf der Ermittlungskarte steht. */
 export const ETAPES = ['intro', 'classe', 'camille', 'ines', 'description', 'photo', 'pistou', 'recit', 'trier', 'ordonner', 'chercher', 'mere', 'coffre', 'mot', 'fin'] as const

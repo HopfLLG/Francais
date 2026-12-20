@@ -15,8 +15,3 @@ export const IMAGES: Partial<Record<ImageC2, string>> = {
   'photo-recto': photo,
   'coffre-trousse': coffreTrousse,
 }
-
-/** Lädt alle Bilder vorab, damit beim Öffnen von Mäppchen und Kofferraum keine Lücke entsteht */
-export function chargerImages() {
-  for (const src of Object.values(IMAGES)) new Image().src = src
-}

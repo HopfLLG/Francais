@@ -94,8 +94,8 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .aide summary { width: fit-content; padding: 6px 2px; color: var(--bleu); font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 .aide p { margin-top: 4px; padding: 10px 12px; border-radius: 8px; background: var(--bleu-pale); }
 
-.feuille--intro, .feuille--nouvelle, .feuille--panneau { inset: 20px; align-items: center; justify-content: center; pointer-events: none; }
-.feuille--intro > *, .feuille--nouvelle > *, .feuille--panneau > * { pointer-events: auto; max-height: 100%; }
+.feuille--intro, .feuille--nouvelle, .feuille--chapitres, .feuille--panneau { inset: 20px; align-items: center; justify-content: center; pointer-events: none; }
+.feuille--intro > *, .feuille--nouvelle > *, .feuille--chapitres > *, .feuille--panneau > * { pointer-events: auto; max-height: 100%; }
 .carte { max-width: 560px; }
 .carte > p { margin-top: 12px; max-width: 56ch; }
 .missions { margin-top: 14px; padding-left: 1.5em; font-weight: 700; }
@@ -207,13 +207,13 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .avis { position: absolute; z-index: 3; top: 14px; left: 14px; pointer-events: none; }
 .avis span { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: var(--trait); border-radius: 10px; background: var(--vert); color: #fff; font-weight: 700; animation: entree .25s; }
 
-/* ---------- Kapitel 2 ---------- */
+/* ---------- Kapitel 2 und 3 ---------- */
 [hidden] { display: none !important; }
 .feuille--scene { inset: 20px; align-items: center; justify-content: center; }
-.jeu--c2 .barre nav { margin-left: auto; }
+.jeu--recit .barre nav { margin-left: auto; }
 .outil__nom { white-space: nowrap; }
-.jeu--c2 .plateau { background: #cfe3e6; }
-.jeu--c2 .feuille--carnet { left: 0; right: 0; margin-inline: auto; justify-content: center; width: min(560px, calc(100% - 32px)); }
+.jeu--recit .plateau { background: #cfe3e6; }
+.jeu--recit .feuille--carnet { left: 0; right: 0; margin-inline: auto; justify-content: center; width: min(560px, calc(100% - 32px)); }
 .feuille--scene > .carte { max-height: 100%; }
 .scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; column-gap: 26px; max-width: 1080px; max-height: 100%; min-height: min(560px, 100%); padding: 0; overflow: auto; }
 .scene--large { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); }
@@ -255,6 +255,45 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .mystere dl { gap: 12px; }
 .mystere dl > div { grid-template-columns: 1fr; gap: 0; }
 
+.chapitres { display: grid; gap: 10px; margin-top: 16px; }
+.chapitres button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 2px solid var(--bleu); border-radius: 12px; background: #fff; text-align: left; line-height: 1.3; }
+.chapitres button[aria-current] { background: var(--bleu-pale); }
+.chapitres strong { display: block; font-family: var(--titre); }
+.chapitres em { display: block; font-style: normal; font-size: .95rem; color: var(--encre-doux); }
+.ebauche { padding: 18px; font-weight: 700; text-wrap: balance; }
+/* Handynachricht anstelle des Bildes */
+.message { height: 100%; overflow: auto; padding: 18px; background: var(--sable); }
+.message .personne { margin-top: 0; }
+.message .bulle { max-width: 100%; margin-top: 12px; }
+.message__photo { position: relative; height: 170px; margin-bottom: 10px; overflow: hidden; border-radius: 10px; background: var(--sable); }
+/* Gegenstände: in der Denkblase und wenn jemand sie bringt */
+.pense { position: relative; display: flex; align-items: center; gap: 12px; width: fit-content; margin: 14px 0 22px; padding: 8px 18px 8px 10px; border: 2px dashed var(--encre); border-radius: 26px; background: #fff; }
+.pense::before, .pense::after { content: ''; position: absolute; border: 2px solid var(--encre); border-radius: 50%; background: #fff; }
+.pense::before { left: 26px; bottom: -13px; width: 13px; height: 13px; }
+.pense::after { left: 18px; bottom: -22px; width: 8px; height: 8px; }
+.pense p:last-child { font-weight: 700; }
+.objet__image { position: relative; flex: none; width: 92px; height: 72px; overflow: hidden; border-radius: 16px; background: var(--sable); }
+.objet__image .scene__photo { object-fit: contain; }
+.objet__image .ebauche { display: grid; place-items: center; height: 100%; padding: 4px; font-size: .8rem; line-height: 1.15; text-align: center; }
+.objet__image--grand { width: 190px; height: 130px; margin-top: 12px; border: var(--trait); animation: entree .3s; }
+.objet__image--grand .ebauche { font-size: 1rem; align-content: center; }
+/* In der Denkblase verriete die Beschreibung das gesuchte Wort */
+.pense .ebauche { display: flex; align-items: center; justify-content: center; font-size: 0; }
+.pense .ebauche span { font-size: .8rem; }
+.pense + .reponses { margin-top: 0; }
+.retour { scroll-margin: 12px; }
+.couvert { margin-top: 16px; }
+.couvert .morceaux button { min-width: 48px; justify-content: center; }
+.couvert__objet { width: 60px; height: 38px; object-fit: contain; }
+.fiche { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--bleu-pale); }
+.fiche h4 { margin: 0; font: 700 1.05rem/1.3 var(--titre); }
+.fiche dl { display: grid; gap: 6px; margin: 6px 0 0; }
+.fiche dt { font-size: .95rem; color: var(--encre-doux); }
+.fiche dd { margin: 0; font-weight: 700; }
+.malentendus { margin-top: 14px; }
+.malentendus ol { display: grid; gap: 14px; margin-top: 8px; padding-left: 1.4em; }
+.malentendus .fiche { margin-top: 0; }
+
 /* ---------- Kleine und hohe Displays: Feld oben, Dialog und Bedienung darunter ---------- */
 @media (max-width: 900px), (max-aspect-ratio: 13/10) {
   .barre { gap: 10px; padding-block: 6px; }
@@ -285,9 +324,18 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
   .lieu__image { grid-row: auto; order: -1; min-height: 0; height: min(100vw / 1.47, 46dvh); border-right: 0; border-bottom: var(--trait); }
   .lieu h2, .lieu__texte, .lieu .actions { padding-inline: 18px; }
   .lieu h2 { padding-top: 16px; }
-  .jeu--c2 .feuille--carnet { width: auto; margin: 0; }
+  .jeu--recit .feuille--carnet { width: auto; margin: 0; }
   .feuille > .scene { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; padding: 0 0 20px; }
   .scene__image { position: relative; grid-row: 1; height: min(46vw, 30dvh); min-height: 0; border-right: 0; border-bottom: var(--trait); }
+  /* Eine Nachricht braucht ihre ganze Höhe, kein Bildformat */
+  .feuille > .scene--message { display: flex; flex-direction: column; }
+  .scene--message > * { flex: none; }
+  .scene--message .scene__image { order: -1; height: auto; max-height: none; }
+  .message { height: auto; padding: 10px 14px 14px; }
+  .message .personne { font-size: 1rem; }
+  .message .personne img, .message .personne__initiale { width: 36px; height: 36px; }
+  .message .bulle { margin-top: 6px; padding: 8px 12px; line-height: 1.4; }
+  .message__photo { height: 110px; }
   .scene h2 { grid-column: 1; grid-row: 2; padding: 16px 18px 0; }
   .scene__texte { padding: 0 18px; }
 }
