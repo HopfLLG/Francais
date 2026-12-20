@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import portrait from '../assets/portrait-ines.svg'
 import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
 import type { Save } from '../save/save'
@@ -50,7 +51,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
   const sent = terminer(ecrire(chosen.length ? chosen : t.solution, t.blocs))
 
   return (
-    <Cadre titre={t.contact} className="telephone" onClose={onClose}>
+    <Cadre titre={<><span className="telephone__portrait"><img src={portrait} alt="" /></span>{t.contact}</>} className="telephone" onClose={onClose}>
       <div className="fil">
         <p className="bulle bulle--recue">{t.messageInes}</p>
         {(save.finished || envoye) && (
