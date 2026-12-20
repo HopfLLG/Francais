@@ -10,6 +10,7 @@ import { Ecoute } from '../Ecoute'
 import { useGarde } from '../garde'
 import { IconeCarnet, IconeChapitre, IconeMusique, IconeNouvelle } from '../icones'
 import { Gespraech } from './Gespraech'
+import { chargerImages } from './images'
 import { Fin, Mot } from './Mot'
 import { Mystere } from './Mystere'
 import { Ordonner, Trier } from './Ordre'
@@ -27,6 +28,7 @@ export function Chapitre2({ etape, onEtape, mot, onMot, onChapitre1 }: Props) {
   const musique = useMusique()
   const opener = useRef<HTMLElement | null>(null)
   useGarde(`${etape}${panel}`)
+  useEffect(chargerImages, [])
 
   useEffect(() => {
     if (!avis) return

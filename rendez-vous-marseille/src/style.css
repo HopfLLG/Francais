@@ -243,8 +243,8 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .trouvaille p { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--bleu-pale); font-size: 1.1rem; }
 .trouvaille p:empty { display: none; }
 .photo { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 12px; }
-.photo__image { width: 200px; min-height: 130px; border: 8px solid #fff; outline: 2px solid var(--encre); rotate: -2deg; background: #fff; }
-.photo__nom { display: grid; place-items: center; min-height: 114px; font: 700 1.9rem/1 var(--titre); color: var(--bleu); }
+.photo__image { position: relative; width: 240px; min-height: 156px; border: 8px solid #fff; outline: 2px solid var(--encre); rotate: -2deg; background: #fff; }
+.photo__nom { display: grid; place-items: center; min-height: 140px; font: 700 1.9rem/1 var(--titre); color: var(--bleu); }
 .tri { display: grid; gap: 10px; margin-top: 12px; }
 .tri li { padding: 10px 12px; border: 2px solid #c9ae7c; border-radius: 10px; background: #fff; }
 .tri p { font-weight: 700; }

@@ -7,7 +7,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ASSETS = fileURLToPath(new URL('../src/assets/', import.meta.url))
-const [WIDTH, HEIGHT] = [1920, 1200]
+/** Breite in Pixeln, Höhe im Verhältnis 8 : 5. Das Katzenfoto erscheint nur klein. */
+const ORTE = { 'lieu-gymnase': 1920, 'lieu-place': 1920, 'c2-classe': 1920, 'c2-trousse-ines': 1920, 'c2-voiture': 1920, 'c2-coffre': 1920, 'c2-coffre-trousse': 1920, 'c2-autocollant': 1920, 'c2-photo': 640 }
 const profile = mkdtempSync(join(tmpdir(), 'orte-'))
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' })
 const gone = new Promise((r) => chrome.once('exit', r))
@@ -23,7 +24,8 @@ try {
   }
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   await new Promise((r) => (ws.onopen = r))
-  for (const name of ['lieu-gymnase', 'lieu-place']) {
+  for (const [name, WIDTH] of Object.entries(ORTE)) {
+    const HEIGHT = WIDTH * 0.625
     const svg = readFileSync(join(ASSETS, `${name}.svg`)).toString('base64')
     const expression = `(async()=>{const i=new Image();i.src='data:image/svg+xml;base64,${svg}';await i.decode();const c=document.createElement('canvas');c.width=${WIDTH};c.height=${HEIGHT};c.getContext('2d').drawImage(i,0,0,${WIDTH},${HEIGHT});return c.toDataURL('image/webp',.9)})()`
     const answer = new Promise((r) => (ws.onmessage = (e) => r(JSON.parse(e.data))))

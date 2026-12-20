@@ -54,7 +54,7 @@ const supabase = await listen((req, res) => {
 const build = (name, env) => execFileSync('npx', ['vite', 'build', '--logLevel', 'error', '--outDir', join(tmp, name)], { cwd: root, env: { ...process.env, ...env } })
 build('sans', { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' })
 build('avec', { VITE_SUPABASE_URL: `http://127.0.0.1:${supabase.port}`, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' })
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
 let tonAus = false // true: Der Server liefert keine Aufnahmen
 const site = async (name) => {
   const web = await listen((req, res) => {
@@ -124,7 +124,9 @@ try {
   const spotPoint = (spot) => js(`(()=>{const f=document.querySelector('.champ').getBoundingClientRect();const b=document.querySelector('[data-endroit=${spot}]');const s=getComputedStyle(b);const n=k=>parseFloat(s.getPropertyValue(k));return {x:f.x+n('--x')+n('--w')/2,y:f.y+n('--y')+n('--h')/2}})()`)
   const tapSpot = async (spot) => { await settle(); const { x, y } = await spotPoint(spot); await click(x, y) }
   const overflow = () => js(`(()=>{const w=innerWidth;const bad=[...document.querySelectorAll('.barre *,.panneau-ui *,.endroits *')].filter(e=>!e.closest('.lecteur,.outil__nom,[inert]')&&e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>w+1||r.left<-1}).map(e=>e.className||e.tagName);return (document.documentElement.scrollWidth>w?['Seite']:[]).concat(bad).join()})()`)
-  const fits = async (name) => { const o = await overflow(); c('nichts ragt heraus: ' + name, o === '', o); await shot(name) }
+  // Kapitel 2: kein Platzhalter, jedes sichtbare Bild geladen
+  const bilderC2 = async (name) => { if (!(await js(`!!document.querySelector('.jeu--c2')`))) return; const fehlt = `[...document.querySelectorAll('.jeu--c2 img')].filter(i=>i.offsetParent&&!(i.complete&&i.naturalWidth)).map(i=>i.src).concat([...document.querySelectorAll('.ebauche')].map(e=>'Platzhalter '+txt(e))).join(' | ')`; await until('Bilder', async () => !(await js(fehlt)), 5000).catch(() => {}); const o = await js(fehlt); c('Bilder vollständig: ' + name, o === '', o) }
+  const fits = async (name) => { const o = await overflow(); await bilderC2(name); c('nichts ragt heraus: ' + name, o === '', o); await shot(name) }
   const blocks = Object.fromEntries(jeu.telephone.blocs.map((b) => [b.id, b.texte]))
   const says = (t) => until('Text ' + t, () => js(`txt(document.querySelector('.panneau-ui')).includes(${JSON.stringify(t)})`))
 

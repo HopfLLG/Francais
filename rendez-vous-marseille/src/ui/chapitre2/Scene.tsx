@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react'
 import ciel from '../../assets/ciel.svg'
 import facades from '../../assets/facades.svg'
-import gymnase from '../../assets/lieu-gymnase.webp'
 import platane from '../../assets/platane.svg'
 import { c2, type ImageC2 } from '../../content/chapitre2'
 import { Cadre } from '../Cadre'
-
-/** Fertige Bilder. Alle anderen erscheinen als beschriftete Platzhalter, bis sie hier eingetragen sind. */
-const IMAGES: Partial<Record<ImageC2, string>> = { gymnase }
+import { IMAGES } from './images'
 
 export function Image({ id }: { id: ImageC2 }) {
   const texte = c2.images[id]

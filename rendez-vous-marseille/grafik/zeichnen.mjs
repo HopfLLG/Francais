@@ -9,9 +9,7 @@ const n = (v) => Math.round(v * 10) / 10
 
 /* ---------- Farben ---------- */
 const INK = '#1d2444'
-const STONE_LIGHT = '#fbeccb'
 const TERRA = '#cf5f3c'
-const BLUE = '#24478c'
 
 /* ---------- Werkzeuge ---------- */
 const ink = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`
@@ -40,6 +38,7 @@ const TON = { // hell, mittel, dunkel
   kork: ['#e2ab70', '#cf945b', '#b87c45'], zettel1: ['#fff0b8', '#fde296', '#eac873'], zettel2: ['#fcd5c4', '#f5bea8', '#e0a48d'], zettel3: ['#dceff5', '#c2dfea', '#a3c5d4'], lavande1: ['#c3aeea', '#9a80d2', '#7258ac'], lavande2: ['#a189d8', '#7a60b8', '#574091'],
   haut1: ['#e3a676', '#c9885d', '#a56841'], haut2: ['#fdd9b9', '#f2bf98', '#d6986f'], haut3: ['#f9cfa6', '#e9b285', '#ca8c60'], haar1: ['#6b4c70', '#43304d', '#2b1d37'], haar2: ['#ae7746', '#85532e', '#613a20'], haar3: ['#6a4a42', '#45302d', '#2d1d1f'],
   terre2: ['#f9b48c', '#ec9068', '#d0704b'], jean: ['#5b80c8', '#3b63aa', '#294a84'], jean2: ['#8aa8e0', '#6688cc', '#4a6aad'], pull: ['#6dcdbb', '#45a695', '#2f8074'], pull2: ['#4fae9e', '#31877b', '#23675e'], hose: ['#626ca4', '#474f85', '#333a66'], hose2: ['#4a5286', '#383f6c', '#282e52'],
+  laine: ['#d97f8c', '#b9546a', '#8d3850'], gris: ['#c9c7cc', '#a09ea6', '#75737e'], gris2: ['#8d8a95', '#6b6874', '#4d4a57'], asphalt: ['#9c97a6', '#827d8e', '#6a6577'],
   verre: ['#a9b6d6', '#8299c0', '#6b88ad'], fond: ['#4f4450', '#75696f', '#94868a'],
 }
 const ton = (name) => `url(#t-${name})`
@@ -691,7 +690,184 @@ const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 
   save('croquis-lieu', [0, 0, 160, 120], pen('M28 104V44h104v60ZM22 44l10 -22h96l10 22Z') + pen('M74 104V66h20v38M38 92V62h26v30ZM104 92V62h20v30Z', 3) + hatch('M42 88V72M48 88V68M54 88V74M108 88V70M114 88V74') + pen('M44 34h72M22 44q10 12 20 0q10 12 20 0q10 12 18 0q10 12 20 0q10 12 20 0q8 12 18 0', 3, TERRA) + pen('M12 106H150', 3))
   save('croquis-chemin', [0, 0, 160, 120], pen('M80 104V62q0 -18 15 -18t15 18v42', 4) + pen('M34 102c3 -18 2 -32 0 -46M30 58C12 60 10 40 24 37C24 22 48 18 52 32C66 32 64 54 50 54C45 60 37 60 30 58Z', 3.5) + pen('M6 112C24 102 46 116 68 106l8 -5M65 95l12 6l-5 12', 4.5, TERRA) + hatch('M36 36l8 7M28 43l8 7M88 64l10 -12M88 78l16 -20M90 92l14 -18') + pen('M118 84h36l-5 20h-26ZM136 84V62M124 62h24', 3.5) + pen('M128 72q4 5 8 0q4 -5 8 0M126 92q5 4 10 0q5 -4 10 0', 3.5, '#2b86a6'))
 }
-/* ========== 12. Symbol im Browser-Tab ========== */
-save('icone', [0, 0, 64, 64], rect(2, 2, 60, 60, '#62b6d9', 4, 'rx="14"') + path('M14 58V32a18 18 0 0 1 36 0v26Z', STONE_LIGHT, 4) + path('M22 58V33a10 10 0 0 1 20 0v25Z', BLUE, 4) + oval(48, 16, 6, 6, '#f2bf3c', 3))
+/* ========== 12. Kapitel 2: Le mystère des deux trousses ==========
+   Wichtiges gehört in die Mitte (x 200 bis 440, y 80 bis 325): Auf breiten Displays schneidet das Spiel die Seiten ab, im Hochformat oben und unten. */
+{
+  const FLAECHE = [0, 0, 640, 400]
+  const neu = () => { knetSeed = 7; teilNr = 0 }
+  const ort = (name, hinten, s, defs = '') => save(name, FLAECHE, hinten + struktur(s), hofDefs(s) + SAUM + FIGUR.replace(STAND + SAUM, '') + defs + strukturFilter(FLAECHE))
+  const HIMMEL = gradient('c', [[0, '#7cc3e2'], [1, '#b5dfe9']])
+  const kreide = (x, y, size, t, extra = '') => text(x, y, size, t, '#f6f1e2', `opacity=".9" ${extra}`)
+
+  /** Kopf der grauen Katze Pistou, Mitte bei 0/0, etwa 104 breit */
+  const katze = () => {
+    let s = ''
+    for (const r of [1, -1]) s += group(teil('M-47 -14L-43 -60Q-40 -69 -32 -63L-6 -40Z', 'gris', 12) + teil('M-39 -28L-37 -50Q-35 -54 -31 -51L-19 -40Z', 'rose', 5), `scale(${r} 1)`)
+    s += teil('M-53 2C-55 -34 -28 -48 0 -48C28 -48 55 -34 53 2C51 34 26 46 0 46C-26 46 -51 34 -53 2Z', 'gris', 22, 2)
+    s += rRolle('M0 -42V-25M-15 -39L-12 -26M15 -39L12 -26M-48 4L-37 7M-46 16L-36 16M48 4L37 7M46 16L36 16', 5, 'gris2', 0.5)
+    for (const x of [-21, 21]) s += oval(x + 1, -2, 12.6, 13.2, '#3d3a46', 0, 'opacity=".35"') + oval(x, -3, 11.8, 12.4, '#cfe07a', 0) + oval(x, -3, 5.4, 10, '#1f1a24', 0) + oval(x - 3, -8, 3, 3.4, '#fff', 0)
+    s += rRund(-10, 21, 14, 11, 'blanc', 0.4) + rRund(10, 21, 14, 11, 'blanc', 0.4) + teil('M-7 10Q0 7 7 10Q6 17 0 18Q-6 17 -7 10Z', 'rose', 4)
+    return s + `<path d="M0 18V24M-11 26Q-5 32 0 25Q5 32 11 26" fill="none" stroke="#5b3040" stroke-width="2.4" stroke-linecap="round"/><path d="M-26 20L-62 14M-26 26L-60 30M26 20L62 14M26 26L60 30" fill="none" stroke="#fffaf0" stroke-width="2" stroke-linecap="round"/>`
+  }
+  /** Pistou liegt auf einem Kissen. Für das Foto und, verkleinert, für das Sofortbild im Mäppchen */
+  const katzenbild = () => rect(0, 0, 640, 400, ton('peche'), 0) + rect(0, 262, 640, 138, ton('terre'), 0)
+    + teil('M40 286C36 250 80 244 130 246H520C580 244 606 256 600 290C606 350 590 372 520 370H120C56 372 36 346 40 286Z', 'jaune', 34, 5)
+    + teil('M210 316C196 232 270 176 372 176C478 176 548 236 544 296C542 326 520 332 480 332H250Q214 334 210 316Z', 'gris', 44, 5)
+    + rRolle('M396 188Q404 212 396 238M438 194Q450 218 444 246M480 212Q494 236 490 262', 13, 'gris2', 1)
+    + rRolle('M528 306C520 344 440 348 372 338', 30, 'gris', 4) + rRolle('M386 340L372 338', 28, 'gris2', 0)
+    + teil('M196 318Q198 298 222 298H256Q280 300 280 320Q278 336 258 336H216Q196 336 196 318Z', 'blanc', 12, 3) + teil('M286 318Q288 298 312 298H342Q366 300 366 320Q364 336 346 336H306Q286 336 286 318Z', 'blanc', 12, 3)
+    + group(katze(), 'translate(272 196) scale(1.75)')
+
+  /** Geschlossenes Mäppchen, Mitte bei 0/0, 208 × 100. Beide sehen gleich aus, das ist der Kern der Geschichte */
+  const REISS = (y, von, bis) => knete(block(von, y - 8, bis - von, 16, 7, 'jaune') + luft(von - 12, y - 20, bis - von + 24, 40))
+    + `<path d="M${von + 10} ${y}H${bis - 10}" stroke="#8a5a14" stroke-width="7" stroke-dasharray="3 4.2" opacity=".55"/><path d="M${von + 10} ${y}H${bis - 10}" stroke="#8a5a14" stroke-width="1.6" opacity=".7"/>`
+  const trousse = () => knete(form('M-96 -26Q-96 -50 -70 -50H70Q96 -50 96 -26L104 24Q106 50 80 50H-80Q-106 50 -104 24Z', 'bleu') + luft(-125, -66, 250, 136), 'gross')
+    + REISS(-25, -88, 88) + `<path d="M-88 34Q0 42 88 34" fill="none" stroke="#2f4a86" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" opacity=".75"/>`
+    + knete(rund(72, -25, 8, 8, 'jaune') + weich([[67, -20], [78, -20], [81, 8], [65, 8]], 5, 'jaune', 0.4) + luft(50, -44, 46, 64)) + oval(73, 2, 2.6, 2.8, '#8a5a14', 0, 'opacity=".6"') + glanz(-50, 2, 34, 11, -6, 0.45)
+  const holz = (y) => knete(block(-20, y, 680, 420 - y, 9, 'kork'), 'gross') + `<path d="M0 ${y + 30}Q180 ${y + 22} 330 ${y + 32}T640 ${y + 28}M0 ${y + 70}Q200 ${y + 80} 360 ${y + 68}T640 ${y + 74}M0 ${y + 112}Q160 ${y + 104} 320 ${y + 114}T640 ${y + 110}" fill="none" stroke="#9c6231" stroke-width="2.4" opacity=".35"/>`
+
+  { // Klassenraum: Tafel, Schultasche und das geschlossene Mäppchen
+    neu()
+    let s = rect(-8, -8, 656, 290, ton('mur'), 0) + knete(block(-12, 232, 664, 15, 5, 'creme') + luft(-12, 220, 664, 40))
+    s += knete(block(160, 34, 320, 166, 9, 'terre') + luft(140, 20, 360, 200), 'vorn') + rect(172, 46, 296, 142, '#2f6b52', 0, 'rx="6"') + path('M172 52q0 -6 6 -6h284q6 0 6 6v10h-296Z', '#123a2c', 0, 'opacity=".4"')
+    s += kreide(320, 124, 38, 'Bonjour !') + `<path d="M232 142Q320 134 408 142" fill="none" stroke="#f3d27a" stroke-width="3.4" stroke-linecap="round" opacity=".8"/>`
+    s += knete(block(200, 196, 240, 10, 4, 'kork') + luft(190, 186, 260, 34)) + knete(block(228, 189, 24, 7, 3, 'blanc') + block(260, 189, 17, 7, 3, 'jaune') + block(372, 185, 36, 11, 4, 'marine'), 'fein')
+    s += fenster(38, 70, 78, 122, { lw: 0.1 }) + knete(block(518, 60, 96, 124, 6, 'blanc') + luft(500, 46, 132, 160)) + path('M534 84h64M534 98h64M534 112h46', 'none', 0, 'stroke="#6d7f9a" stroke-width="4" stroke-linecap="round"') + knete(block(534, 126, 20, 42, 3, 'bleu') + block(556, 126, 20, 42, 3, 'blanc') + block(578, 126, 20, 42, 3, 'rouge'), 'fein')
+    s += holz(266) + bodenSchatten('M136 308h122l24 8q-70 14 -150 2Z', 0.5) + bodenSchatten('M236 322h188l22 8q-100 15 -212 2Z', 0.5)
+    // Tasche hinten links, offen
+    s += knete(`<path d="M166 170Q168 140 194 140Q220 140 222 170" fill="none" stroke="${ton('terre2')}" stroke-width="10" stroke-linecap="round"/>` + luft(140, 120, 110, 70)) + knete(block(134, 162, 122, 152, 28, 'terre') + luft(114, 146, 162, 190), 'gross') + knete(block(150, 172, 90, 18, 8, 'nacht'), 'flach') + knete(block(150, 236, 90, 60, 13, 'terre2') + luft(140, 226, 112, 84)) + knete(block(184, 230, 22, 18, 5, 'jaune'), 'fein')
+    s += group(trousse(), 'translate(340 278) scale(.93)')
+    ort('c2-classe', '', s)
+  }
+  { // Offenes Mäppchen von Inès: grüner Stift, Fischradiergummi, Katzenfoto
+    neu()
+    let s = holz(-30) + bodenSchatten('M196 316h250l26 10q-140 18 -290 2Z', 0.55)
+    s += knete(form('M206 226C214 196 428 196 436 226C430 252 212 252 206 226Z', 'nacht'), 'flach')
+    // Foto
+    s += group(knete(block(-45, -54, 90, 112, 3, 'blanc') + luft(-62, -70, 130, 148), 'vorn') + `<svg x="-38" y="-47" width="76" height="76" viewBox="72 0 400 400">${katzenbild()}</svg>`, 'translate(256 154) rotate(-9)')
+    // Stift
+    s += group(knete(block(-8, -78, 16, 170, 5, 'vert') + luft(-30, -98, 60, 210)) + knete(block(-9.5, -92, 19, 38, 7, 'feuille') + luft(-30, -110, 60, 70)) + knete(block(6, -84, 5, 38, 2.4, 'jaune'), 'fein') + glanz(-3, 4, 3, 44, 0, 0.7), 'translate(331 176) rotate(7)')
+    // Fisch, schaut nach oben rechts
+    s += group(teil('M-30 2C-48 -20 -60 -22 -62 -14Q-56 2 -62 18C-60 26 -48 22 -30 2Z', 'rose', 9, 2) + teil('M-4 -24Q10 -42 24 -36Q20 -26 22 -20Z', 'rose', 7) + teil('M-38 2C-24 -32 30 -36 46 0C32 34 -22 32 -38 2Z', 'rose', 17, 3) + rRolle('M12 -20Q4 0 12 20M-6 -10Q-11 0 -6 10M-18 -7Q-22 1 -18 9', 3.2, 'rouge', 0.3) + oval(27, -7, 6.5, 6.8, '#fffaf2', 0) + oval(28.5, -6.6, 3.4, 3.8, '#21141c', 0) + oval(27, -8.6, 1.2, 1.3, '#fff', 0) + rRolle('M34 9Q38 8 41 5', 2.4, 'rouge', 0), 'translate(391 176) rotate(-58) scale(1.02)')
+    // Vordere Tasche mit offenem Reißverschluss
+    s += knete(form('M204 228C230 250 410 250 438 228L450 296Q452 326 424 326H218Q190 326 192 296Z', 'bleu') + luft(170, 200, 302, 150), 'gross')
+    s += knete(`<path d="M206 229C232 250 410 250 436 229" fill="none" stroke="${ton('jaune')}" stroke-width="13" stroke-linecap="round"/>` + luft(180, 206, 282, 60)) + '<path d="M210 231C236 250 406 250 432 231" fill="none" stroke="#8a5a14" stroke-width="6" stroke-dasharray="3 4.2" opacity=".55"/>'
+    s += knete(rund(437, 229, 8, 8, 'jaune') + weich([[434, 233], [445, 231], [455, 258], [439, 261]], 5, 'jaune', 0.4) + luft(416, 208, 56, 68)) + '<path d="M208 308Q320 318 434 308" fill="none" stroke="#2f4a86" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round" opacity=".75"/>' + glanz(262, 280, 44, 14, -5, 0.45)
+    ort('c2-trousse-ines', '', s)
+  }
+  { // Foto von Pistou
+    neu()
+    ort('c2-photo', '', katzenbild())
+  }
+  const gruen = 'vert' // das Auto von Camilles Mutter
+  { // Straße vor dem Collège, Auto von hinten, Kofferraum zu
+    neu()
+    let s = knete(block(-16, 52, 672, 222, 8, 'mur'), 'gross') + ziegel(-14, 47, 668, 3)
+    for (const x of [44, 140, 448, 544]) s += fenster(x, 118, 48, 80, { lw: 19 })
+    s += knete(block(206, 72, 228, 46, 11, 'blanc') + luft(190, 58, 260, 76), 'vorn') + knete(text(320, 106, 32, 'COLLÈGE', ton('marine'), 'textLength="180" lengthAdjust="spacing"'), 'fein')
+    s += knete(block(-14, 258, 668, 18, 5, 'creme') + luft(-14, 246, 668, 46)) + knete(block(-14, 274, 668, 60, 5, 'beton'), 'flach') + knete(block(-14, 296, 668, 130, 5, 'asphalt'), 'flach') + knete(block(-14, 288, 668, 13, 5, 'creme') + luft(-14, 276, 668, 40))
+    s += knete([20, 490].map((x) => block(x, 366, 130, 9, 4, 'blanc')).join(''), 'fein')
+    s += bodenSchatten('M196 328h254l34 8q-150 22 -300 2Z', 0.75)
+    s += knete(block(206, 286, 38, 52, 12, 'nacht') + block(396, 286, 38, 52, 12, 'nacht'))
+    // Dach mit Heckscheibe, Karosserie, Klappe
+    s += knete(form('M226 232Q234 168 254 156Q320 142 386 156Q406 168 414 232Z', gruen) + luft(206, 136, 228, 110), 'gross')
+    s += knete(form('M246 220Q250 180 264 172Q320 163 376 172Q390 180 394 220Z', 'nacht'), 'fein') + form('M252 216Q255 184 268 177Q320 169 372 177Q385 184 388 216Z', 'verre') + path('M268 177Q290 172 312 171L284 216H252Q255 184 268 177Z', '#e9ecf8', 0, 'opacity=".24"')
+    s += knete(form('M194 256Q194 226 224 224H416Q446 226 446 256V296Q446 312 430 312H210Q194 312 194 296Z', gruen) + luft(174, 204, 292, 130), 'gross')
+    s += '<path d="M236 228Q234 284 248 286H392Q406 284 404 228" fill="none" stroke="#1f5238" stroke-width="3" stroke-linecap="round" opacity=".7"/>' + glanz(290, 238, 56, 7, -2, 0.7)
+    s += knete(block(200, 240, 29, 34, 10, 'rouge') + block(411, 240, 29, 34, 10, 'rouge')) + glanz(210, 249, 7, 6, -20, 0.9) + glanz(421, 249, 7, 6, -20, 0.9)
+    s += knete(block(284, 258, 72, 18, 4, 'blanc')) + rect(286, 260, 8, 14, '#34498a', 0, 'rx="2"') + rect(346, 260, 8, 14, '#34498a', 0, 'rx="2"') + path('M301 267h10M316 267h10M331 267h8', 'none', 0, 'stroke="#3d3a46" stroke-width="5" stroke-linecap="round"') + knete(block(302, 242, 36, 8, 3.5, 'metall'), 'fein')
+    s += knete(block(186, 296, 268, 22, 10, 'metall') + luft(166, 280, 308, 56), 'vorn') + glanz(280, 302, 80, 4, 0, 0.8)
+    ort('c2-voiture', rect(0, 0, 640, 60, 'url(#c)', 0), s, HIMMEL)
+  }
+  /** Offener Kofferraum. gefunden: Decke zur Seite geschoben, darunter das Mäppchen */
+  const coffre = (gefunden) => {
+    neu()
+    let s = rect(-8, -8, 656, 350, ton('mur'), 0) + knete(block(-14, 318, 668, 110, 5, 'asphalt'), 'flach') + bodenSchatten('M110 372h420l40 10q-240 24 -500 2Z', 0.8)
+    s += knete(block(128, 320, 60, 66, 16, 'nacht') + block(452, 320, 60, 66, 16, 'nacht'))
+    // Karosserie mit Öffnung, hochgeklappte Heckklappe
+    s += knete(form('M112 190Q116 118 160 108H480Q524 118 528 190V316Q528 344 500 344H140Q112 344 112 316Z', gruen) + luft(90, 90, 460, 276), 'gross')
+    s += knete(form('M158 24Q160 8 180 6Q320 -6 460 6Q480 8 482 24L496 92Q498 108 480 108H160Q142 108 144 92Z', gruen) + luft(124, -14, 392, 140), 'gross')
+    s += knete(form('M184 26Q320 12 456 26L464 74Q320 64 176 74Z', 'nacht'), 'fein') + form('M191 32Q320 19 449 32L456 68Q320 58 184 68Z', 'verre') + path('M191 32Q240 27 290 25L262 62Q220 64 184 68Z', '#e9ecf8', 0, 'opacity=".24"')
+    s += knete(block(284, 84, 72, 14, 6, 'metall'), 'fein')
+    s += rRolle('M170 110L176 152M470 110L464 152', 7, 'metall', 2)
+    s += path('M168 140Q168 124 186 124H454Q472 124 472 140V266Q472 284 454 284H186Q168 284 168 266Z', '#3b3346', 0) + path('M190 140H450V224H190Z', '#564a5e', 0, 'opacity=".8"') + path('M168 284L192 222H448L472 284Z', '#7d6f7c', 0) + `<path d="M168 140Q168 124 186 124H454Q472 124 472 140V158H168Z" fill="url(#saum-unten)" opacity=".5"/>`
+    // Sporttasche
+    s += bodenSchatten('M186 262h92l10 6q-50 10 -106 2Z', 0.8)
+    s += knete(`<path d="M208 206Q212 174 232 174Q252 174 256 206" fill="none" stroke="${ton('jaune')}" stroke-width="8" stroke-linecap="round"/>` + luft(186, 158, 92, 64)) + knete(block(180, 198, 100, 68, 22, 'rouge') + luft(164, 184, 134, 100), 'vorn') + knete(block(192, 208, 76, 8, 4, 'blanc'), 'fein') + knete(block(206, 230, 48, 25, 7, 'terre2'), 'fein') + glanz(206, 224, 12, 7, -20, 0.5)
+    // Wasserflasche
+    s += bodenSchatten('M418 262h32l10 5q-22 8 -48 1Z', 0.8) + knete(block(420, 190, 32, 76, 10, 'eau') + luft(404, 160, 64, 120)) + knete(block(426, 172, 20, 20, 5, 'eau'), 'fein') + knete(block(424, 162, 24, 14, 5, 'marine'), 'fein') + knete(block(418.5, 214, 35, 26, 3, 'blanc'), 'fein') + path('M436 219q7 9 0 15q-7 -6 0 -15Z', '#4f70b3', 0) + glanz(427, 204, 3.5, 16, 0, 0.9)
+    // Karierte Wolldecke mit Fransen: deckt das Mäppchen zu oder liegt zusammengeschoben dahinter
+    const decke = (umriss, saumlinie, laengs, quer, falten) => {
+      const fransen = Array.from({ length: 17 }, (_, i) => `M${n(saumlinie[0] + (i * (saumlinie[1] - saumlinie[0])) / 16)} ${n(saumlinie[2] + (i % 2) * 2)}v9`).join('')
+      return rRolle(fransen, 3.6, 'creme', 0.8) + knete(form(umriss, 'laine') + luft(246, 156, 188, 136), 'vorn') + `<clipPath id="decke"><path d="${umriss}"/></clipPath><g clip-path="url(#decke)" fill="none"><g stroke="#f6dfae" stroke-width="9" opacity=".75"><path d="${laengs}"/><path d="${quer}"/></g><g stroke="#24356b" stroke-width="2.6" opacity=".7"><path d="${laengs}" transform="translate(9 0)"/><path d="${quer}" transform="translate(0 8)"/></g><path d="${falten}" stroke="#3a1830" stroke-width="7" stroke-linecap="round" opacity=".16"/><path d="${falten}" transform="translate(-5 -1)" stroke="#fff3dc" stroke-width="3.5" stroke-linecap="round" opacity=".3"/></g>`
+    }
+    if (!gefunden) {
+      s += bodenSchatten('M262 270h154l10 6q-80 12 -172 2Z', 0.85)
+      s += decke('M262 262C262 240 270 222 286 216Q298 206 318 210Q340 200 362 209Q384 206 394 218C408 226 414 244 415 262Q404 270 392 263Q378 271 364 264Q350 272 336 264Q322 271 308 264Q294 271 282 263Q272 269 262 262Z', [268, 410, 264],
+        'M300 200Q284 234 282 280M340 196Q336 236 338 280M380 200Q390 236 392 280', 'M256 234Q340 216 422 234M256 254Q340 240 422 254', 'M318 214Q308 236 312 260M362 212Q372 236 366 260')
+    } else {
+      s += decke('M274 218C270 196 284 182 304 184Q318 168 342 176Q366 166 382 180C404 180 414 198 410 220Q398 230 384 222Q366 230 348 223Q330 230 312 223Q290 230 274 218Z', [280, 406, 224],
+        'M306 166Q296 200 300 240M342 164Q336 200 342 240M380 166Q390 200 384 240', 'M262 198Q340 182 422 198M262 216Q340 204 422 216', 'M322 180Q310 200 318 220M360 178Q374 200 364 220')
+      s += bodenSchatten('M280 276h126l12 6q-70 12 -148 1Z', 0.9) + group(trousse(), 'translate(344 245) scale(.66)')
+    }
+    // Ladekante, Leuchten, Stoßstange
+    s += knete(block(150, 278, 340, 19, 8, gruen) + luft(130, 262, 380, 52), 'vorn')
+    s += knete(block(122, 194, 34, 78, 13, 'rouge') + block(484, 194, 34, 78, 13, 'rouge')) + glanz(134, 212, 8, 13, -10, 0.9) + glanz(496, 212, 8, 13, -10, 0.9)
+    s += knete(block(100, 314, 440, 32, 14, 'metall') + luft(80, 296, 480, 70), 'vorn') + glanz(250, 322, 130, 5, 0, 0.8) + knete(block(274, 317, 92, 24, 5, 'blanc')) + rect(277, 320, 10, 18, '#34498a', 0, 'rx="2"') + rect(353, 320, 10, 18, '#34498a', 0, 'rx="2"') + path('M297 329h12M315 329h12M333 329h10', 'none', 0, 'stroke="#3d3a46" stroke-width="6" stroke-linecap="round"')
+    ort(gefunden ? 'c2-coffre-trousse' : 'c2-coffre', '', s)
+  }
+  coffre(false)
+  coffre(true)
+  { // Mäppchen von Inès mit Katzenaufkleber
+    neu()
+    let s = holz(-30) + bodenSchatten('M214 262h214l26 10q-120 18 -254 2Z', 0.55) + group(trousse(), 'translate(320 205) scale(1.12)')
+    s += group(knete(oval(0, -6, 43, 43, ton('blanc'), 0) + luft(-60, -66, 120, 120), 'fein') + group(katze(), 'scale(.58)'), 'translate(304 225) rotate(-7)')
+    ort('c2-autocollant', '', s)
+  }
+
+  /** Porträts wie Camille und Inès */
+  const portraet = (name, hinten, figur, lage = 'translate(-70 5) scale(1.95)') => {
+    const s = hinten + group(figur, lage)
+    save(name, [0, 0, 320, 320], s, hofDefs(s) + FIGUR + gradient('p', [[0, '#7cc3e2'], [1, '#e9eedd']]))
+  }
+  const schultern = (farbe) => teil('M146 124Q162 126 168 146C176 172 178 200 178 230H146Z', farbe, 14) + teil('M90 124Q74 126 68 146C60 172 58 200 58 230H90Z', farbe, 14)
+  { // Camilles Mutter: Locken hochgebunden, gelbes Tuch
+    neu()
+    const locke = (x, y, r, q = r) => oval(x + 1.1, y + 2, r, q, '#160c20', 0, 'opacity=".34"') + rRund(x, y, r, q, 'haar1', 0.42)
+    let f = ''
+    for (const l of [[98, 12, 15], [138, 12, 15], [118, 4, 18, 15], [108, 20, 15], [130, 20, 15]]) f += locke(...l)
+    f += teil('M80 80C74 34 98 24 118 24C138 24 162 34 156 80Z', 'haar1', 18) + schultern('vert')
+    f += teil('M84 124Q96 116 108 116H130Q142 116 154 124L158 230H80Z', 'vert', 16) + teil('M106 98H132V116L119 140L106 116Z', 'haut1', 10) + path('M106 106Q119 122 132 106V100H106Z', '#5d2630', 0, 'opacity=".24"')
+    f += teil('M106 110Q93 116 91 128L110 148L119 138Z', 'feuille', 7, 2) + teil('M132 110Q145 116 147 128L128 148L119 138Z', 'feuille', 7, 2) + rRund(119, 162, 2.8, 2.8, 'jaune', 0.7)
+    for (const x of [83, 153]) f += rRund(x, 91, 5, 7, 'haut1', 0.3) + `<circle cx="${x}" cy="106" r="7" fill="none" stroke="#8a5a14" stroke-width="3.4" opacity=".5"/><circle cx="${x - 0.4}" cy="105.4" r="7" fill="none" stroke="${TON.jaune[0]}" stroke-width="2.6"/>`
+    f += gesicht('haut1', 'haar1', '#5a3420', true) + '<path d="M99 92Q95 98 98 104M137 92Q141 98 138 104" fill="none" stroke="#6b3524" stroke-width="1.3" stroke-linecap="round" opacity=".3"/>'
+    f += teil('M82 68C80 38 98 28 118 28C138 28 156 38 154 68C146 52 134 47 118 47C102 47 90 52 82 68Z', 'haar1', 12, 1) + teil('M80 54C88 32 102 25 118 25C134 25 148 32 156 54L151 61C143 45 132 39 118 39C104 39 93 45 85 61Z', 'jaune', 8, 1.5) + rRolle('M100 37Q104 33 108 32M128 32Q134 33 138 37', 2.6, 'orange', 0.3)
+    portraet('portrait-mere', rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="262" cy="56" r="96" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(50, 70, 0.9) + rBlock(-24, 190, 92, 150, 12, 'mur', { k: 8 }) + rBlock(-30, 178, 106, 18, 7, 'creme', { k: 5, tief: 5 }) + rBlock(262, 190, 92, 150, 12, 'mur', { k: 8 }) + rBlock(254, 178, 106, 18, 7, 'creme', { k: 5, tief: 5 }), f, 'translate(-55 30) scale(1.82)')
+  }
+  { // M. Blanc: graues Haar, Brille, Schnurrbart, vor der Tafel
+    neu()
+    let f = teil('M79 78C72 34 92 20 118 20C146 20 164 34 157 78Z', 'gris', 18) + schultern('marine') + shirt('haut2')
+    f += teil('M96 124Q98 116 108 116H130Q140 116 142 124V230H96Z', 'blanc', 16) + teil('M107 98H131V114Q119 126 107 114Z', 'haut2', 10) + path('M107 106Q119 122 131 106V100H107Z', '#5d2630', 0, 'opacity=".24"')
+    f += teil('M113 125H125L128 134L124 200L119 208L114 200L110 134Z', 'rouge', 7, 1.5) + teil('M106 112L119 125L108 138L96 120Z', 'blanc', 6, 1.5) + teil('M132 112L119 125L130 138L142 120Z', 'blanc', 6, 1.5)
+    f += teil('M87 127Q91 118 99 117L114 190V229H80C74 190 76 148 87 127Z', 'marine', 18, 2.5) + teil('M151 127Q147 118 139 117L124 190V229H157C161 190 162 148 151 127Z', 'marine', 18, 2.5)
+    for (const x of [83, 153]) f += rRund(x, 82, 5.4, 8, 'haut2', 0.3)
+    f += gesicht('haut2', 'gris2', '#3f6ea5', true)
+    f += '<path d="M102 52Q118 48 134 52M106 45.5Q118 43 130 45.5" fill="none" stroke="#a5653f" stroke-width="1.5" stroke-linecap="round" opacity=".4"/>'
+    f += teil('M80 74C74 38 96 22 120 22C146 22 162 40 156 74Q154 79 151 74C150 60 146 52 139 46C124 52 104 50 94 45C88 52 86 62 85 74Q82 79 80 74Z', 'gris', 14, 1.5)
+    f += teil('M118 92.5C110 89 102 92 98 99C106 102 113 101 118 97.5C123 101 130 102 138 99C134 92 126 89 118 92.5Z', 'gris', 6, 1)
+    for (const [w, c, o, v] of [[4.2, '#2a1a26', 0.3, 1.2], [3.4, '#34303f', 1, 0], [1, '#8f8a9c', 0.9, -0.7]]) f += `<g transform="translate(${n(v * 0.6)} ${v})" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"><rect x="92.5" y="68" width="23" height="20" rx="8"/><rect x="120.5" y="68" width="23" height="20" rx="8"/><path d="M115.5 76Q118 73.5 120.5 76M92.5 75L84 73M143.5 75L152 73"/></g>`
+    portraet('portrait-blanc', rect(0, 0, 320, 320, ton('mur'), 0) + rBlock(-20, 34, 360, 196, 9, 'terre', { k: 6, tief: 4 }) + rect(-8, 48, 336, 168, '#2f6b52', 0) + saum(-8, 48, 336, 16) + kreide(40, 112, 34, 'x²') + kreide(281, 112, 34, '= 9'), f)
+  }
+}
+
+/* ========== 13. Symbol im Browser-Tab ========== */
+{ // Torbogen wie an den Ausgängen, dahinter Himmel, Sonne und Meer. Nur Verläufe, damit es auch winzig klar bleibt
+  knetSeed = 7; teilNr = 0
+  const bogen = 'M21 66V34a11 11 0 0 1 22 0V66Z'
+  let s = `<clipPath id="kachel"><rect x="2" y="2" width="60" height="60" rx="14"/></clipPath><g clip-path="url(#kachel)">` + rect(2, 2, 60, 60, 'url(#c)', 0) + glanz(16, 12, 20, 12, 0, 0.8)
+  s += teil('M9 66V34C9 4 55 4 55 34V66Z', 'terre', 9, 2) + `<path d="${bogen}" fill="#9fdcf0"/>` + rRund(32, 38, 5.6, 5.6, 'jaune', 0.8) + `<clipPath id="bogen"><path d="${bogen}"/></clipPath><g clip-path="url(#bogen)">` + rect(20, 45, 24, 22, ton('bleu'), 0) + '</g>'
+  s += `<path d="M21 62V34a11 11 0 0 1 22 0V62" fill="none" stroke="${TON.creme[2]}" stroke-width="5"/><path d="M20.6 62V33.6a11 11 0 0 1 22 0V62" fill="none" stroke="${TON.creme[0]}" stroke-width="3.4"/></g>`
+  save('icone', [0, 0, 64, 64], s, gradient('c', [[0, '#5fb6da'], [1, '#b5dfe9']]) + hofDefs(s))
+}
 
 console.log('Bilder gezeichnet')

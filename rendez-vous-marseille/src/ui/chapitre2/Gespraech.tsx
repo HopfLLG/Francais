@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import blanc from '../../assets/portrait-blanc.svg'
 import camille from '../../assets/portrait-camille.svg'
 import ines from '../../assets/portrait-ines.svg'
+import mere from '../../assets/portrait-mere.svg'
 import sonnerie from '../../assets/sonnerie.mp3'
 import { direJoueur, taireJoueur } from '../../audio/joueur'
 import { jouer } from '../../audio/lecteur'
@@ -14,7 +16,7 @@ import { Ecoute } from '../Ecoute'
 import { useGarde } from '../garde'
 import { Scene } from './Scene'
 
-const PORTRAITS: Partial<Record<Personnage, string>> = { camille, ines }
+const PORTRAITS: Partial<Record<Personnage, string>> = { camille, ines, mere, blanc }
 
 export function Personne({ qui }: { qui: Personnage }) {
   const nom = c2.personnages[qui]
