@@ -133,6 +133,7 @@ try {
   /** Ganzes Spiel mit Maus oder Finger */
   const play = async () => {
     await opened('rendez-vous qui change'); await fits('01-intro')
+    await button('Écouter'); await until('Einstieg wird vorgelesen', () => js(`window.joue.at(-1)?.ton&&/\\/intro-[^/]*\\.mp3$/.test(window.joue.at(-1).src)`)); await pause(400)
     await button("C'est parti"); await closed(); await fits('02-hof')
     // Hintergrundmusik: läuft nach dem ersten Klick, Abschalten bleibt auch nach dem Neuladen
     const musik = (an) => until(an ? 'Musik an' : 'Musik aus', () => js(`(window.musique ? !window.musique.paused && window.musique.currentTime > 0 : false)===${an}`))
@@ -150,7 +151,7 @@ try {
     // Richtiger Ausgang ohne Hinweise: kein Abschluss möglich
     await tapSpot('droite'); await opened('Sur la place'); await says('Demande d\'abord à Camille'); c('kein Schreiben ohne Hinweise', !(await js(`document.body.textContent.includes('Écrire à Inès')`)))
     await button('Retourner dans la cour'); await closed()
-    await button('Téléphone'); await opened('Inès'); c('Handy zeigt offene Schritte', await js(`document.querySelectorAll('.etapes li[data-done=false]').length===3`)); await fits('06-handy-frueh'); await button('Fermer'); await closed()
+    await button('Téléphone'); await opened('Inès'); c('Handy zeigt offene Schritte', await js(`document.querySelectorAll('.etapes li[data-done=false]').length===3`)); c('Terminkarte: Uhrzeit und Ort noch offen', await js(`document.querySelectorAll('.rdv__verifier').length===2&&txt(document.querySelector('.rdv')).includes('14 h 30')`)); await fits('06-handy-frueh'); await button('Aller dans la cour'); await closed()
     // Aushang
     await tapSpot('panneau'); await opened('Sortie au Vieux-Port'); await until('Hinweis', async () => (await saved()).hints.join() === 'heure'); await fits('07-aushang'); await button('Fermer'); await closed()
     // Camille
@@ -158,33 +159,33 @@ try {
     c('Text erst nach dem Hören', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Tu es dans le groupe')`)))
     await button('Écouter'); await until('Stopp-Knopf', () => js(`txt(document.querySelector('.ecoute')).includes('Arrêter')`)); await until('Aufnahme läuft', () => js('window.joue[0]?.ton')); c('Musik schweigt, solange Camille spricht', await js('window.musique.paused')); await button('Arrêter'); await musik(true); await button('Plus lentement'); await until('langsame Aufnahme läuft', () => js('window.joue[1]?.ton'))
     const joue = await js('window.joue'); c('Aufnahme von Camille, normal und langsam', joue.length === 2 && joue.every((d) => /\/bonjour-[^/]*\.mp3$/.test(d.src)) && joue[1].rate < joue[0].rate && (await js('window.dit.length')) === 0, JSON.stringify(joue))
-    await button('À quelle heure'); await until('verstummt', () => js(`txt(document.querySelector('.ecoute')).includes('Écouter')`)); c('nächster Satz wieder verdeckt', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Regarde sur le panneau')`)))
+    await button('À quelle heure'); await until('Spielfigur spricht', () => js(`window.joue.at(-1).ton&&/\\/a-quelle-heure-[^/]*\\.mp3$/.test(window.joue.at(-1).src)`)); c('Musik schweigt, solange die Spielfigur spricht', await js('window.musique.paused')); await until('verstummt', () => js(`txt(document.querySelector('.ecoute')).includes('Écouter')`)); await until('Camille antwortet von selbst', () => js(`window.joue.at(-1).ton&&/\\/heure-[^/]*\\.mp3$/.test(window.joue.at(-1).src)&&txt(document.querySelector('.ecoute')).includes('Arrêter')`)); c('Musik schweigt auch bei Camilles Antwort', await js('window.musique.paused')); await button('Arrêter'); await until('Knopf heißt Réécouter', () => js(`txt(document.querySelector('.ecoute')).includes('Réécouter')`)); c('nächster Satz wieder verdeckt', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Regarde sur le panneau')`)))
     await button('Afficher le texte'); await fits('08-camille-texte')
     await says('Regarde sur le panneau'); await button('Et on se retrouve où'); await says('devant la librairie')
     c('Ort notiert', (await saved()).hints.join() === 'heure,lieu')
-    await button('Tu peux répéter'); await says('li-brai-rie'); await button('Écouter'); c('jeder Satz hat seine Aufnahme', /\/lieu-simple-[^/]*\.mp3$/.test(await js('window.joue.at(-1).src'))); await button("c'est où"); await says('traverse la cour')
-    await button("je n'ai pas compris"); await says('À côté des vélos ? Non'); await js(`document.querySelector('.aide').open=true`); await fits('09-nachfrage'); await button('une fontaine'); await says('tête de lion'); await button('Super, merci'); await closed()
-    await button('Carnet'); await opened('Mon carnet'); c('drei Hinweise mit Skizze', await js(`document.querySelectorAll('.carnet li img').length===3`)); await fits('10-carnet'); await button('Fermer'); await closed()
+    await button('Tu peux répéter'); await says('li-brai-rie'); await until('Aufnahme passt zum Satz', () => js(`/\\/lieu-simple-[^/]*\\.mp3$/.test(window.joue.at(-1).src)`)); await button("c'est où"); await says('traverse la cour')
+    await button("je n'ai pas compris"); await says('À côté des vélos ? Non'); await js(`document.querySelector('.aide').open=true`); await fits('09-nachfrage'); await button('une fontaine'); await says('tête de lion'); await button('Super, merci'); await closed(); await until('Abschied hörbar', () => js(`window.joue.at(-1).ton&&/\\/super-merci/.test(window.joue.at(-1).src)`)); await musik(true); c('nach dem Abschied läuft die Musik wieder', true)
+    await button('Carnet'); await opened('Mon carnet'); c('drei Hinweise mit Skizze', await js(`document.querySelectorAll('.carnet li img').length===3`)); c('Terminkarte vollständig', await js(`!document.querySelector('.rdv__verifier')&&['15 h 15','devant la librairie'].every(x=>txt(document.querySelector('.rdv')).includes(x))&&!txt(document.querySelector('.carnet')).includes('Aller dans la cour')`)); await fits('10-carnet'); await button('Fermer'); await closed()
     // Neuladen
     await load(); c('nach Neuladen im Hof mit Hinweisen', (await title()) === '' && (await saved()).hints.length === 3 && (await saved()).position === 'camille')
     await tapSpot('camille'); await opened('Camille'); await button('Afficher le texte'); await says('Re-salut'); await button('Non, c'); await closed()
     await tapSpot('droite'); await opened('Sur la place'); await says("C'est ici"); await fits('11-platz')
     await load(); await opened('Sur la place'); c('nach Neuladen auf dem Platz', true)
     // Nachricht
-    await button('Écrire à Inès'); await opened('Inès'); await fits('12-handy')
+    await button('Écrire à Inès'); await opened('Inès'); c('Terminkarte beim Schreiben', await js(`txt(document.querySelector('.atelier .rdv')).includes('15 h 15')`)); await fits('12-handy')
     for (const b of ['salut', 'verbe', 'heure-ancienne', 'lieu-librairie']) await button(blocks[b])
     await button('Envoyer'); await says("l'ancienne heure"); c('falsche Uhrzeit wird nicht gesendet', !(await saved()).finished); await fits('13-falsch')
     await button('Relire le carnet'); await opened('Mon carnet'); await button('Fermer'); await opened('Inès'); await says('à quatorze heures trente'); c('Entwurf bleibt erhalten', await js(`document.querySelectorAll('.morceaux [aria-pressed=true]').length===4`))
     await button(blocks['heure-ancienne']); await button(blocks['heure-nouvelle']); await button(blocks.fin); await fits('14-fertig')
-    await button('Envoyer'); await says("À toi d'écrire"); await says('Pourquoi ?'); c('erste Nachricht ist noch kein Abschluss', !(await saved()).finished); await fits('14b-libre')
+    await button('Envoyer'); await says("À toi d'écrire"); await says('Ou tu préfères te promener ?'); await says('Worauf hast du Lust?'); c('erste Nachricht ist noch kein Abschluss', !(await saved()).finished); await fits('14b-libre')
     await button('Envoyer'); await says('phrase complète'); await ecrire('Je voudrais mange une glace.'); c('Hinweis verschwindet beim Schreiben', !(await js(`!!document.querySelector('.libre .astuce')`)))
     await button('Envoyer'); await says('Et pourquoi'); await says('Vérifie le verbe'); await fits('14c-hinweise')
     await ecrire('Je voudrais visiter le port parce que c\'est '); await button('œ'); c('Akzentknopf schreibt ins Feld', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
     await button('Fermer'); await opened('Sur la place'); await button('Écrire à Inès'); await says("À toi d'écrire"); c('Antwort bleibt beim Schließen erhalten', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
     await ecrire('Je voudrais manger une glace.'); await button('Envoyer'); await says('Et pourquoi'); c('Hinweis hält nicht auf', await js(`txt(document.querySelector('.libre')).includes('Envoyer quand même')`)); await button('Envoyer quand même')
-    await says('Bravo'); c('eigene Antwort im Chat', (await js(`txt(document.querySelector('.bulle--libre'))`)) === 'Je voudrais manger une glace.'); await says('Mme Hopf'); c('Antwort wird nicht gespeichert', !(await js(`JSON.stringify(localStorage)`)).includes('glace'))
+    await says('Bravo'); await says(jeu.telephone.libre.suites.glace); await says('Eisdiele'); c('eigene Antwort im Chat', (await js(`txt(document.querySelector('.bulle--libre'))`)) === 'Je voudrais manger une glace.'); await says('Mme Hopf'); c('Antwort wird nicht gespeichert', !(await js(`JSON.stringify(localStorage)`)).includes('glace'))
     c('Chatblase', (await js(`txt(document.querySelector('.bulle--envoyee'))`)) === "Salut Inès ! On se retrouve devant la librairie à quinze heures quinze. À tout à l'heure !"); c('Abschluss gespeichert', (await saved()).finished); await js(`document.querySelector('.panneau-ui').scrollTo(0,0)`); await fits('15-gesendet')
-    await load(); await button('Téléphone'); await says('Bravo'); await says("n'est pas enregistrée"); c('Abschluss nach Neuladen', true)
+    await load(); await button('Téléphone'); await says('Bravo'); await says("n'est pas enregistrée"); await says(jeu.telephone.libre.suites.autre); c('Abschluss nach Neuladen', true)
     await button('Fermer'); await opened('Sur la place')
     // Neues Spiel über die Kopfleiste, erst mit Nein
     await js(`document.querySelector('.barre nav button:last-child').click()`); await opened('Commencer'); await fits('16-neu'); await button('Non, continuer'); await opened('Sur la place'); c('Nein behält den Stand', (await saved()).finished)
@@ -241,7 +242,15 @@ try {
     await size(1400, 900); await motion('reduce'); tonAus = true; await fresh(sans.url)
     await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('Écouter'); await until('Gerätestimme', () => js('window.dit.length===1'))
     const dit = await js('window.dit[0]'); c('Aufnahme fehlt: lokale Gerätestimme springt ein', dit.text === jeu.dialogue.noeuds.bonjour.texte && dit.voix === 'Thomas', JSON.stringify(dit))
-    const s = await parler(VOIX, true); await fresh(sans.url)
+    await button('À quelle heure'); await until('Gerätestimme antwortet von selbst', () => js('window.dit.length===2')); c('Gerätestimme spricht den nächsten Satz', (await js('window.dit[1].text')) === jeu.dialogue.noeuds.heure.texte)
+    // Wie Safari: Ton ohne Klick wird abgelehnt. Danach muss die Aufnahme per Knopf weiter gehen.
+    tonAus = false; const sperre = await p('Page.addScriptToEvaluateOnNewDocument', { source: `window.gesperrt=0;window.klick=0;addEventListener('click',()=>{window.klick=performance.now()},true);{const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!/musique/.test(this.src)&&performance.now()-window.klick>500){window.gesperrt++;return Promise.reject(new DOMException('gesperrt','NotAllowedError'))}return play.call(this)}}` })
+    await fresh(sans.url); await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('À quelle heure'); await until('abgelehnt', () => js('window.gesperrt===1')); await pause(200)
+    c('abgelehnter Ton: Knopf bleibt, Text verdeckt', await js(`txt(document.querySelector('.ecoute')).includes('Écouter')&&!txt(document.querySelector('.dialogue__phrase')).includes('panneau')`)); await button('Écouter'); await until('Aufnahme nach Klick', () => js(`window.joue.at(-1).ton&&/\\/heure-/.test(window.joue.at(-1).src)`)); c('danach keine Gerätestimme', (await js('window.dit.length')) === 0)
+    await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: sperre.identifier })
+    // Gespräch schließen, während die Spielfigur spricht: Camille bleibt still
+    await fresh(sans.url); await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('À quelle heure'); await until('Spielfigur', () => js('window.joue.length===1&&window.joue[0].ton')); await button('Fermer'); await closed(); await pause(3000); c('nach dem Schließen spricht Camille nicht', (await js('window.joue.length')) === 1)
+    tonAus = true; const s = await parler(VOIX, true); await fresh(sans.url)
     await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('Écouter'); await says('Tu es dans le groupe'); tonAus = false; c('beides gestört: Text erscheint von selbst', !(await js(`!!document.querySelector('.ecoute')`)))
     await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: s.identifier }); await motion('no-preference')
   })
@@ -267,6 +276,8 @@ try {
       await tapSpot('gauche'); await opened('Devant le gymnase'); const t = await texte()
       c(`falscher Ausgang, ${n}. Mal`, [g.chemin, g.montrer, g.sansChemin].every((x) => t.includes(x) === (x === tip)), t); await button('Retourner dans la cour'); await closed()
     }
+    // Vom falschen Ausgang über das Notizbuch direkt in den Hof
+    await stand({ hints: ['heure'], position: 'gymnase', finished: false }); await button('Carnet'); await opened('Mon carnet'); c('Terminkarte: nur der Ort ist offen', await js(`document.querySelectorAll('.rdv__verifier').length===1`)); await button('Aller dans la cour'); await closed(); c('Knopf führt in den Hof', (await saved()).position === 'gauche')
     // Immer dieselbe falsche Uhrzeit: Verweis, genauer Tipp, Musterlösung, dann selbst bauen
     await stand({ hints: ['heure', 'lieu', 'chemin'], position: 'place', finished: false }); await button('Écrire à Inès'); await opened('Inès')
     for (const b of ['salut', 'verbe', 'heure-ancienne', 'lieu-librairie']) await button(blocks[b])

@@ -1,13 +1,17 @@
 import { useEffect } from 'react'
+import { useVoix } from '../audio/voix'
 import { jeu, type Indice } from '../content/jeu'
 import { Aide, Cadre } from './Cadre'
 import { Consigne } from './Consigne'
+import { Ecoute } from './Ecoute'
 
 export function Introduction({ onClose }: { onClose: () => void }) {
   const t = jeu.intro
+  const voix = useVoix('intro', [...t.texte, ...t.missions].join(' '))
   return (
     <Cadre titre={t.titre} className="carte">
       <Consigne>{jeu.consignes.intro}</Consigne>
+      <Ecoute voix={voix} />
       {t.texte.map((p) => <p key={p}>{p}</p>)}
       <ol className="missions">{t.missions.map((m) => <li key={m}>{m}</li>)}</ol>
       <Aide>{t.aide}</Aide>

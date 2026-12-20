@@ -170,9 +170,9 @@ function Jeu({ initial }: { initial: Save }) {
             {view === 'intro' && <Introduction onClose={close} />}
             {view === 'panneau' && <Affiche onLearn={learn} onClose={close} />}
             {view === 'camille' && <Dialogue hints={save.hints} texteVisible={texteVisible} onTexteVisible={setTexteVisible} onLearn={learn} onClose={close} />}
-            {view === 'carnet' && <Carnet hints={save.hints} onClose={close} />}
+            {view === 'carnet' && <Carnet hints={save.hints} onClose={close} onCour={away ? back : close} />}
             {view === 'telephone' && (
-              <Telephone save={save} essais={essais} onEssai={(key) => setEssais((e) => ({ ...e, [key]: (e[key] ?? 0) + 1 }))} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
+              <Telephone save={save} essais={essais} onEssai={(key) => setEssais((e) => ({ ...e, [key]: (e[key] ?? 0) + 1 }))} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onCour={away ? back : close} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
             )}
             {view === 'nouvelle' && <Nouvelle onYes={restart} onClose={close} />}
             {view === 'lieu' && away && <Lieu lieu={away} detours={detours} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}

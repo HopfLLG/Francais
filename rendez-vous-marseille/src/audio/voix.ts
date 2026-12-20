@@ -2,6 +2,8 @@
 // Gerätestimmen nur, wenn sie lokal laufen: Der Text verlässt das Gerät nicht.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import textes from '../assets/voix/textes.json'
+import { taireJoueur } from './joueur'
+import { jouer } from './lecteur'
 import { pendantLaParole } from './musique'
 
 const FICHIERS = import.meta.glob<string>('../assets/voix/*.mp3', { eager: true, query: '?url', import: 'default' })
@@ -42,67 +44,67 @@ const abonner = (f: () => void) => {
 export function useVoix(id: string, texte: string) {
   const disponible = useSyncExternalStore(abonner, () => aufnahme(id, texte) !== undefined || voix !== null)
   const [parle, setParle] = useState(false)
+  /** Welcher Satz schon zu hören war */
+  const [entendu, setEntendu] = useState<string | null>(null)
   // Die Referenz hält die Äußerung fest, sonst bricht Chrome mitunter mitten im Satz ab
-  const actuelle = useRef<HTMLAudioElement | SpeechSynthesisUtterance | null>(null)
+  const actuelle = useRef<{ arreter: () => void; u?: SpeechSynthesisUtterance } | null>(null)
   const garde = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const arreter = useCallback(() => {
     clearTimeout(garde.current)
     const a = actuelle.current
     actuelle.current = null
-    if (a instanceof HTMLAudioElement) a.pause()
-    else if (a) synth?.cancel()
+    a?.arreter()
     setParle(false)
   }, [])
   useEffect(() => arreter, [arreter])
   useEffect(() => {
     if (!parle) return
-    pendantLaParole(true)
-    return () => pendantLaParole(false)
+    pendantLaParole('camille', true)
+    return () => pendantLaParole('camille', false)
   }, [parle])
 
-  const lire = (lent: boolean) => {
+  const lire = (lent: boolean, auto: boolean) => {
     if (!synth || !voix) return
     const u = new SpeechSynthesisUtterance(simple(texte))
     u.voice = voix
     u.lang = voix.lang
     u.rate = lent ? 0.6 : 0.9
     const rater = () => {
-      if (actuelle.current !== u) return
-      echec = true
+      if (actuelle.current?.u !== u) return
+      // Von selbst gestartet darf es scheitern: Manche Browser verlangen dafür einen Klick
+      if (!auto) echec = true
       arreter()
       actualiser()
     }
-    u.onstart = () => clearTimeout(garde.current)
-    u.onend = () => actuelle.current === u && arreter()
+    u.onstart = () => {
+      clearTimeout(garde.current)
+      setEntendu(id)
+    }
+    u.onend = () => actuelle.current?.u === u && arreter()
     u.onerror = rater
-    actuelle.current = u
+    actuelle.current = { u, arreter: () => synth.cancel() }
     garde.current = setTimeout(rater, 5000)
     setParle(true)
     synth.speak(u)
   }
 
-  const dire = (lent = false) => {
+  /** `auto`: ohne Klick gestartet, direkt nach der Spielfigur */
+  const dire = (lent = false, auto = false) => {
+    taireJoueur()
     arreter()
     const url = aufnahme(id, texte)
-    if (!url) return lire(lent)
-    const a = new Audio(url)
-    a.preservesPitch = true
-    a.defaultPlaybackRate = a.playbackRate = lent ? 0.75 : 1
-    const rater = () => {
-      if (actuelle.current !== a) return
-      sansFichiers = true
-      arreter()
-      actualiser()
-      lire(lent)
-    }
-    a.onplaying = () => clearTimeout(garde.current)
-    a.onended = () => actuelle.current === a && arreter()
-    a.onerror = rater
-    actuelle.current = a
-    garde.current = setTimeout(rater, 8000)
+    if (!url) return lire(lent, auto)
     setParle(true)
-    a.play().catch(rater)
+    actuelle.current = {
+      arreter: jouer(url, lent ? 0.75 : 1, (issue) => {
+        arreter()
+        if (issue === 'fini' || (issue === 'refuse' && auto)) return
+        if (issue === 'panne') sansFichiers = true
+        actualiser()
+        lire(lent, auto)
+      }, () => setEntendu(id)),
+    }
   }
-  return { disponible, parle, dire, arreter }
+  return { disponible, parle, dejaEntendu: entendu === id, dire, arreter }
 }

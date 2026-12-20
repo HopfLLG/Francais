@@ -1,5 +1,5 @@
 // Leise Hintergrundmusik. Sie beginnt erst nach einem Klick (vorher erlauben Browser keinen Ton),
-// schweigt, solange Camille spricht oder die Seite im Hintergrund ist, und lässt sich abschalten.
+// schweigt, solange jemand spricht oder die Seite im Hintergrund ist, und lässt sich abschalten.
 // Die Lautstärke steckt in der Datei selbst: iPhones und iPads ignorieren „volume“.
 import { useSyncExternalStore } from 'react'
 import fichier from '../assets/musique.mp3'
@@ -15,14 +15,14 @@ const lireChoix = () => {
 
 let active = lireChoix()
 let permise = false
-let parole = false
+const paroles = new Set<'camille' | 'joueur'>()
 let piste: HTMLAudioElement | undefined
 let reprise: ReturnType<typeof setTimeout> | undefined
 const abonnes = new Set<() => void>()
 
 function regler() {
   clearTimeout(reprise)
-  if (!active || !permise || parole || document.hidden) return piste?.pause()
+  if (!active || !permise || paroles.size || document.hidden) return piste?.pause()
   if (!piste) {
     // Erst jetzt laden: Wer die Musik abschaltet, lädt sie nicht
     piste = new Audio(fichier)
@@ -34,14 +34,15 @@ function regler() {
 
 window.addEventListener('click', () => {
   permise = true
-  if (!parole) regler()
+  if (!paroles.size) regler()
 })
 document.addEventListener('visibilitychange', regler)
 
 /** Schweigen, solange gesprochen wird; danach mit kurzer Pause weiter. */
-export function pendantLaParole(parle: boolean) {
-  parole = parle
-  if (parle) return regler()
+export function pendantLaParole(qui: 'camille' | 'joueur', parle: boolean) {
+  if (parle) paroles.add(qui)
+  else paroles.delete(qui)
+  if (paroles.size) return regler()
   clearTimeout(reprise)
   reprise = setTimeout(regler, 700)
 }

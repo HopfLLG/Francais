@@ -2,19 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/portrait-ines.svg'
 import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
+import { suite } from '../content/phrase'
 import type { Save } from '../save/save'
 import { Aide, Cadre } from './Cadre'
 import { Astuce, Consigne, Erreur } from './Consigne'
 import { useGarde } from './garde'
 import { Libre } from './Libre'
+import { Rendezvous } from './Rendezvous'
 import { IconeEnvoyer, IconeFait } from './icones'
 
-type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; essais: Record<string, number>; onEssai: (key: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onFinish: () => void; onRestart: () => void }
+type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; essais: Record<string, number>; onEssai: (key: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onCour: () => void; onFinish: () => void; onRestart: () => void }
 const t = jeu.telephone
 const retours = t.retours as Record<string, { texte: string; indice: string; aide: string }>
 const bloc = (id: string) => t.blocs.find((b) => b.id === id)!
 
-export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEssai, chosen, onChoose, onClose, onCarnet, onFinish, onRestart }: Props) {
+export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEssai, chosen, onChoose, onClose, onCarnet, onCour, onFinish, onRestart }: Props) {
   const [problem, setProblem] = useState<{ key: string; n: number } | null>(null)
   const end = useRef<HTMLHeadingElement>(null)
   const sentNow = useRef(false)
@@ -48,6 +50,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
   }
   // Der Wortlaut beider Nachrichten wird nicht gespeichert; nach dem Neuladen steht hier die Musterlösung.
   // Die freie Antwort hat keine, dort steht dann ein Vermerk.
+  const choix = suite(phrase)
   const sent = terminer(ecrire(chosen.length ? chosen : t.solution, t.blocs))
 
   return (
@@ -64,7 +67,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
         {save.finished && (
           <>
             <p className="bulle bulle--envoyee bulle--libre">{phrase.trim() || <em>{t.libre.perdu}</em>}</p>
-            <p className="bulle bulle--recue bulle--reponse">{t.libre.merci}</p>
+            <p className="bulle bulle--recue bulle--reponse">{t.libre.suites[choix]}</p>
           </>
         )}
       </div>
@@ -80,7 +83,7 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
             <ul lang="de">{t.libre.comparer.map((x) => <li key={x}>{x}</li>)}</ul>
             <p lang="de">{t.libre.rappel}</p>
           </div>
-          <Aide>{jeu.fin.aide}</Aide>
+          <Aide>{choix === 'glace' ? `${t.libre.aideGlacier} ${jeu.fin.aide}` : jeu.fin.aide}</Aide>
           <button type="button" className="principal" onClick={onRestart}>{jeu.ui.nouvellePartie}</button>
         </div>
       ) : envoye ? (
@@ -88,17 +91,20 @@ export function Telephone({ save, envoye, onSent, phrase, onPhrase, essais, onEs
       ) : !ready ? (
         <div className="etapes">
           <Consigne>{jeu.consignes.pasEncore}</Consigne>
+          <Rendezvous hints={save.hints} />
           <h3>{t.pasEncore}</h3>
           <ul>
             {(['heure', 'lieu', 'place'] as const).map((k) => (
               <li key={k} data-done={steps[k]}><span className="case">{steps[k] && <IconeFait />}</span>{t.etapes[k]}{steps[k] && <span className="lecteur"> ({t.fait})</span>}</li>
             ))}
           </ul>
-          <Aide>{t.aide}</Aide>
+          <div className="actions"><button type="button" className="principal" onClick={onCour}>{jeu.ui.allerCour}</button></div>
+          <Aide>{t.aidePasEncore}</Aide>
         </div>
       ) : (
         <div className="atelier">
           <Consigne>{jeu.consignes.morceaux}</Consigne>
+          <Rendezvous hints={save.hints} />
           <p className="atelier__consigne">{t.consigne}</p>
           <div className="brouillon">
             <h3>{t.brouillon}</h3>

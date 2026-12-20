@@ -25,6 +25,7 @@ Alle Texte stehen in `src/content/jeu.fr.json`:
 | `intro`, `panneau`, `lieux`, `fin` | Einführung, Aushang, Orte hinter den Ausgängen, Abschluss |
 | `dialogue.noeuds` | Gespräch mit Camille. `vers` nennt den nächsten Abschnitt, `null` beendet das Gespräch, `indice` trägt einen Hinweis ins Notizbuch ein, `voix` ist ein abweichender Wortlaut zum Vorlesen |
 | `indices` | Einträge im Notizbuch |
+| `rendezvous` | Terminkarte in Notizbuch und Handy: alte Angabe mit „À vérifier“, bis der Hinweis gefunden ist |
 | `telephone.blocs` | Satzbausteine. `role` ist die Aufgabe im Satz, `erreur` die Rückmeldung bei einem falschen Baustein |
 | `telephone.libre` | freie Antwort an Inès: Frage, Ideen, Hinweise (`retours`), Beispiel zum Vergleichen. `minimum` ist die Mindestzahl an Wörtern |
 | `telephone.ordre`, `obligatoire`, `solution` | erlaubte Reihenfolge, Pflichtteile, Musterlösung |
@@ -38,9 +39,13 @@ Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Di
 
 **Aufnahmen:** Künstliche Stimme, erzeugt mit [Voxtral TTS](https://huggingface.co/mistralai/Voxtral-4B-TTS-2603) von Mistral AI, Stimme `fr_female`, Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): nur nicht kommerziell und mit Namensnennung. Sie steht im Spiel auf der Startseite (`intro.credits`). `textes.json` hält fest, welcher Wortlaut aufgenommen ist. Wer einen Satz von Camille ändert, braucht eine neue Aufnahme; bis dahin spricht dort die Gerätestimme, und `npm run check` nennt den Satz.
 
-**Musik:** `src/assets/musique.mp3` läuft leise in Schleife, erzeugt mit [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5). Sie beginnt nach dem ersten Klick, pausiert, solange Camille spricht, und lässt sich mit dem Notenknopf oben abschalten. Die Wahl merkt sich der Browser. Wer eine andere Datei einsetzt, muss sie schon leise abmischen: iPhones und iPads lassen die Lautstärke nicht vom Spiel regeln.
+**Einstieg:** Den Text der Startseite liest auf Knopfdruck eine Frauenstimme vor (`intro.mp3`, `fr_female`).
 
-**Schreiben:** Das Spiel bewertet die freie Antwort nicht. Es weist nur auf sicher erkennbare Punkte hin: zu kurz, kein Grund genannt, kein Infinitiv nach „je voudrais“, fehlender Apostroph. Nur zu kurze Antworten hält es auf. Die Regeln stehen in `src/content/phrase.ts`. Der Text wird nicht gespeichert und ist nach dem Neuladen weg.
+**Spielfigur:** Tippt man im Gespräch eine Antwort an, spricht sie eine Männerstimme (`fr_male`, ebenfalls Voxtral TTS). Aufnahmen und Wortlaut liegen in `src/assets/voix/joueur/`. Fehlt eine Aufnahme, bleibt die Spielfigur stumm, und `npm run check` nennt den Satz. Danach antwortet Camille von selbst; nur ihr erster Satz wartet auf den Knopf. Beide nutzen denselben Audiospieler (`src/audio/lecteur.ts`), weil Safari Ton ohne neuen Klick sonst ablehnt.
+
+**Musik:** `src/assets/musique.mp3` läuft leise in Schleife, erzeugt mit [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5). Sie beginnt nach dem ersten Klick, pausiert, solange jemand spricht, und lässt sich mit dem Notenknopf oben abschalten. Die Wahl merkt sich der Browser. Wer eine andere Datei einsetzt, muss sie schon leise abmischen: iPhones und iPads lassen die Lautstärke nicht vom Spiel regeln.
+
+**Schreiben:** Das Spiel bewertet die freie Antwort nicht. Es weist nur auf sicher erkennbare Punkte hin: zu kurz, kein Grund genannt, kein Infinitiv nach „je voudrais“, „je préfère“ oder „on peut“, fehlender Apostroph. Nur zu kurze Antworten hält es auf. Inès antwortet passend auf Eis oder Spaziergang (`suites`); bei Verneinung, beidem oder anderen Ideen kommt eine Antwort, die immer passt. Die Regeln stehen in `src/content/phrase.ts`. Der Text wird nicht gespeichert und ist nach dem Neuladen weg.
 
 ## Hilfe und Bedienung
 

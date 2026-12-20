@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { ecrire, terminer, verifier } from '../src/content/message.ts'
-import { conseils } from '../src/content/phrase.ts'
+import { conseils, suite } from '../src/content/phrase.ts'
 
 const jeu = JSON.parse(readFileSync(new URL('../src/content/jeu.fr.json', import.meta.url), 'utf8'))
 const { noeuds, debut, reprise } = jeu.dialogue
@@ -60,6 +60,13 @@ for (let i = 0; i < t.solution.length; i++)
 assert.equal(ecrire(t.solution, t.blocs), "Salut Inès ! Le rendez-vous a changé : on se retrouve à quinze heures quinze devant la librairie. À tout à l'heure !")
 assert.equal(terminer(ecrire(['salut', 'verbe', 'lieu-librairie', 'heure-nouvelle'], t.blocs)), 'Salut Inès ! On se retrouve devant la librairie à quinze heures quinze.')
 
+// Terminkarte passt zu Aushang und Notizbuch; die deutsche Hilfe nennt die Lösung nicht
+const { rendezvous: rdv } = jeu
+assert.equal(rdv.heure.nouveau, jeu.panneau.nouvelleHeure)
+assert.equal(rdv.heure.ancien, jeu.panneau.ancienneHeure)
+assert(jeu.indices.lieu.texte.includes(rdv.lieu.nouveau), 'Terminkarte und Notizbuch nennen verschiedene Orte')
+for (const aide of [t.aide, t.aidePasEncore, jeu.carnet.aide, jeu.panneau.aide, noeuds.lieu.aide]) assert(!/15 h|quinze|librairie|Buchhandlung|on se retrouve/i.test(aide), `Hilfe verrät die Lösung: ${aide}`)
+
 // Bedienhinweise bleiben kurz; jede Rückmeldung hat erst einen Verweis, dann einen genauen Tipp
 for (const [id, text] of Object.entries(jeu.consignes)) {
   const mots = text.match(/[\p{L}\d-]+/gu).length
@@ -73,7 +80,15 @@ const voix = new URL('../src/assets/voix/', import.meta.url)
 const textes = JSON.parse(readFileSync(new URL('textes.json', voix), 'utf8'))
 for (const id of Object.keys(textes)) assert(existsSync(new URL(`${id}.mp3`, voix)), `Aufnahme „${id}.mp3“ fehlt`)
 const veraltet = Object.entries(noeuds).filter(([id, n]) => textes[id] !== (n.voix ?? n.texte)).map(([id]) => id)
+if (textes.intro !== [...jeu.intro.texte, ...jeu.intro.missions].join(' ')) veraltet.push('intro')
 if (veraltet.length) console.warn(`Hinweis: ohne passende Aufnahme, hier spricht die Gerätestimme: ${veraltet.join(', ')}`)
+
+// Spielfigur: Jede Antwort hat eine Aufnahme, sonst bleibt sie stumm
+const joueur = new URL('joueur/', voix)
+const repliques = JSON.parse(readFileSync(new URL('textes.json', joueur), 'utf8'))
+for (const id of Object.keys(repliques)) assert(existsSync(new URL(`${id}.mp3`, joueur)), `Aufnahme „joueur/${id}.mp3“ fehlt`)
+const muettes = [...new Set(Object.values(noeuds).flatMap((n) => n.reponses.map((r) => r.texte)))].filter((x) => !Object.values(repliques).includes(x))
+if (muettes.length) console.warn(`Hinweis: Antworten ohne Aufnahme, hier bleibt die Spielfigur stumm: ${muettes.join(' | ')}`)
 
 // Freie Antwort: Hinweise nur bei sicheren Fehlern
 const { libre } = t
@@ -92,5 +107,26 @@ tips("Je voudrais mangé une glace parce que j'ai faim.", 'infinitif')
 tips('Je voudrais faire des photos parce que il fait beau.', 'apostrophe')
 tips('Je voudrais faire des photos parce qu il fait beau.', 'apostrophe')
 tips('Jaimerais manger une glace parce que jadore ça.', 'apostrophe')
+tips('Je préfère prendre une glace. Il fait chaud !')
+tips("On peut prendre une glace, j'adore ça.")
+tips('Je préfère me promener au port, il fait beau.')
+tips('Je préfère la glace au chocolat.', 'raison')
+tips('On peut mange une glace, il fait chaud.', 'infinitif')
+tips('Je voudrais me promène parce que le port est beau.', 'infinitif')
+
+// Inès geht nur auf Glace oder Promenade ein, wenn die Antwort eindeutig ist
+const repond = (texte, expected) => assert.equal(suite(texte), expected, texte)
+repond("Je voudrais manger une glace parce qu'il fait chaud.", 'glace')
+repond("J'adore les glaces !", 'glace')
+repond('On peut faire une promenade, il fait beau.', 'promenade')
+repond("Je préfère me promener parce que j'adore la mer.", 'promenade')
+repond('On se promène !', 'promenade')
+repond("Je n'aime pas les glaces.", 'autre')
+repond('Je n’ai pas envie de me promener.', 'autre')
+repond('Je déteste les glaces.', 'autre')
+repond(libre.exemple, 'autre')
+repond('Je voudrais regarder les bateaux parce que la mer est belle.', 'autre')
+repond('', 'autre')
+for (const key of ['glace', 'promenade', 'autre']) assert(libre.suites[key], `Antwort „${key}“ von Inès fehlt`)
 for (const key of ['court', 'raison', 'infinitif', 'apostrophe']) assert(libre.retours[key]?.texte && libre.retours[key].aide, `Rückmeldung „${key}“ fehlt`)
 console.log(`Inhalte in Ordnung: ${Object.keys(noeuds).length} Dialogknoten, ${ids.length} Satzbausteine`)

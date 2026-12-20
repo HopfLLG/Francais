@@ -134,6 +134,15 @@ h2:focus-visible, h3:focus-visible, .dialogue__phrase:focus-visible { outline: 2
 .ecoute { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
 .lien { min-height: 44px; padding: 6px 4px; border: 0; background: none; color: var(--bleu); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
+/* Terminkarte im Notizbuch und im Handy */
+.rdv { margin-top: 14px; padding: 10px 14px; border: var(--trait); border-radius: 12px; background: #fff; }
+.rdv dl { display: grid; gap: 4px; margin: 4px 0 0; }
+.rdv dl > div { display: grid; grid-template-columns: 4em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.rdv dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; font-weight: 700; }
+.rdv dd .icone { color: var(--vert); }
+.rdv__verifier { padding: 0 8px; border: 2px solid var(--orange); border-radius: 8px; background: var(--orange-pale); font-size: .95rem; }
+.rdv + h3, .rdv + p { margin-top: 14px; }
+
 /* Notizbuch und Handy */
 .feuille--carnet, .feuille--telephone { top: 16px; right: 16px; bottom: 16px; width: min(430px, calc(100% - 32px)); justify-content: flex-end; }
 .carnet { padding: 24px 24px 24px 58px; border-radius: 6px 16px 16px 6px; background: linear-gradient(90deg, transparent 43px, #dc9c88 43px 45px, transparent 45px), repeating-linear-gradient(#fffaf0 0 31px, #d5deee 31px 32px) local; }
