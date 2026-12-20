@@ -5,18 +5,13 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../src/assets')
-let seed = 11
-const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646
-const between = (a, b) => a + (b - a) * rnd()
 const n = (v) => Math.round(v * 10) / 10
 
 /* ---------- Farben ---------- */
 const INK = '#1d2444'
-const STONE = '#f3dcae', STONE_LIGHT = '#fbeccb', STONE_DARK = '#dfba80', STONE_SHADE = '#c99a66'
-const TERRA = '#cf5f3c', TERRA_DARK = '#a8432b', TERRA_LIGHT = '#e58a5f'
-const BLUE = '#24478c', BLUE_DARK = '#183267', BLUE_LIGHT = '#4470bd'
-const SHADOW = '#4b4a86'
-const GREEN = '#6d9440', GREEN_DARK = '#42692f', GREEN_LIGHT = '#a3bf52'
+const STONE_LIGHT = '#fbeccb'
+const TERRA = '#cf5f3c'
+const BLUE = '#24478c'
 
 /* ---------- Werkzeuge ---------- */
 const ink = (w = 4) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`
@@ -25,321 +20,667 @@ const rect = (x, y, w, h, fill, sw = 4, extra = '') => `<rect x="${n(x)}" y="${n
 const oval = (cx, cy, rx, ry, fill, sw = 4, extra = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${fill}" ${sw ? ink(sw) : ''} ${extra}/>`
 const line = (x1, y1, x2, y2, w = 3, color = INK, extra = '') => `<path d="M${n(x1)} ${n(y1)}L${n(x2)} ${n(y2)}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`
 const group = (content, transform = '', extra = '') => `<g ${transform ? `transform="${transform}"` : ''} ${extra}>${content}</g>`
-const shade = (d, opacity = 0.22) => `<path d="${d}" fill="${SHADOW}" opacity="${opacity}"/>`
 const text = (x, y, size, content, fill = INK, extra = '') => `<text x="${x}" y="${y}" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="${size}" text-anchor="middle" fill="${fill}" ${extra}>${content}</text>`
 const save = (name, [x, y, w, h], content, defs = '') =>
   writeFileSync(join(OUT, `${name}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}">${defs ? `<defs>${defs}</defs>` : ''}${content}</svg>\n`)
 const gradient = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`
 
-/** Einzelne Steinfugen: Andeutung statt Raster */
-function stones(x, y, w, h, count, color = STONE_SHADE) {
-  let out = ''
-  for (let i = 0; i < count; i++) {
-    const a = x + rnd() * (w - 60), b = y + Math.round((rnd() * (h - 30)) / 28) * 28, l = between(28, 58)
-    out += `<path d="M${n(a)} ${n(b)}h${n(l)}v${n(between(16, 24))}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="${n(between(0.5, 0.9))}"/>`
-    if (rnd() > 0.6) out += rect(a + 4, b + 4, l - 6, 18, rnd() > 0.5 ? STONE_LIGHT : STONE_DARK, 0, 'opacity=".55"')
-  }
-  return out
+/* ---------- Bauteile im Clay-Stil ----------
+   Weiche Formen ohne Kontur. Licht von oben links, Schatten unten rechts.
+   ton() gibt den Farbverlauf, knete() die plastische Kante samt Schlagschatten. Der Filter arbeitet je Gruppe:
+   Teile, die sich berühren, in getrennte Gruppen legen, sonst verschmelzen ihre Kanten. */
+const TON = { // hell, mittel, dunkel
+  marine: ['#4b64ab', '#34498a', '#28396d'], bleu: ['#6f8fce', '#4f70b3', '#3b5894'], nacht: ['#3b4f92', '#2b3d7a', '#212f60'],
+  terre: ['#ee8f65', '#db6f49', '#bd5535'], creme: ['#fdf0d3', '#f3dfb9', '#e0c191'], blanc: ['#fffaf0', '#f8ecdb', '#e6d1b8'],
+  mur: ['#f8e3bf', '#efd3a6', '#dfb988'], peche: ['#efb593', '#e2a07c', '#cb835f'], sable: ['#f8deb2', '#efcd9c', '#dfb37e'],
+  jaune: ['#fcd86c', '#f0bd45', '#d4962c'], rouge: ['#f4725c', '#df4a3a', '#b93329'], rose: ['#f08f92', '#df7079', '#c25561'],
+  vert: ['#6cb98a', '#4b9c6e', '#377d56'], feuille: ['#8dbb62', '#659a48', '#4a7a38'], beton: ['#f1ebdd', '#ddd5c5', '#c2b5a0'], bahn: ['#e79c76', '#d5805a', '#b96644'], orange: ['#f9a95e', '#ee8536', '#c9641f'],
+  eau: ['#cdf3f6', '#7ecfe0', '#469fbe'], metall: ['#cdd7e4', '#9aabc2', '#6d7f9a'], abricot: ['#f8d3ae', '#f0bf96', '#dfa47b'], ziegel: ['#e07a52', '#c65d3b', '#a3452b'], sol: ['#f4d5a3', '#e9c28d', '#d8a871'], wolke: ['#ffffff', '#fbf4ea', '#dcd3dc'], huegel: ['#d3d596', '#b4bb74', '#8c9558'],
+  laub1: ['#c3dc7e', '#9cc158', '#739a41'], laub3: ['#6f9f50', '#4d7d3c', '#38622f'], rinde: ['#f0e3c2', '#dcc99f', '#b79f76'], rinde2: ['#c6c995', '#a9ac78', '#888d5c'], rinde3: ['#d3ba8c', '#b9a072', '#957e55'],
+  kork: ['#e2ab70', '#cf945b', '#b87c45'], zettel1: ['#fff0b8', '#fde296', '#eac873'], zettel2: ['#fcd5c4', '#f5bea8', '#e0a48d'], zettel3: ['#dceff5', '#c2dfea', '#a3c5d4'], lavande1: ['#c3aeea', '#9a80d2', '#7258ac'], lavande2: ['#a189d8', '#7a60b8', '#574091'],
+  haut1: ['#e3a676', '#c9885d', '#a56841'], haut2: ['#fdd9b9', '#f2bf98', '#d6986f'], haut3: ['#f9cfa6', '#e9b285', '#ca8c60'], haar1: ['#6b4c70', '#43304d', '#2b1d37'], haar2: ['#ae7746', '#85532e', '#613a20'], haar3: ['#6a4a42', '#45302d', '#2d1d1f'],
+  terre2: ['#f9b48c', '#ec9068', '#d0704b'], jean: ['#5b80c8', '#3b63aa', '#294a84'], jean2: ['#8aa8e0', '#6688cc', '#4a6aad'], pull: ['#6dcdbb', '#45a695', '#2f8074'], pull2: ['#4fae9e', '#31877b', '#23675e'], hose: ['#626ca4', '#474f85', '#333a66'], hose2: ['#4a5286', '#383f6c', '#282e52'],
+  verre: ['#a9b6d6', '#8299c0', '#6b88ad'], fond: ['#4f4450', '#75696f', '#94868a'],
 }
+const ton = (name) => `url(#t-${name})`
+/** Eigene Zufallsfolge, damit die übrigen Bilder gleich bleiben */
+let knetSeed = 7
+const wackel = (a) => (((knetSeed = (knetSeed * 16807) % 2147483647) / 2147483647) * 2 - 1) * a
+/** Vieleck mit runden Ecken und leicht gewölbten Seiten, nie ganz gerade */
+function weichD(punkte, r, bauch = 0.5) {
+  const N = punkte.length, mx = punkte.reduce((a, p) => a + p[0], 0) / N, my = punkte.reduce((a, p) => a + p[1], 0) / N
+  const ecken = punkte.map((p, i) => { const zu = (q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), t = Math.min(r, l * 0.48) * (1 + wackel(0.12)); return [p[0] + ((q[0] - p[0]) * t) / l, p[1] + ((q[1] - p[1]) * t) / l] }; return { p, ein: zu(punkte[(i + N - 1) % N]), aus: zu(punkte[(i + 1) % N]) } })
+  let d = `M${n(ecken[0].aus[0])} ${n(ecken[0].aus[1])}`
+  for (let i = 1; i <= N; i++) {
+    const a = ecken[i - 1].aus, e = ecken[i % N], x = (a[0] + e.ein[0]) / 2, y = (a[1] + e.ein[1]) / 2, nx = e.ein[1] - a[1], ny = a[0] - e.ein[0], l = Math.hypot(nx, ny) || 1
+    const z = (nx * (x - mx) + ny * (y - my) < 0 ? -1 : 1) * 2 * (bauch + wackel(bauch * 0.6)) / l
+    d += `Q${n(x + nx * z)} ${n(y + ny * z)} ${n(e.ein[0])} ${n(e.ein[1])}Q${n(e.p[0])} ${n(e.p[1])} ${n(e.aus[0])} ${n(e.aus[1])}`
+  }
+  return d + 'Z'
+}
+const weich = (punkte, r, farbe, bauch) => path(weichD(punkte, r, bauch), ton(farbe), 0)
+const block = (x, y, w, h, r, farbe) => weich([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], r * 1.35, farbe, Math.min(0.7, Math.min(w, h) * 0.022))
+const rund = (cx, cy, rx, ry, farbe) => oval(cx, cy, rx, ry, ton(farbe), 0)
+const form = (d, farbe) => path(d, ton(farbe), 0)
+/** stufe: fein (Sprossen, Bücher), mittel (Läden, Ziegel), gross (Mauern), flach (ohne Schlagschatten) */
+const knete = (content, stufe = 'mittel') => `<g filter="url(#k-${stufe})">${content}</g>`
+/** Unsichtbarer Rand für schmale Teile: Der Filter reicht nur 30 % über die Gruppe hinaus und schnitte den Schatten sonst ab */
+const luft = (x, y, w, h) => `<path d="M${x} ${y}h${w}v${h}h${-w}Z" fill="none"/>`
+/** kante, blur: Wölbung; hell, dunkel: Licht- und Schattenkante; spiegel: Glanzstreifen knapp innerhalb der Lichtkante */
+const kneteFilter = (id, kante, blur, hell, dunkel, [dx, dy, streu, kraft], spiegel = 0.7) =>
+  `<filter id="k-${id}" x="-.3" y="-.3" width="1.6" height="1.6" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${blur}" result="w"/>`
+  + `<feOffset in="w" dx="${-kante}" dy="${-kante * 1.15}" result="a"/><feComposite in="SourceAlpha" in2="a" operator="out" result="b"/><feFlood flood-color="#4a1c30" flood-opacity="${dunkel}"/><feComposite in2="b" operator="in" result="unten"/>`
+  + `<feOffset in="w" dx="${kante * 0.8}" dy="${kante}" result="c"/><feComposite in="SourceAlpha" in2="c" operator="out" result="d"/><feFlood flood-color="#fff1d2" flood-opacity="${hell}"/><feComposite in2="d" operator="in" result="oben"/>`
+  + `<feOffset in="w" dx="${n(kante * 1.35)}" dy="${n(kante * 1.7)}" result="h"/><feComposite in="c" in2="h" operator="arithmetic" k2="2.4" k3="-2.4" result="i"/><feFlood flood-color="#fffaf0" flood-opacity="${spiegel}"/><feComposite in2="i" operator="in"/><feComposite in2="SourceAlpha" operator="in" result="spiegel"/>`
+  + (kraft ? `<feGaussianBlur in="SourceAlpha" stdDeviation="${streu}"/><feOffset dx="${dx}" dy="${dy}" result="e"/><feFlood flood-color="#64262a" flood-opacity="${kraft}" result="f"/><feComposite in2="e" operator="in" result="schatten"/>`
+    + `<feOffset in="w" dx="${n(dx * 0.3)}" dy="${n(dy * 0.35)}" result="g"/><feComposite in="f" in2="g" operator="in" result="kontakt"/>` : '')
+  + `<feMerge>${kraft ? '<feMergeNode in="schatten"/><feMergeNode in="kontakt"/>' : ''}<feMergeNode in="SourceGraphic"/><feMergeNode in="unten"/><feMergeNode in="oben"/><feMergeNode in="spiegel"/></feMerge></filter>`
+/** Knetstruktur: ein geprägtes Rauschen über dem fertigen Bild, nur einmal je Bild. [x, y, w, h]: Bildfläche */
+const struktur = (content) => `<g filter="url(#struktur)">${content}</g>`
+const strukturFilter = ([x, y, w, h], kraft = 1) => {
+  const grau = (v, o) => `${v} 0 0 0 ${o} `.repeat(3) + '0 0 0 0 1'
+  const schicht = (id, freq, oktaven, staerke, versatz) => `<feTurbulence type="fractalNoise" baseFrequency="${freq}" numOctaves="${oktaven}" seed="4" result="${id}r"/><feColorMatrix in="${id}r" values="${grau(staerke, 0.5 - staerke / 2)}" result="${id}1"/><feColorMatrix in="${id}r" values="${grau(-staerke, 0.5 + staerke / 2)}"/><feOffset dx="${versatz}" dy="${versatz}" result="${id}2"/><feComposite in="${id}1" in2="${id}2" operator="arithmetic" k2=".5" k3=".5" result="${id}"/>`
+  return `<filter id="struktur" filterUnits="userSpaceOnUse" x="${x - 8}" y="${y - 8}" width="${w + 16}" height="${h + 16}" color-interpolation-filters="sRGB">`
+    + schicht('delle', '.018 .026', 2, 1.6, 5)
+    + `<feComposite in="SourceGraphic" in2="delle" operator="arithmetic" k2="1" k3="${0.17 * kraft}" k4="${-0.085 * kraft}"/><feComposite in2="SourceGraphic" operator="in"/></filter>`
+}
+const KNETE = Object.entries(TON).map(([name, [a, b, c]]) => `<linearGradient id="t-${name}" x1=".1" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')
+  + '<radialGradient id="glanz"><stop offset="0" stop-color="#fff3dc"/><stop offset="1" stop-color="#fff3dc" stop-opacity="0"/></radialGradient>'
+  + kneteFilter('fein', 1, 0.85, 0.35, 0.6, [1.5, 2.1, 1.2, 0.55], 0.6) + kneteFilter('mittel', 1.9, 1.6, 0.26, 0.66, [3.6, 5.2, 3, 0.56], 0.62)
+  + kneteFilter('gross', 4.2, 4.2, 0.4, 0.6, [5, 4, 5, 0.58], 0.3) + kneteFilter('flach', 1.8, 1.6, 0.4, 0.55, [0, 0, 0, 0], 0.45) + kneteFilter('vorn', 2.6, 2.2, 0.26, 0.66, [5, 8.5, 4.6, 0.62], 0.65)
+  + '<filter id="weich" x="-.4" y="-.6" width="1.8" height="2.2"><feGaussianBlur stdDeviation="3.2"/></filter>'
+/** Nur die Verläufe und Filter, die ein Bild wirklich benutzt */
+const knetDefs = (bild) => KNETE.match(/<(linearGradient|radialGradient|filter) id=.*?<\/\1>/g).filter((d) => bild.includes(`url(#${d.match(/id="([^"]+)"/)[1]})`)).join('')
+/** Weicher Schatten am Boden */
+const bodenSchatten = (d, kraft = 0.34) => `<path d="${d}" fill="#7a3f2c" opacity="${kraft}" filter="url(#weich)"/>`
+/** Kleines Glanzlicht */
+const glanz = (cx, cy, rx, ry, winkel = -20, kraft = 0.5) => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" transform="rotate(${winkel} ${n(cx)} ${n(cy)})" fill="url(#glanz)" opacity="${kraft}"/>`
 
-/** Dachkante aus Mönch-und-Nonne-Ziegeln */
-function roof(x, y, w, h) {
-  let out = path(`M${x - 18} ${y + h}L${x + 14} ${y}H${x + w - 14}L${x + w + 18} ${y + h}Z`, TERRA)
-  for (let row = 0; row < 3; row++) {
-    const yy = y + (h * (row + 1)) / 3, inset = 14 - 32 * ((row + 1) / 3)
-    for (let a = x + inset; a < x + w - inset - 6; a += 26) {
-      const c = [TERRA, TERRA_LIGHT, TERRA_DARK, TERRA][Math.floor(rnd() * 4)]
-      out += path(`M${n(a)} ${n(yy)}v${n(-h / 3 + 5)}q12 -9 24 0v${n(h / 3 - 5)}q-12 8 -24 0Z`, c, 2)
+/** Laden mit aufgesetzten Lamellen */
+const laden = (x, y, w, h) => {
+  const anzahl = Math.max(4, Math.round(h / 10) - 1), schritt = (h - 16) / (anzahl - 1)
+  return { blatt: block(x, y, w, h, 5.6, 'marine'), lamellen: Array.from({ length: anzahl }, (_, i) => block(x + w * 0.2, y + 8 + i * schritt - 2.1, w * 0.6, 4.2, 2, 'marine')).join('') }
+}
+/** Fenster mit Sturz, Sprossen, Läden und Fensterbank. x, y, w, h: Öffnung ohne Läden */
+function fenster(x, y, w, h, { lw = w * 0.5 } = {}) {
+  const a = laden(x - lw - 3, y - 2, lw, h + 4), b = laden(x + w + 3, y - 2, lw, h + 4), m = x + w / 2, d = 3
+  const spalte = (w - 3 * d) / 2, reihe = (h - 4 * d) / 3
+  let scheiben = ''
+  for (const i of [0, 1]) for (const j of [0, 1, 2]) {
+    const sx = x + d + i * (spalte + d), sy = y + d + j * (reihe + d)
+    scheiben += rect(sx - 1, sy - 1, spalte + 2, reihe + 2, ton('verre'), 0) + path(`M${n(sx)} ${n(sy)}h${n(spalte)}v${n(reihe * 0.25)}L${n(sx + spalte * 0.25)} ${n(sy + reihe)}h${n(-spalte * 0.25)}Z`, '#e9ecf8', 0, 'opacity=".2"')
+    scheiben += path(`M${n(sx)} ${n(sy)}h${n(spalte)}v2h${n(2 - spalte)}v${n(reihe - 2)}h-2Z`, '#3d4672', 0, 'opacity=".35"')
+  }
+  const rahmen = path(`M${n(x - 1)} ${n(y)}h${n(w + 2)}v${n(h)}h${n(-w - 2)}Z` + [0, 1].flatMap((i) => [0, 1, 2].map((j) => { const a = x + d + i * (spalte + d), b = y + d + j * (reihe + d), q = 2.4; return `M${n(a)} ${n(b + q)}V${n(b + reihe - q)}q0 ${q} ${q} ${q}H${n(a + spalte - q)}q${q} 0 ${q} ${-q}V${n(b + q)}q0 ${-q} ${-q} ${-q}H${n(a + q)}q${-q} 0 ${-q} ${q}Z` })).join(''), ton('creme'), 0)
+  return knete(a.blatt + b.blatt) + glanz(x - lw * 0.62 - 3, y + h * 0.3, lw * 0.3, h * 0.34, 0, 0.34) + glanz(x + w + 3 + lw * 0.38, y + h * 0.3, lw * 0.3, h * 0.34, 0, 0.34) + knete(a.lamellen + b.lamellen, 'fein') + scheiben + knete(rahmen, 'fein')
+    + knete(block(m - w * 0.66, y - 13, w * 1.32, 13.5, 4.8, 'creme') + block(m - w * 0.69, y + h - 2, w * 1.38, 12.5, 4.8, 'creme'))
+}
+/** Blattwerk aus runden Ballen mit roten Blüten. Punkte relativ zur Mitte, breite skaliert */
+function blattwerk(cx, cy, breite, bluete = true) {
+  const k = breite / 60, ballen = (liste, farbe) => liste.map(([x, y, r, q]) => rund(cx + x * k, cy + y * k, r * k, (q ?? r) * k, farbe)).join('')
+  let s = knete(ballen([[-21, 4, 9.5, 8], [2, 5, 10, 8], [23, 5, 8.5, 8]], 'feuille'), 'mittel') + knete(ballen([[-21, -7, 10.5, 9.5], [14, -8, 11, 9.5]], 'feuille'), 'fein') + knete(ballen([[-6, -4, 10, 9], [25, 0, 9.5, 8.5]], 'feuille'), 'fein')
+  if (bluete) {
+    const rot = [[-17, -1], [15, -5], [-19, 9.5], [17, 8], [3, 6]], hinten = [[-8, -6], [-5, 5], [23, 0]]
+    s += knete(ballen(hinten.map(([x, y]) => [x, y, 5.7]), 'rouge'), 'fein') + knete(ballen(rot.map(([x, y]) => [x, y, 5.8]), 'rouge'), 'fein') + [...hinten, ...rot].map(([x, y]) => glanz(cx + (x - 1.6) * k, cy + (y - 1.9) * k, 2.6 * k, 2 * k, -20, 0.8)).join('')
+  }
+  return s
+}
+/** Blumenkasten: Terrakottatopf mit Blattwerk, oben mittig bei cx, y */
+const blumenkasten = (cx, y, w = 50) => blattwerk(cx, y - 12.5, w * 1.2)
+  + knete(weich([[cx - w * 0.44, y + 3], [cx + w * 0.44, y + 3], [cx + w * 0.35, y + 25], [cx - w * 0.35, y + 25]], 7, 'terre', 0.7) + luft(cx - w * 0.7, y - 8, w * 1.4, 46), 'vorn') + knete(block(cx - w / 2, y - 0.5, w, 9.5, 4, 'terre') + luft(cx - w * 0.6, y - 6, w * 1.2, 24)) + glanz(cx - w * 0.16, y + 15, w * 0.15, 5.5, 8, 0.5)
+/** Reihe von Büchern: [Farbe, Breite, Höhe], steht auf y. Nachbarn in zwei Gruppen, damit jede Kante bleibt */
+function buecher(x, y, liste) {
+  const gruppen = ['', '']
+  liste.forEach(([farbe, w, h], i) => { gruppen[i % 2] += block(x, y - h, w - 0.2, h, 2.2, farbe); x += w })
+  return gruppen.map((g) => knete(g, 'fein')).join('')
+}
+/** Dachziegel: überlappende Ballen in Reihen, die unterste liegt vorn. y: Mitte der untersten Reihe */
+function ziegel(x, y, w, reihen, { rx = 14.6, ry = 9, schritt = 11.5 } = {}) {
+  let s = ''
+  for (let r = reihen - 1; r >= 0; r--) {
+    const gruppen = ['', ''], anzahl = Math.round(w / (rx * 1.95)), weite = w / anzahl
+    let licht = ''
+    for (let i = 0; i <= anzahl - (r % 2 ? 0 : 1); i++) {
+      const cx = x + (i + (r % 2 ? 0 : 0.5)) * weite, cy = y - r * schritt
+      gruppen[i % 2] += group(rund(0, 0, rx * (1 + wackel(0.04)), ry * (1 + wackel(0.07)), 'terre'), `translate(${n(cx)} ${n(cy + wackel(0.6))}) rotate(${n(wackel(5))})`)
+      licht += glanz(cx - rx * 0.25, cy - ry * 0.4, rx * 0.55, ry * 0.4, -8, 0.85)
     }
+    const rand = luft(x - 20, y - r * schritt - 20, w + 40, 50)
+    s += knete(gruppen[0] + rand) + knete(gruppen[1] + rand) + licht
   }
-  return out
+  return s
 }
+/** Stuhl von der Seite. r = 1: Lehne links, -1: Lehne rechts */
+const stuhl = (x, y, r = 1) => group(knete(block(-3.2, -76, 6.4, 76, 3, 'marine') + block(23, -34, 6.4, 34, 3, 'marine') + luft(-20, -76, 65, 76)) + knete(rund(13, -36, 17.5, 5.8, 'marine') + luft(-12, -48, 50, 28)), `translate(${x} ${y}) scale(${r} 1)`)
 
-/** Fenster mit tiefblauen Läden. open: Läden aufgeklappt */
-function windowAt(x, y, w = 62, h = 108, { pot = false, open = true } = {}) {
-  const leaf = (lx) => {
-    let s = rect(lx, y - 2, w * 0.5, h + 4, BLUE, 3.5)
-    for (let k = y + 9; k < y + h - 6; k += 9) s += line(lx + 6, k, lx + w * 0.5 - 6, k, 2.5, k < y + h * 0.35 ? BLUE_LIGHT : BLUE_DARK)
-    return s + line(lx + 3, y + h * 0.5, lx + w * 0.5 - 3, y + h * 0.5, 3)
-  }
-  let out = rect(x - 8, y - 14, w + 16, 12, STONE_LIGHT, 3)
-  if (open) {
-    out += rect(x, y, w, h, '#7fa9c9')
-    out += `<path d="M${x + 4} ${y + h * 0.62}L${x + w - 4} ${y + 12}V${y + 4}H${x + 4}Z" fill="#cfe6ee" opacity=".8"/>`
-    out += shade(`M${x + 2} ${y + 2}h${w - 4}v16h${4 - w}Z`, 0.45)
-    out += line(x + w / 2, y, x + w / 2, y + h, 4, '#fff7e2') + line(x, y + h * 0.36, x + w, y + h * 0.36, 4, '#fff7e2') + line(x, y + h * 0.7, x + w, y + h * 0.7, 3, '#fff7e2')
-    out += rect(x, y, w, h, 'none', 3.5) + leaf(x - w * 0.5 - 5) + leaf(x + w + 5)
-    out += shade(`M${x + w * 1.5 + 5} ${y + 2}l9 8v${h}h-9Z`, 0.3)
-  } else out += leaf(x) + leaf(x + w * 0.5)
-  out += rect(x - 10, y + h, w + 20, 10, STONE_LIGHT, 3)
-  if (pot) {
-    for (let i = 0; i < 12; i++) out += oval(x + 4 + i * (w / 11) - 2, y + h - between(6, 24), 8, 7, i % 3 ? GREEN : GREEN_DARK, 0)
-    for (let i = 0; i < 8; i++) out += oval(x + between(2, w - 2), y + h - between(10, 28), 5, 5, i % 2 ? '#e2503f' : '#f07a6a', 1.5)
-    out += path(`M${x - 2} ${y + h - 8}h${w + 4}l-6 20h${-w + 8}Z`, TERRA, 3)
-  }
-  return out
+/* ---------- Knetlook ohne Filter, für die großen Hofbilder ----------
+   Auf dem iPad werden Himmel und Gebäude in voller Auflösung zu Texturen. Filter über so große Flächen wären zu langsam.
+   Die Wölbung entsteht aus Strichen mit hell-dunklem Verlauf innerhalb der Form, der Schatten aus gestaffelten Strichen. */
+/** form(i) liefert den Pfad, um i nach innen versetzt. lage: V für breite, H für hohe, D für gedrungene Formen */
+const relief = (form, farbe, lage, k = 4, tief = 0) => {
+  const d = form(0), strich = (i, w, o) => `<path d="${form(i)}" fill="none" stroke="url(#kante${lage})" stroke-width="${n(w)}" opacity="${o}"/>`
+  const schatten = tief ? `<g transform="translate(${n(tief * 0.55)} ${n(tief * 0.8)})" fill="#5d2630" stroke="#5d2630" stroke-linejoin="round"><path d="${d}" stroke="none" opacity=".2"/>${[0.5, 1, 1.5].map((f) => `<path d="${d}" fill="none" stroke-width="${n(tief * f)}" opacity=".09"/>`).join('')}</g>` : ''
+  return schatten + `<path d="${d}" fill="${ton(farbe)}"/>` + strich(k * 0.5, k, 0.42) + strich(k * 0.3, k * 0.5, 0.6)
 }
-
-/** Blattbüschel der Platane: viele kleine Formen in drei Tönen */
-function foliage(cx, cy, rx, ry, count, size = 26) {
-  const leaf = (x, y, s, c, a, w) =>
-    `<path transform="translate(${n(x)} ${n(y)}) rotate(${n(a)}) scale(${n(s / 10) })" d="M0 10C-3 6-9 8-10 3C-7 2-8-2-11-4C-7-5-5-5-4-4C-4-8-2-10 0-13C2-10 4-8 4-4C5-5 7-5 11-4C8-2 7 2 10 3C9 8 3 6 0 10Z" fill="${c}" ${w ? `stroke="${INK}" stroke-width="${n((w * 10) / s)}"` : ''} stroke-linejoin="round"/>`
-  let out = ''
-  for (const [share, color, shift, w] of [[0.45, GREEN_DARK, 8, 2.2], [0.35, GREEN, 0, 1.6], [0.2, GREEN_LIGHT, -10, 1.2]])
-    for (let i = 0; i < count * share; i++) {
-      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd())
-      out += leaf(cx + Math.cos(a) * r * rx + shift * 0.6, cy + Math.sin(a) * r * ry + shift, size * between(0.75, 1.25), color, between(-70, 70), w)
-    }
-  return out
+/** Rundes Vieleck bzw. Block als Relief; gleiche Zufallszahlen für alle Versätze */
+const rVieleck = (punkte, r, farbe, { k, tief, bauch = 0.4, lage } = {}) => {
+  const start = knetSeed, N = punkte.length, mx = punkte.reduce((a, p) => a + p[0], 0) / N, my = punkte.reduce((a, p) => a + p[1], 0) / N
+  const xs = punkte.map((p) => p[0]), ys = punkte.map((p) => p[1]), v = (Math.max(...xs) - Math.min(...xs)) / (Math.max(...ys) - Math.min(...ys))
+  return relief((i) => { knetSeed = start; return weichD(punkte.map(([x, y]) => [x - Math.sign(x - mx) * i, y - Math.sign(y - my) * i]), Math.max(r - i * 0.6, 0.8), bauch) }, farbe, lage ?? (v > 2.2 ? 'V' : v < 0.45 ? 'H' : 'D'), k, tief)
 }
+const rBlock = (x, y, w, h, r, farbe, opt) => rVieleck([[x, y], [x + w, y], [x + w, y + h], [x, y + h]], r * 1.3, farbe, opt)
+/** Ballen mit Kugelverlauf */
+const rRund = (cx, cy, rx, ry, farbe, schein = 0.5) => oval(cx, cy, rx, ry, `url(#r-${farbe})`, 0) + (schein ? glanz(cx - rx * 0.28, cy - ry * 0.42, rx * 0.5, ry * 0.36, -10, schein) : '')
+const KANTEN = [['V', 0, 1], ['H', 1, 0], ['D', 1, 1]].map(([id, x, y]) => `<linearGradient id="kante${id}" x1="0" y1="0" x2="${x}" y2="${y}"><stop offset="0" stop-color="#fffaf0"/><stop offset=".42" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".58" stop-color="#4a1c30" stop-opacity="0"/><stop offset="1" stop-color="#4a1c30"/></linearGradient>`).join('')
+const KUGELN = Object.entries(TON).map(([name, [a, b, c]]) => `<radialGradient id="r-${name}" cx=".36" cy=".28" r=".78"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`).join('')
+/** Verläufe für Hofbilder, nur die benutzten */
+const hofDefs = (bild) => (knetDefs(bild) + (KANTEN + KUGELN).match(/<(linearGradient|radialGradient) id=.*?<\/\1>/g).filter((d) => bild.includes(`url(#${d.match(/id="([^"]+)"/)[1]})`)).join(''))
+/** Dunkler Saum, der nach unten (oder rechts) ausläuft: Schatten unter Dach und Sims, im Winkel zweier Mauern */
+const saum = (x, y, w, h, richtung = 'unten', kraft = 0.4) => rect(x, y, w, h, `url(#saum-${richtung})`, 0, `opacity="${kraft}"`)
+const SAUM = [['unten', 0, 0, 0, 1], ['rechts', 0, 0, 1, 0], ['links', 1, 0, 0, 0]].map(([id, a, b, c, d]) => `<linearGradient id="saum-${id}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"><stop offset="0" stop-color="#5d2630"/><stop offset="1" stop-color="#5d2630" stop-opacity="0"/></linearGradient>`).join('')
+/** Flache Delle oder Beule in einer Wand */
+const delle = (cx, cy, rx, ry, hell) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#${hell ? 'glanz' : 'stand'})" opacity="${hell ? 0.3 : 0.07}"/>`
+/** Ziegelreihen; die unterste liegt vorn. y: Mitte der untersten Reihe */
+function hofZiegel(x, y, w, reihen, rx, ry, schritt) {
+  const anzahl = Math.round(w / (rx * 1.9)), weite = w / anzahl
+  let s = ''
+  for (let r = reihen - 1; r >= 0; r--) {
+    const versatz = r % 2 ? 0 : 0.5, cy = y - r * schritt
+    let reihe = ''
+    for (let i = 0; i <= anzahl - (r % 2 ? 0 : 1); i++) { const cx = x + (i + versatz) * weite; reihe += oval(cx + 1.5, cy + 3, rx, ry, '#5d2630', 0, 'opacity=".28"') + rRund(cx, cy + wackel(0.7), rx * (1 + wackel(0.04)), ry * (1 + wackel(0.06)), ['terre', 'terre', 'ziegel'][Math.floor((wackel(1) + 1) * 1.49)], 0.55) }
+    s += reihe
+  }
+  return s
+}
+/** Fenster im Hof. x, y, w, h: Öffnung; die Läden stehen daneben oder sind geschlossen */
+function hofFenster(x, y, w, h, { kasten = false, offen = true } = {}) {
+  const lw = w * 0.5
+  const laden = (lx) => {
+    const zeilen = Array.from({ length: Math.round((h - 14) / 10) }, (_, i) => `M${n(lx + lw * 0.24)} ${n(y + 9 + i * 10)}h${n(lw * 0.52)}`).join('')
+    return rBlock(lx, y - 3, lw, h + 6, 5, 'marine', { k: 4, tief: 5 }) + `<path d="${zeilen}" transform="translate(.8 1.9)" stroke="#1f2d60" stroke-width="3.6" stroke-linecap="round" opacity=".75"/><path d="${zeilen}" stroke="#6b86cc" stroke-width="2.8" stroke-linecap="round"/>`
+  }
+  let s = ''
+  if (offen) {
+    const d = 4, sp = (w - 3 * d) / 2, re = (h - 4 * d) / 3
+    s += rBlock(x - 2, y - 2, w + 4, h + 4, 3, 'creme', { k: 2.5, tief: 3 })
+    for (const i of [0, 1]) for (const j of [0, 1, 2]) { const a = x + d + i * (sp + d), b = y + d + j * (re + d); s += rect(a, b, sp, re, ton('verre'), 0, 'rx="2.5"') + path(`M${n(a)} ${n(b + 2)}h${n(sp)}v${n(re * 0.22)}L${n(a + sp * 0.28)} ${n(b + re)}H${n(a)}Z`, '#eef1fb', 0, 'opacity=".22"') + path(`M${n(a)} ${n(b)}h${n(sp)}v3h${n(3 - sp)}v${n(re - 3)}h-3Z`, '#3d4672', 0, 'opacity=".38"') }
+    s += laden(x - lw - 5) + laden(x + w + 5)
+  } else s += laden(x - 0.5) + laden(x + lw + 0.5)
+  s += rBlock(x - 10, y - 17, w + 20, 15, 5, 'creme', { k: 3.5, tief: 5 }) + rBlock(x - 12, y + h, w + 24, 13, 5, 'creme', { k: 3.5, tief: 5 })
+  if (kasten) {
+    const cx = x + w / 2, u = y + h - 6, b = (dx, dy, r, f) => rRund(cx + dx, u + dy, r, r * 0.9, f, f === 'rouge' ? 0.8 : 0.35)
+    for (const [dx, dy, r] of [[-27, -6, 11], [27, -6, 11], [-9, -5, 12], [10, -6, 12], [-21, -15, 11], [19, -16, 12], [0, -15, 11]]) s += b(dx, dy, r, 'feuille')
+    for (const [dx, dy] of [[-25, -12], [-13, -20], [-8, -8], [5, -17], [15, -9], [25, -15], [19, -23]]) s += b(dx, dy, 5.8, 'rouge')
+    s += rVieleck([[cx - w * 0.5, u + 2], [cx + w * 0.5, u + 2], [cx + w * 0.41, u + 25], [cx - w * 0.41, u + 25]], 7, 'terre', { k: 4, tief: 5 }) + rBlock(cx - w * 0.57, u - 3, w * 1.14, 10, 4, 'terre', { k: 3, tief: 2 })
+  }
+  return s
+}
+const HOF = '<radialGradient id="stand"><stop offset=".35" stop-color="#7a3f2c"/><stop offset="1" stop-color="#7a3f2c" stop-opacity="0"/></radialGradient>' + SAUM
 
 /* ========== 1. Himmel, Hügel und Meer ========== */
 {
-  const cloud = (x, y, s) => group(
-    path('M0 40C-26 40-30 12-6 10C-4-14 34-20 46 0C62-14 92-6 92 14C114 12 120 40 98 40Z', '#fffaf0', 3.5) + shade('M-12 36C10 30 60 34 104 30C104 38 100 39 98 39H0Z', 0.14), `translate(${x} ${y}) scale(${s})`)
-  let sky = rect(-200, -60, 2000, 700, 'url(#ciel)', 0)
-  sky += `<circle cx="250" cy="40" r="260" fill="#fff3c4" opacity=".55"/><circle cx="250" cy="40" r="150" fill="#fff6d8" opacity=".7"/>`
-  sky += cloud(560, 60, 1.3) + cloud(1330, 130, 1) + cloud(1580, 40, 1.4) + cloud(860, 150, 0.7)
-  for (const [x, y, s] of [[1210, 110, 1], [1250, 135, 0.7], [1010, 92, 0.8]]) sky += path(`M${x} ${y}q${12 * s} ${-14 * s} ${22 * s} 0q${10 * s} ${-14 * s} ${22 * s} 0`, 'none', 3)
-  // Meer
-  sky += rect(1000, 400, 800, 120, '#3f8fb4', 0) + rect(1000, 400, 800, 16, '#8cc7d4', 0)
-  for (let i = 0; i < 34; i++) sky += line(between(1010, 1780), between(420, 500), between(1010, 1780), 0, 0)
-  for (let i = 0; i < 40; i++) { const x = between(1010, 1770), y = between(420, 505); sky += line(x, y, x + between(14, 40), y, 2.5, '#bfe3e4', 'opacity=".8"') }
+  knetSeed = 7
+  let s = rect(-200, -60, 2000, 1020, 'url(#himmel)', 0)
+  const wolke = (x, y, k) => [[6, 26, 34, 17], [88, 27, 33, 16], [30, 10, 26, 23], [64, 6, 29, 25], [47, 27, 40, 17]].map(([a, b, rx, ry]) => rRund(x + a * k, y + b * k, rx * k, ry * k, 'wolke', 0.6)).join('')
+  s += wolke(560, 60, 1.3) + wolke(1330, 130, 1) + wolke(1580, 40, 1.4) + wolke(860, 150, 0.7)
+  for (const [x, y, k] of [[1210, 110, 1], [1250, 135, 0.7], [1010, 92, 0.8]]) s += `<path d="M${x} ${y}q${12 * k} ${-14 * k} ${22 * k} 0q${10 * k} ${-14 * k} ${22 * k} 0" fill="none" stroke="#34498a" stroke-width="${4.5 * k}" stroke-linecap="round" stroke-linejoin="round"/>`
+  s += rect(1000, 400, 800, 120, '#4d9fc0', 0) + rect(1000, 400, 800, 14, '#9ad2dd', 0)
   // Hügel mit der Basilika Notre-Dame de la Garde
-  let hill = ''
-  hill += path('M940 520C1020 440 1080 420 1150 360C1200 318 1232 300 1290 300C1350 302 1390 350 1450 392C1510 430 1570 450 1620 520Z', '#c7c08a', 3.5)
-  hill += shade('M1290 300C1350 302 1390 350 1450 392C1510 430 1570 450 1620 520H1390C1380 440 1330 370 1290 300Z', 0.2)
-  for (let i = 0; i < 46; i++) { const t = rnd(), x = 1010 + t * 540, top = x < 1290 ? 500 - (x - 1010) * 0.66 : 312 + (x - 1290) * 0.62; hill += rect(x, between(top + 24, 505), between(12, 22), between(9, 15), ['#fbeccb', '#f0c79a', '#eab08a'][i % 3], 1.6) }
-  hill += path('M1226 306v-34h66v34Z', STONE_LIGHT, 3) + path('M1244 272v-16q14 -14 28 0v16Z', '#9fb9bd', 2.5)
-  hill += path('M1284 304v-78h24v78Z', STONE_LIGHT, 3) + path('M1282 226h28l-6 -16h-16Z', STONE_DARK, 2.5) + path('M1292 210v-14q4 -12 8 0v14Z', '#f2bf3c', 2.2)
-  for (const x of [1234, 1250, 1268]) hill += path(`M${x} 304v-14q5 -7 10 0v14Z`, BLUE_DARK, 1.5)
-  sky += group(hill, 'translate(190 0)')
-  save('ciel', [-200, -60, 2000, 1020], sky, gradient('ciel', [[0, '#62b6d9'], [0.55, '#a9d9de'], [1, '#fbe7c0']]))
+  const huegel = (i) => `M${1120 + i} 520C1208 ${448 + i} 1270 ${424 + i} 1340 ${362 + i}C1390 ${320 + i} 1424 ${301 + i} 1480 ${301 + i}C1540 ${303 + i} 1580 ${351 + i} 1640 ${393 + i}C1700 ${431 + i} 1760 ${451 + i} ${1812 - i} 520Z`
+  s += relief(huegel, 'huegel', 'V', 12) + '<ellipse cx="1420" cy="345" rx="90" ry="26" fill="url(#glanz)" opacity=".4" transform="rotate(-24 1420 345)"/>'
+  for (const [x, y, r] of [[1372, 352, 9], [1388, 345, 7], [1546, 330, 9], [1562, 341, 8], [1580, 352, 10], [1530, 346, 7]]) s += rRund(x, y, r, r * 0.9, 'feuille', 0.4)
+  for (const [x, y, f] of [[1402, 338, 'creme'], [1498, 336, 'abricot'], [1600, 368, 'creme'], [1350, 366, 'abricot'], [1628, 384, 'abricot']]) s += rBlock(x, y - 14, 20, 16, 2.5, f, { k: 2, tief: 2 }) + rBlock(x - 2, y - 19, 24, 7, 3, 'terre', { k: 2 })
+  s += rBlock(1414, 270, 72, 38, 4, 'creme', { k: 4, tief: 3 }) + rRund(1446, 263, 17, 16, 'metall', 0.6) + rBlock(1426, 264, 40, 9, 3.5, 'creme', { k: 2.5 })
+  s += rBlock(1473, 222, 27, 86, 4, 'creme', { k: 4, tief: 3 }) + rBlock(1473, 246, 27, 6, 2, 'terre', { k: 1.6 }) + rBlock(1473, 264, 27, 6, 2, 'terre', { k: 1.6 }) + rBlock(1470, 214, 33, 11, 4, 'sable', { k: 3 })
+  s += rVieleck([[1482, 198], [1491, 198], [1494, 215], [1479, 215]], 3, 'jaune', { k: 2.5 }) + rRund(1486.5, 194, 5.5, 6, 'jaune', 0.8)
+  for (const x of [1421, 1437, 1453]) s += `<path d="M${x} 306v-15a5.5 5.5 0 0 1 11 0v15Z" fill="${ton('marine')}"/>`
+  s += `<path d="M1481 240v-5a5 5 0 0 1 10 0v5Z" fill="${ton('marine')}"/>`
+  save('ciel', [-200, -60, 2000, 1020], s, gradient('himmel', [[0, '#6cbbe0'], [0.4, '#a5d9e8'], [0.6, '#dceee6'], [1, '#f6e6c4']]) + hofDefs(s))
 }
 
 /* ========== 2. Gebäude und Boden ========== */
 const GROUND = 560
 {
-  let f = ''
-  // Mauer rechts, davor der Brunnen-Ausgang als eigenes Bild
-  f += rect(1040, 372, 800, 200, STONE) + stones(1050, 400, 760, 160, 40)
-  f += path('M1030 376v-22h812v22Z', STONE_LIGHT)
-  for (let x = 1040; x < 1800; x += 27) f += path(`M${x} 354q13 -20 27 0Z`, rnd() > 0.5 ? TERRA : TERRA_LIGHT, 2.5)
+  knetSeed = 7
+  const stein = (liste, farbe = 'creme') => liste.map(([x, y, w, h = 24]) => `<g opacity=".62">${rBlock(x, y, w, h, 6, farbe, { k: 3.5 })}</g>`).join('')
+  // Mauer rechts. Gleiche Farbe wie der linke Flügel, damit beide Ausgänge gleich auffallen
+  let s = rBlock(1030, 362, 800, 214, 4, 'mur', { k: 8, bauch: 0, lage: 'V' }) + delle(1440, 470, 90, 60, true) + delle(1640, 520, 120, 40) + delle(1120, 500, 70, 50)
+  s += stein([[1108, 408, 48], [1086, 470, 40], [1372, 404, 34], [1596, 420, 52], [1650, 452, 44], [1590, 500, 40], [1712, 400, 50], [1730, 486, 46]])
+  s += saum(1030, 376, 780, 26, 'unten', 0.4) + hofZiegel(1034, 349, 780, 1, 15.5, 10.5, 0) + rBlock(1026, 354, 800, 22, 7, 'creme', { k: 5, tief: 4, bauch: 0 })
   // Hauptgebäude in der Mitte
-  f += rect(520, 120, 540, 450, STONE) + stones(540, 140, 500, 420, 70)
-  f += shade('M520 122h540v26H520Z', 0.28) + shade('M520 122h46v448h-46Z', 0.2)
-  f += roof(512, 48, 556, 74) + rect(506, 118, 568, 14, STONE_LIGHT, 3.5)
-  f += rect(520, 330, 540, 12, STONE_LIGHT, 3)
-  f += windowAt(600, 172) + windowAt(760, 172, 62, 108, { pot: true }) + windowAt(920, 172)
-  // Tür mit Vordach, Schriftzug und Uhr
-  let door = ''
-  door += path('M744 570V420q46 -46 92 0V570Z', STONE_LIGHT) + path('M756 570V428q34 -34 68 0V570Z', BLUE)
-  door += line(790, 412, 790, 570, 3.5) + path('M764 470h20v84h-20ZM796 470h20v84h-20Z', BLUE_DARK, 2.5) + path('M764 456v-22q12 -12 20 -13v35ZM796 456v-35q10 2 20 13v22Z', '#9cc3d3', 2.5) + oval(785, 512, 3, 5, '#f2bf3c', 1.5)
-  door += rect(690, 350, 200, 34, '#fff7e2', 3.5) + text(790, 375, 22, 'COLLÈGE', BLUE_DARK, 'letter-spacing="5"')
-  door += rect(726, 560, 128, 12, STONE_LIGHT, 3.5) + rect(714, 570, 152, 12, STONE_DARK, 3.5)
-  f += group(door, 'translate(66 0)')
-  f += oval(706, 92, 33, 33, '#fff7e2', 4.5) + line(706, 92, 706, 72, 4) + line(706, 92, 723, 82, 5)
-  for (let k = 0; k < 12; k++) f += line(706 + 27 * Math.cos((k * Math.PI) / 6), 92 + 27 * Math.sin((k * Math.PI) / 6), 706 + 23 * Math.cos((k * Math.PI) / 6), 92 + 23 * Math.sin((k * Math.PI) / 6), 2.5)
+  s += rBlock(514, 110, 548, 470, 5, 'abricot', { k: 9, tief: 7, bauch: 0, lage: 'D' }) + delle(690, 300, 110, 46, true) + delle(980, 480, 80, 70, true) + delle(880, 310, 120, 40)
+  s += stein([[580, 304, 44], [716, 300, 50], [868, 302, 42], [924, 360, 46], [588, 356, 40], [926, 520, 44], [994, 440, 46], [700, 136, 44], [858, 138, 48], [1004, 136, 38]], 'sable')
+  s += saum(520, 131, 540, 34, 'unten', 0.45) + saum(520, 128, 62, 450, 'rechts', 0.42)
+  s += rect(516, 54, 548, 70, '#a8492f', 0, 'rx="12"') + hofZiegel(510, 111, 560, 5, 17.5, 11.5, 13.5) + rBlock(504, 117, 572, 17, 6, 'creme', { k: 5, tief: 6, bauch: 0 })
+  s += rBlock(516, 327, 548, 15, 5, 'creme', { k: 4.5, tief: 4, bauch: 0 })
+  s += hofFenster(600, 172, 62, 108) + hofFenster(760, 172, 62, 108, { kasten: true }) + hofFenster(920, 172, 62, 108)
+  // Tür mit Schriftzug
+  const bogen = (x, w, y, unten) => (i) => `M${x + i} ${unten - i}V${y + w / 2}A${w / 2 - i} ${w / 2 - i} 0 0 1 ${x + w - i} ${y + w / 2}V${unten - i}Z`
+  s += relief(bogen(806, 100, 388, 572), 'creme', 'D', 7, 6) + relief(bogen(822, 68, 404, 572), 'marine', 'D', 5) + '<path d="M856 408V570" stroke="#1f2d60" stroke-width="2.6" opacity=".8"/>'
+  for (const x of [830, 861]) s += rBlock(x, 474, 21, 82, 5, 'nacht', { k: 3 })
+  s += `<path d="M830 462v-24a26 26 0 0 1 21 -24v48ZM861 462v-48a26 26 0 0 1 21 24v24Z" fill="${ton('verre')}" stroke="#263870" stroke-width="2" stroke-linejoin="round"/>` + rRund(850, 515, 3.6, 4.6, 'jaune', 0.9)
+  s += rBlock(754, 347, 204, 38, 9, 'blanc', { k: 5, tief: 7 }) + text(857.2, 374.6, 22, 'COLLÈGE', '#fffaf0', 'letter-spacing="5"') + text(856, 373.5, 22, 'COLLÈGE', '#2b3d7a', 'letter-spacing="5"')
+  // Uhr
+  s += oval(709, 98, 37, 37, '#5d2630', 0, 'opacity=".3"') + rRund(706, 92, 36, 36, 'marine', 0) + oval(706, 92, 29, 29, ton('blanc'), 0) + `<circle cx="706" cy="92" r="29" fill="none" stroke="url(#kanteD)" stroke-width="3" transform="rotate(180 706 92)" opacity=".6"/>`
+  for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; s += line(706 + 25 * Math.cos(a), 92 + 25 * Math.sin(a), 706 + 21.5 * Math.cos(a), 92 + 21.5 * Math.sin(a), k % 3 ? 2 : 3.4, '#34498a') }
+  s += line(706, 92, 706, 73.5, 4, '#263870') + line(706, 92, 719, 84.5, 5, '#263870') + rRund(706, 92, 3.6, 3.6, 'terre', 0.6)
   // Linker Flügel, weiter vorn
-  f += rect(-220, 60, 740, 528, STONE_LIGHT) + stones(-200, 90, 690, 480, 110)
-  f += shade('M490 62h30v526h-30Z', 0.35) + shade('M-220 62h740v30h-740Z', 0.25)
-  f += roof(-230, -50, 760, 112) + rect(-230, 56, 762, 16, STONE, 3.5)
-  f += rect(-220, 322, 740, 13, STONE, 3)
-  f += windowAt(-80, 136, 66, 124) + windowAt(96, 136, 66, 124, { pot: true }) + windowAt(268, 136, 66, 124) + windowAt(424, 136, 56, 124, { open: false })
-  f += windowAt(-40, 384, 66, 116) 
-  // Laterne und Regenrohr
-  f += path('M508 74v500', 'none', 11) + `<path d="M508 74v500" stroke="${TERRA_DARK}" stroke-width="5" fill="none"/>`
-  f += rect(418, 378, 9, 30, BLUE_DARK, 3) + path('M420 392h-28v12', 'none', 5) + path('M380 404h24l6 34h-36Z', '#fbe08a', 3.5) + path('M376 404h32l-16 -13Z', BLUE_DARK, 3)
-  // Boden: helle Platten, Fugen laufen auf einen Fluchtpunkt zu
-  f += rect(-200, GROUND, 2000, 420, 'url(#sol)', 0) + line(-200, GROUND + 26, 520, GROUND + 26, 5) + line(520, GROUND + 12, 1800, GROUND + 12, 5)
-  f += rect(-200, GROUND + 26, 720, 14, STONE_SHADE, 0, 'opacity=".5"') + rect(520, GROUND + 12, 1280, 12, STONE_SHADE, 0, 'opacity=".5"')
-  for (let i = -14; i <= 14; i++) { const x0 = 800 + i * 62, x1 = 800 + i * 190; f += `<path d="M${x0} ${GROUND + 34}L${x1} 960" stroke="#c99f6a" stroke-width="2.5" fill="none" opacity=".6"/>` }
-  for (const y of [618, 652, 698, 758, 836, 930]) f += `<path d="M-200 ${y}H1800" stroke="#c99f6a" stroke-width="2.5" opacity=".55" stroke-dasharray="${n(between(200, 380))} 12"/>`
-  for (let i = 0; i < 90; i++) { const y = between(610, 950); f += oval(between(-190, 1790), y, between(2, 5), 1.8, '#bf935c', 0, 'opacity=".6"') }
-  // Aufgemaltes Himmel-und-Hölle-Spiel
-  const box = (x, y, w, h, t) => path(`M${x} ${y}h${w}l8 ${h}h${-w - 8}Z`, 'none', 0, 'stroke="#fff7e2" stroke-width="5" opacity=".9"') + `<text x="${x + w / 2 + 3}" y="${y + h * 0.75}" font-size="${h * 0.7}" font-family="Georgia, serif" font-weight="700" text-anchor="middle" fill="#fff7e2" opacity=".9">${t}</text>`
-  f += box(236, 800, 70, 30, 1) + box(242, 768, 66, 27, 2) + box(210, 738, 62, 25, 3) + box(278, 738, 62, 25, 4) + box(250, 710, 58, 23, 5)
-  save('facades', [-200, -60, 2000, 1020], f, gradient('sol', [[0, '#eccb95'], [0.4, '#f5dcac'], [1, '#e9c08a']]))
+  s += rBlock(-232, 44, 752, 548, 6, 'mur', { k: 10, tief: 9, bauch: 0, lage: 'D' }) + delle(60, 320, 150, 60, true) + delle(380, 300, 110, 50, true) + delle(210, 440, 90, 60) + delle(-90, 350, 120, 50)
+  s += stein([[-176, 288, 50], [-28, 290, 46], [372, 286, 44], [30, 350, 44], [60, 430, 40], [334, 352, 44], [440, 350, 40], [330, 452, 34], [452, 436, 38], [-150, 350, 50], [-160, 520, 46], [60, 520, 34], [208, 100, 46], [20, 96, 44]])
+  s += saum(-220, 73, 738, 36, 'unten', 0.45) + saum(474, 73, 46, 515, 'links', 0.28)
+  s += rect(-226, -56, 750, 120, '#a8492f', 0, 'rx="14"') + hofZiegel(-236, 47, 764, 8, 20, 13, 15) + rBlock(-240, 55, 772, 19, 7, 'creme', { k: 5.5, tief: 7, bauch: 0 })
+  s += rBlock(-230, 319, 750, 16, 5, 'creme', { k: 4.5, tief: 4, bauch: 0 })
+  s += hofFenster(-80, 136, 66, 124) + hofFenster(96, 136, 66, 124, { kasten: true }) + hofFenster(268, 136, 66, 124) + hofFenster(424, 136, 56, 124, { offen: false }) + hofFenster(-40, 384, 66, 116)
+  // Regenrohr und Laterne
+  s += rBlock(502, 72, 13, 500, 5, 'terre', { k: 5, tief: 4, bauch: 0 }) + [120, 300, 470].map((y) => rBlock(498.5, y, 20, 8, 3, 'ziegel', { k: 2.5 })).join('')
+  s += '<circle cx="392" cy="424" r="52" fill="url(#schein)"/>' + rBlock(415, 375, 13, 36, 5, 'marine', { k: 4, tief: 4 }) + '<path d="M421 390h-21q-8 0 -8 9" fill="none" stroke="#263870" stroke-width="7" stroke-linecap="round"/><path d="M421 388.5h-21q-8 0 -8 7" fill="none" stroke="#6b86cc" stroke-width="2" stroke-linecap="round" opacity=".7"/>'
+  s += rVieleck([[378, 407], [406, 407], [411, 441], [373, 441]], 6, 'jaune', { k: 5, tief: 5 }) + glanz(386, 420, 5, 12, 8, 0.9) + rVieleck([[384, 394], [400, 394], [414, 409], [370, 409]], 5, 'marine', { k: 3.5, tief: 2 }) + rBlock(370, 438, 44, 7, 3, 'marine', { k: 2.5 })
+
+  // Boden: Platten laufen auf einen Fluchtpunkt zu, jede zweite Reihe versetzt
+  s += rect(-200, GROUND - 2, 2000, 462, '#cb9767', 0)
+  const xBei = (i, y) => 800 + i * (62 + (128 * (y - 594)) / 366), reihen = [576, 601, 632, 674, 730, 806, 906, 1010]
+  for (let r = 0; r < reihen.length - 1; r++) {
+    const a = reihen[r] + 0.8, b = reihen[r + 1] - 0.8, f = 0.6 + r * 0.28
+    for (let i = -20 + (r % 2); i < 20; i += 2) {
+      if (Math.max(xBei(i + 2, a), xBei(i + 2, b)) < -205 || Math.min(xBei(i, a), xBei(i, b)) > 1805) continue
+      s += rVieleck([[xBei(i, a) + f, a], [xBei(i + 2, a) - f, a], [xBei(i + 2, b) - f, b], [xBei(i, b) + f, b]], 4 + r * 1.5, ['sable', 'sable', 'sol'][Math.floor((wackel(1) + 1) * 1.49)], { k: 1.6 + r * 0.5, bauch: 0.2 + r * 0.06, lage: 'V' })
+    }
+  }
+  // Gehweg vor den Mauern: links vorn, rechts weiter hinten
+  for (let x = 520; x < 1800; x += 92) s += rBlock(x + 0.6, 557, 90.8, 18, 4, 'creme', { k: 4, bauch: 0.2 })
+  s += saum(520, 575, 1290, 26, 'unten', 0.42)
+  for (let x = -216; x < 500; x += 92) s += rBlock(x + 0.6, 557, 90.8, 31, 5, 'creme', { k: 5, bauch: 0.2 })
+  s += `<path d="M-200 588H520L538 575V584Q530 606 500 606H-200Z" fill="url(#saum-unten)" opacity=".38"/>`
+  s += saum(-200, 557, 720, 9, 'unten', 0.35) + saum(520, 557, 1290, 8, 'unten', 0.35)
+  // Aufgemaltes Himmel-und-Hölle-Spiel aus dünnen Knetrollen
+  const feld = (x, y, w, h, t) => { const d = `M${x} ${y}h${w}l8 ${h}h${-w - 8}Z`; return `<path d="${d}" transform="translate(1 1.8)" fill="none" stroke="#8a5233" stroke-width="5.5" stroke-linejoin="round" opacity=".4"/><path d="${d}" fill="none" stroke="#fdf1dc" stroke-width="5.5" stroke-linejoin="round"/>` + [[1, 1.4, '#8a5233', 0.4], [0, 0, '#fdf1dc', 1]].map(([dx, dy, f, o]) => `<text x="${x + w / 2 + 3 + dx}" y="${y + h * 0.78 + dy}" font-size="${n(h * 0.76)}" font-family="Georgia, serif" font-weight="700" text-anchor="middle" fill="${f}" opacity="${o}">${t}</text>`).join('') }
+  s += feld(236, 800, 70, 30, 1) + feld(242, 768, 66, 27, 2) + feld(210, 738, 62, 25, 3) + feld(278, 738, 62, 25, 4) + feld(250, 710, 58, 23, 5)
+  save('facades', [-200, -60, 2000, 1020], s, HOF + '<radialGradient id="schein"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>' + hofDefs(s))
 }
 
-/* ---------- Torbogen, in beiden Ausgängen gleich ---------- */
-function arch(x, base, w, h, inside) {
-  const r = w / 2, top = base - h
-  let out = path(`M${x - 26} ${base}V${top + r}A${r + 26} ${r + 26} 0 0 1 ${x + w + 26} ${top + r}V${base}Z`, STONE_LIGHT, 4.5)
-  out += `<clipPath id="bogen"><path d="M${x} ${base}V${top + r}A${r} ${r} 0 0 1 ${x + w} ${top + r}V${base}Z"/></clipPath><g clip-path="url(#bogen)">${inside}</g>`
-  out += path(`M${x} ${base}V${top + r}A${r} ${r} 0 0 1 ${x + w} ${top + r}V${base}`, 'none', 4.5)
-  for (let k = 1; k < 8; k++) { const a = Math.PI + (k * Math.PI) / 8; out += line(x + r + Math.cos(a) * r, top + r + Math.sin(a) * r, x + r + Math.cos(a) * (r + 26), top + r + Math.sin(a) * (r + 26), 3) }
-  for (let y = top + r + 34; y < base - 10; y += 38) out += line(x - 26, y, x, y, 3) + line(x + w, y, x + w + 26, y, 3)
-  out += shade(`M${x} ${base}V${top + r}A${r} ${r} 0 0 1 ${x + r} ${top}q-${r * 0.62} 18 -${r * 0.66} ${r}V${base}Z`, 0.4)
-  return out
+/** Beliebige Form als Relief: Licht- und Schattenkante wandern innen am Umriss entlang. w: Breite der Wölbung */
+const rForm = (id, d, farbe, w = 24, tief = 0) => {
+  const lagen = (f, von, o) => Array.from({ length: 10 }, (_, i) => 1 - i / 10).map((t) => `<path d="${d}" transform="translate(${n(von * w * t * 0.46)} ${n(von * w * t * 0.3)})" fill="none" stroke="${f}" stroke-width="${n(w * t)}" opacity="${o}"/>`).join('')
+  const schatten = tief ? [0.4, 0.8, 1.2].map((f) => `<path d="${d}" transform="translate(${n(tief * 0.6)} ${n(tief * 0.8)})" fill="#5d2630" stroke="#5d2630" stroke-width="${n(tief * f)}" stroke-linejoin="round" opacity=".1"/>`).join('') : ''
+  return schatten + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${ton(farbe)}"/><g clip-path="url(#${id})">${lagen('#4a1c30', -1, 0.046)}${lagen('#fffaf0', 1, 0.055)}</g>`
 }
+/** Platanenlaub: Knetballen in drei Lagen, obenauf weiche Blätter. ellipsen: [cx, cy, rx, ry]; anzahl: Ballen je Lage von hinten nach vorn */
+function laub(ellipsen, anzahl, r, blaetter) {
+  const zufall = () => (wackel(1) + 1) / 2, flaeche = ellipsen.reduce((a, e) => a + e[2] * e[3], 0)
+  const punkt = (rand) => { let z = zufall() * flaeche; const e = ellipsen.find((q) => (z -= q[2] * q[3]) <= 0) ?? ellipsen[0], a = zufall() * Math.PI * 2, q = Math.sqrt(zufall()); return [e[0] + Math.cos(a) * q * (e[2] - rand), e[1] + Math.sin(a) * q * (e[3] - rand)] }
+  // Aus vielen Vorschlägen den mit dem größten Abstand nehmen: gleichmäßig verteilt, trotzdem unregelmäßig
+  const verteilt = (zahl, rand) => { const liste = []; for (let i = 0; i < zahl; i++) { let best, weit = -1; for (let k = 0; k < 14; k++) { const p = punkt(rand), d = Math.min(1e9, ...liste.map((q) => Math.hypot(p[0] - q[0], (p[1] - q[1]) * 1.25))); if (d > weit) { weit = d; best = p } } liste.push(best) } return liste.sort((a, b) => b[1] - a[1]) }
+  let s = ''
+  ;[['laub3', 1.12, 0.75, 7], ['feuille', 0.98, 0.85, 0], ['laub1', 0.76, 1.25, -9]].forEach(([farbe, f, rand, dy], lage) => {
+    for (const [x, y] of verteilt(anzahl[lage], r * rand)) {
+      const a = r * f * (1 + wackel(0.14)), b = a * (0.86 + wackel(0.05))
+      s += oval(x + a * 0.1, y + dy + a * 0.2, a * 1.1, b * 1.1, 'url(#laubschatten)', 0, 'opacity=".62"') + rRund(x, y + dy, a, b, farbe, lage === 2 ? 0.5 : 0.34)
+    }
+  })
+  for (const [x, y] of verteilt(blaetter, r * 0.6)) {
+    const k = (r / 40) * (1 + wackel(0.16)), farbe = ['laub1', 'feuille', 'laub1'][Math.floor(zufall() * 2.99)], lage = `rotate(${n(wackel(50))}) scale(${n(k * 10) / 10})`
+    s += `<g transform="translate(${n(x)} ${n(y - 6)})"><use href="#blatt" transform="translate(2.4 4) ${lage}" fill="#1f3d26" stroke="#1f3d26" opacity=".34"/><g transform="${lage}"><use href="#blatt" fill="${ton(farbe)}" stroke="${ton(farbe)}"/><path d="M0 15V-9M0 5L-9 -3M0 5L9 -3" fill="none" stroke="#3f6b33" stroke-width="1.7" stroke-linecap="round" opacity=".5"/><path d="M-11 -6Q-6 -8 -3 -14" fill="none" stroke="#fffbe0" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></g></g>`
+  }
+  return s
+}
+const LAUB = '<radialGradient id="laubschatten"><stop offset=".62" stop-color="#1c3a25"/><stop offset="1" stop-color="#1c3a25" stop-opacity="0"/></radialGradient><path id="blatt" d="M0 15C-5 10 -12 13 -14 5C-11 3 -15 -3 -17 -6C-12 -8 -8 -7 -6 -6C-7 -12 -3 -15 0 -19C3 -15 7 -12 6 -6C8 -7 12 -8 17 -6C15 -3 11 3 14 5C12 13 5 10 0 15Z" stroke-width="4" stroke-linejoin="round"/>'
+
+/* ---------- Torbogen und Gasse, in beiden Ausgängen gleich (rechts gespiegelt) ----------
+   Hofbilder: kein Schlagschatten nach außen, weil Phaser daraus den Umriss baut, und wenige Filter wegen der Ladezeit. */
+/** Schatten einer Vertiefung: gestaffelte Striche entlang der Kante, ohne Filter. Nur innerhalb einer Schnittmaske */
+const mulde = (d, breite = 26, kraft = 0.065) => Array.from({ length: 10 }, (_, i) => `<path d="${d}" fill="none" stroke="#4a1c30" stroke-width="${n((breite * (i + 1)) / 10)}" opacity="${kraft}"/>`).join('')
+/** Weicher Fleck unter einem Gegenstand, ohne Filter */
+const standSchatten = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#stand)" opacity=".5"/>`
+const STAND = '<radialGradient id="stand"><stop offset=".35" stop-color="#7a3f2c"/><stop offset="1" stop-color="#7a3f2c" stop-opacity="0"/></radialGradient>'
+function torbogen(x, base, w, h, gespiegelt) {
+  const r = w / 2, top = base - h, cy = top + r, m = x + r, aussen = r + 26
+  const oeffnung = `M${x} ${base}V${cy}A${r} ${r} 0 0 1 ${x + w} ${cy}V${base}`
+  // Gasse: Haus am Ende, zwei Häuser mit Dachkante, Pflaster
+  let g = rect(x, top, w, h, 'url(#gasse)', 0)
+  g += knete(block(x + 30, 150, 70, 112, 4, 'creme') + weich([[x + 34, 132], [x + 96, 132], [x + 104, 154], [x + 26, 154]], 6, 'terre') + block(x + 49, 172, 8, 26, 3, 'marine') + block(x + 73, 172, 8, 26, 3, 'marine') + block(x + 56, 222, 18, 40, 6, 'marine'), 'fein') + rect(x + 58, 174, 14, 22, ton('verre'), 0)
+  g += knete(weich([[x - 12, 100], [x + 40, 128], [x + 40, 262], [x - 12, 280]], 5, 'peche') + weich([[x + 90, 128], [x + w + 12, 100], [x + w + 12, 280], [x + 90, 262]], 5, 'mur'), 'flach')
+  g += rect(x, 252, w, 60, '#b97f52', 0)
+  g += knete(weich([[x + 45, 254], [x + 85, 254], [x + 92, 272], [x + 38, 272]], 4, 'sable') + weich([[x - 6, 254], [x + 42, 254], [x + 35, 272], [x - 14, 272]], 4, 'sable') + weich([[x + 88, 254], [x + 136, 254], [x + 144, 272], [x + 95, 272]], 4, 'sable')
+    + weich([[x + 37, 274], [x + 93, 274], [x + 104, 306], [x + 26, 306]], 5, 'sable') + weich([[x - 14, 274], [x + 34, 274], [x + 23, 306], [x - 14, 306]], 5, 'sable') + weich([[x + 96, 274], [x + 144, 274], [x + 144, 306], [x + 107, 306]], 5, 'sable')
+    + weich([[x - 14, 84], [x + 46, 117], [x + 46, 131], [x - 14, 101]], 6, 'terre') + weich([[x + 84, 117], [x + w + 14, 84], [x + w + 14, 101], [x + 84, 131]], 6, 'terre')
+    + block(x + 10, 150, 7, 36, 3, 'marine') + block(x + 28, 154, 6, 31, 3, 'marine') + block(x + 96, 154, 6, 31, 3, 'marine') + block(x + 113, 150, 7, 36, 3, 'marine') + block(x + 102, 208, 17, 52, 5, 'marine') + block(x + 9, 212, 26, 8, 3, 'terre') + rund(x + 16, 209, 5, 5, 'feuille') + rund(x + 27, 209, 5.5, 5, 'feuille') + rund(x + 21.5, 206, 4, 4, 'rouge'), 'fein')
+  g += rect(x + 17.5, 154, 10, 30, ton('verre'), 0) + rect(x + 102.5, 154, 10, 30, ton('verre'), 0)
+  if (gespiegelt) g = group(g, `translate(${2 * x + w} 0) scale(-1 1)`)
+  // Bogen aus einzelnen Steinen; die dunkle Fläche dahinter schließt die Fugen
+  const steine = ['', ''], punkt = (a, rr) => [m + Math.cos(a) * rr, cy + Math.sin(a) * rr], teil = Math.PI / 9
+  for (let k = 0; k < 9; k++) { const a = Math.PI + k * teil + 0.006, b = a + teil - 0.012, mitte = k === 4; steine[k % 2] += weich([punkt(a, r), punkt(a, aussen + (mitte ? 4 : 0)), punkt(b, aussen + (mitte ? 4 : 0)), punkt(b, r)], 6, mitte ? 'terre' : 'creme', 1.3) }
+  const hoehe = (base - cy) / 4
+  for (let k = 0; k < 4; k++) for (const sx of [x - 26, x + w]) steine[(k + 1) % 2] += block(sx, cy + k * hoehe + 0.5, 26, hoehe - 1, 5, 'creme')
+  return `<clipPath id="bogen"><path d="${oeffnung}Z"/></clipPath><g clip-path="url(#bogen)">${g}${mulde(oeffnung)}</g>`
+    + path(`M${x - 25} ${base}V${cy}A${aussen - 1} ${aussen - 1} 0 0 1 ${x + w + 25} ${cy}V${base}H${x + w}V${cy}A${r} ${r} 0 0 0 ${x} ${cy}V${base}Z`, '#b98a5c', 0)
+    + knete(steine[0], 'flach') + knete(steine[1], 'flach')
+}
+const sortieDefs = (s) => knetDefs(s) + STAND + gradient('gasse', [[0, '#7cc3e2'], [1, '#d6ecec']])
 
 /* ========== 3. Ausgang links: Torbogen neben den Fahrrädern ========== */
 {
-  const x = 60, b = 300
-  let inside = rect(x, 20, 130, 290, '#b9a27c', 0) + path(`M${x} 250h130v60h-130Z`, '#e8c791', 0)
-  inside += path(`M${x + 66} 60h80v196h-80Z`, '#e9b98c', 3) + rect(x + 92, 100, 24, 40, BLUE, 2.5) + path(`M${x} 80l46 24v152h-46Z`, '#d99f78', 3) + path(`M${x + 20} 310l30 -62h30l34 62Z`, '#f6dfb4', 2.5)
-  let s = arch(x, b, 130, 232, inside)
-  const bike = (bx, by, color, k = 1) => {
-    const wheel = (cx) => oval(cx, 0, 37, 37, 'none', 6) + oval(cx, 0, 31, 31, 'none', 1.5) + [0, 45, 90, 135].map((a) => line(cx - 30 * Math.cos((a * Math.PI) / 180), -30 * Math.sin((a * Math.PI) / 180), cx + 30 * Math.cos((a * Math.PI) / 180), 30 * Math.sin((a * Math.PI) / 180), 1.4)).join('')
-    const tube = (d) => path(d, 'none', 10) + `<path d="${d}" fill="none" stroke="${color}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`
-    return group(wheel(0) + wheel(104) + tube('M0 0L34 -48H84L42 0ZM42 0L30 -58M104 0L82 -62') + path('M18 -60h26', 'none', 9) + path('M82 -62q4 -14 22 -8', 'none', 6) + oval(42, 0, 9, 9, '#f2bf3c', 3) + path('M42 0l10 12', 'none', 4), `translate(${bx} ${by}) scale(${k})`)
+  knetSeed = 7
+  let s = torbogen(60, 300, 130, 232, false)
+  const strich = (d, w, farbe) => `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+  const fahrrad = (bx, by, farbe) => {
+    const kreis = (cx, r) => `M${cx - r} 0a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0Z`
+    const speichen = (cx) => [0, 45, 90, 135].map((g) => { const c = 31 * Math.cos((g * Math.PI) / 180), d = 31 * Math.sin((g * Math.PI) / 180); return `M${n(cx - c)} ${n(-d)}L${n(cx + c)} ${n(d)}` }).join('')
+    const raeder = strich(speichen(0) + speichen(104), 1.8, '#f3e6cd') + knete(strich(kreis(0, 36), 8, ton('nacht')) + strich(kreis(104, 36), 8, ton('nacht')), 'flach') + strich(kreis(0, 31) + kreis(104, 31), 2, '#f3e6cd')
+    const rahmen = strich('M0 0L34 -48H84L42 0ZM42 0L30 -58M104 0L81 -64', 8, ton(farbe)) + strich('M81 -64q5 -13 21 -7', 7, ton('nacht')) + block(15, -67, 31, 9, 4.2, 'nacht')
+      + rund(0, 0, 6, 6, 'jaune') + rund(104, 0, 6, 6, 'jaune') + rund(42, 0, 10, 10, 'jaune') + strich('M42 0l9 13h7', 4.5, ton('nacht'))
+    return group(raeder + knete(rahmen, 'fein') + glanz(58, -50, 18, 2.2, 0, 0.7), `translate(${bx} ${by})`)
   }
-  s += path('M236 318V262q0 -10 10 -10h190q10 0 10 10v56', 'none', 10) + `<path d="M236 318V262q0 -10 10 -10h190q10 0 10 10v56" fill="none" stroke="#8fa3b8" stroke-width="4.5"/>`
-  s += oval(345, 322, 125, 8, SHADOW, 0, 'opacity=".3"') + bike(264, 282, TERRA) + bike(324, 290, '#3e9a8c')
-  save('sortie-gauche', [20, 30, 470, 310], s)
+  s += standSchatten(345, 322, 130, 10)
+  s += knete(strich('M236 318V262q0 -11 11 -11h188q11 0 11 11v56', 8, ton('metall')), 'flach') + fahrrad(264, 281, 'terre') + fahrrad(324, 288, 'vert')
+  save('sortie-gauche', [20, 30, 470, 310], s, sortieDefs(s))
 }
 
 /* ========== 4. Ausgang rechts: Torbogen neben dem Brunnen ========== */
 {
-  const x = 60, b = 300
-  let inside = rect(x, 20, 130, 290, '#9ed0da', 0) + path(`M${x} 250h130v60h-130Z`, '#e8c791', 0)
-  inside += path(`M${x} 84l54 22v150h-54Z`, '#e7ad80', 3) + path(`M${x + 84} 96h60v160h-60Z`, '#f2d09c', 3) + rect(x + 96, 124, 22, 36, BLUE, 2.5) + path(`M${x + 16} 310l34 -62h28l36 62Z`, '#f6dfb4', 2.5)
-  let s = arch(x, b, 130, 232, inside)
-  // Wandbrunnen mit Löwenkopf
-  s += path('M262 300V128q62 -62 124 0V300Z', STONE_DARK, 4.5) + path('M274 222V136q50 -48 100 0v86Z', STONE, 3.5) + path('M250 130h148l-10 -16h-128Z', STONE_LIGHT, 3.5)
-  s += oval(324, 168, 30, 30, '#c79050') + oval(324, 170, 19, 20, '#e2b36f', 3) + oval(316, 166, 2.6, 3.4, INK, 0) + oval(332, 166, 2.6, 3.4, INK, 0) + path('M318 174h12l-6 7Z', INK, 2) + path('M314 186q10 8 20 0', 'none', 3)
-  for (let k = 0; k < 12; k++) { const a = (k * Math.PI) / 6; s += line(324 + 22 * Math.cos(a), 169 + 22 * Math.sin(a), 324 + 28 * Math.cos(a), 169 + 28 * Math.sin(a), 2.5) }
-  s += path('M319 190C317 214 319 232 316 252H334C330 232 332 214 330 190Z', '#8fdbe8', 2.5) + line(325, 200, 325, 244, 2.5, '#f2ffff')
-  s += path('M240 250h168l-14 62H254Z', STONE_LIGHT, 4.5) + oval(324, 250, 84, 15, STONE, 4) + oval(324, 251, 70, 9.5, '#4fb4cb', 3) + oval(325, 252, 20, 4, '#d9f6f7', 1.5)
-  s += path('M304 246l-9 -13M344 246l10 -12M324 242v-2', 'none', 3, '') + shade('M394 252l14 -2l-14 62h-40Z', 0.25)
-  s += oval(330, 316, 98, 8, SHADOW, 0, 'opacity=".3"') + path('M262 280h40M330 290h44M284 298h30', 'none', 2.5, 'opacity=".5"')
-  save('sortie-droite', [20, 30, 410, 300], s)
+  knetSeed = 7
+  let s = torbogen(60, 300, 130, 232, true)
+  s += standSchatten(328, 315, 100, 11)
+  // Rückwand mit Nische
+  const nische = 'M276 226V140q48 -42 96 0v86Z'
+  s += knete(form('M260 306V140Q260 124 272 115Q324 74 376 115Q388 124 388 140V306Z', 'peche'), 'flach') + `<clipPath id="nische"><path d="${nische}"/></clipPath><g clip-path="url(#nische)">${path(nische, '#c98a66', 0)}${mulde(nische, 22, 0.055)}</g>`
+  // Löwenkopf: Mähne aus Ballen, Gesicht, Schnauze
+  let maehne = ''
+  for (let k = 0; k < 11; k++) { const a = (k * 2 * Math.PI) / 11 - Math.PI / 2; maehne += rund(324 + Math.cos(a) * 25, 166 + Math.sin(a) * 25, 10.5, 10.5, 'orange') }
+  s += knete(maehne + rund(324, 166, 24, 24, 'orange')) + knete(rund(308, 149, 6.5, 6.5, 'jaune') + rund(340, 149, 6.5, 6.5, 'jaune') + rund(324, 167, 21, 21, 'jaune'), 'fein')
+  s += path('M315 183q9 12 18 0Z', '#6b2a22', 0) + knete(rund(317.5, 177, 7.5, 6.3, 'creme') + rund(330.5, 177, 7.5, 6.3, 'creme') + rund(324, 171.5, 4.6, 3.4, 'nacht'), 'fein')
+  for (const a of [315.5, 332.5]) s += oval(a, 162.5, 3, 3.7, INK, 0) + oval(a - 0.9, 161.2, 1, 1.2, '#fff', 0)
+  // Becken, Wasser, Strahl
+  s += knete(weich([[244, 252], [404, 252], [392, 313], [256, 313]], 13, 'creme', 1.2), 'flach') + knete(rund(324, 251, 85, 15.5, 'creme'), 'flach')
+  s += `<clipPath id="wasser"><ellipse cx="324" cy="251" rx="71" ry="9.8"/></clipPath><g clip-path="url(#wasser)">${rect(250, 240, 148, 24, ton('eau'), 0)}${mulde('M253 251a71 9.8 0 1 1 142 0a71 9.8 0 1 1 -142 0Z', 8, 0.06)}</g>`
+  s += '<ellipse cx="325" cy="252.5" rx="31" ry="4.6" fill="none" stroke="#f2ffff" stroke-width="1.8" opacity=".75"/><ellipse cx="325" cy="252.5" rx="18" ry="2.8" fill="#f2ffff" opacity=".8"/>'
+  s += knete(form('M319 186Q324 190 329 186C331 206 331 230 335 252Q325 257 314 252C318 230 318 206 319 186Z', 'eau') + rund(306, 243, 3, 3.4, 'eau') + rund(344, 242, 3.2, 3.6, 'eau') + rund(301, 236, 2, 2.3, 'eau') + rund(350, 234, 1.9, 2.2, 'eau'), 'fein') + glanz(322.5, 214, 2, 20, 2, 0.9) + glanz(288, 272, 22, 6, 4, 0.7)
+  save('sortie-droite', [20, 30, 410, 300], s, sortieDefs(s))
 }
 
 /* ========== 5. Aushang ========== */
 {
-  let s = oval(120, 318, 96, 10, SHADOW, 0, 'opacity=".35"')
-  for (const x of [34, 192]) s += rect(x, 60, 15, 256, BLUE, 4) + rect(x + 9, 62, 5, 252, BLUE_DARK, 0)
-  s += rect(14, 46, 212, 170, BLUE) + rect(27, 60, 186, 142, '#d9a066', 3.5)
-  for (let i = 0; i < 60; i++) s += oval(between(32, 208), between(64, 198), 1.6, 1.6, '#b87c45', 0)
-  s += path('M4 48L120 12L236 48v12H4Z', TERRA, 4.5) + path('M4 48L120 12L236 48', 'none', 4.5) + shade('M20 62h200v12H20Z', 0.35)
-  const sheet = (x, y, w, h, a, fill, lines, extra = '') => group(rect(0, 0, w, h, fill, 3) + lines + extra + oval(w / 2, 6, 4.5, 4.5, TERRA, 2), `translate(${x} ${y}) rotate(${a})`)
-  const scribble = (w, rows, y0) => Array.from({ length: rows }, (_, i) => line(9, y0 + i * 10, w - between(9, 24), y0 + i * 10, 2.6, '#6b7192')).join('')
-  s += sheet(84, 70, 78, 122, 2, '#fffdf4', scribble(78, 2, 62) + line(12, 94, 62, 94, 3, '#6b7192') + line(12, 104, 50, 104, 3, '#6b7192'), path('M8 14h62v34h-62Z', BLUE_LIGHT, 2) + path('M14 44l14 -18l12 12l10 -8l14 14Z', '#fff3c4', 1.8) + path('M12 78h54', 'none', 0, `stroke="${TERRA}" stroke-width="9" stroke-linecap="round"`))
-  s += sheet(38, 76, 40, 50, -5, '#ffe9a6', scribble(40, 3, 18)) + sheet(37, 138, 42, 54, 4, '#f7c9b4', scribble(42, 3, 20)) + sheet(168, 78, 40, 46, 6, '#cfe6ee', scribble(40, 2, 19)) + sheet(167, 134, 40, 56, -4, '#fffdf4', scribble(40, 4, 16))
-  save('panneau', [-4, 4, 248, 328], s)
+  knetSeed = 7
+  let s = standSchatten(120, 318, 108, 9)
+  for (const x of [33, 190]) s += rBlock(x, 60, 18, 257, 7, 'marine', { k: 4 }) + rBlock(x - 5, 306, 28, 12, 5, 'nacht', { k: 4 })
+  // Rahmen, Korkfläche liegt vertieft darin
+  s += rBlock(13, 46, 214, 172, 13, 'marine', { k: 6 })
+  const kork = 'M36 61H204Q212 61 212 69V195Q212 203 204 203H36Q28 203 28 195V69Q28 61 36 61Z'
+  s += `<clipPath id="kork"><path d="${kork}"/></clipPath><path d="${kork}" fill="${ton('kork')}"/><g clip-path="url(#kork)">`
+  for (let i = 0; i < 44; i++) { const x = 120 + wackel(90), y = 132 + wackel(69); s += oval(x, y, 1.9, 1.6, '#9c6238', 0, 'opacity=".5"') + oval(x + 0.7, y + 1, 1.5, 1, '#fff1d2', 0, 'opacity=".35"') }
+  s += mulde(kork, 18, 0.06) + saum(20, 58, 200, 24, 'unten', 0.55) + '</g>'
+  // Zettel aus dünn ausgerollter Knete, mit Kugeln angedrückt
+  const rolle = (d, w = 3, farbe = '#7b86ad') => `<path d="${d}" transform="translate(.5 .9)" fill="none" stroke="#4a1c30" stroke-width="${w}" stroke-linecap="round" opacity=".28"/><path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round"/>`
+  const zeilen = (w, anzahl, y) => rolle(Array.from({ length: anzahl }, (_, i) => `M9 ${y + i * 10}H${n(w - 14 - wackel(5))}`).join(''))
+  const zettel = (x, y, w, h, winkel, farbe, inhalt) => group(rBlock(0, 0, w, h, 5, farbe, { k: 3, tief: 5 }) + inhalt + oval(w / 2 + 1.6, 9, 6, 5.4, '#4a1c30', 0, 'opacity=".28"') + rRund(w / 2, 6.5, 5.8, 5.8, 'rouge', 0.9), `translate(${x} ${y}) rotate(${winkel})`)
+  s += zettel(37, 77, 42, 52, -5, 'zettel1', zeilen(42, 3, 21)) + zettel(36, 139, 43, 54, 4, 'zettel2', zeilen(43, 3, 22)) + zettel(168, 78, 40, 48, 6, 'zettel3', zeilen(40, 2, 22)) + zettel(166, 137, 40, 57, -4, 'blanc', zeilen(40, 4, 19))
+  const bild = 'M12 17H66Q69 17 69 20V47Q69 50 66 50H12Q9 50 9 47V20Q9 17 12 17Z'
+  s += zettel(83, 70, 78, 124, 2, 'blanc', `<clipPath id="bild"><path d="${bild}"/></clipPath><g clip-path="url(#bild)"><path d="${bild}" fill="${ton('bleu')}"/>${rRund(56, 27, 5.5, 5.5, 'jaune', 0.8)}${rRund(26, 56, 21, 18, 'creme', 0.6)}${rRund(54, 57, 19, 14, 'sable', 0.5)}${mulde(bild, 8, 0.05)}</g>`
+    + rolle('M12 61H64M12 71H56M12 97H62M12 107H50') + rBlock(8, 78, 62, 11, 5, 'terre', { k: 3, tief: 2 }))
+  // Dach: Giebel und zwei Reihen Ziegel darauf
+  s += saum(16, 60, 208, 15, 'unten', 0.5)
+  s += rVieleck([[10, 59], [120, 14], [230, 59]], 12, 'ziegel', { k: 5, lage: 'D' })
+  for (const seite of [-1, 1]) for (let i = 5; i >= 0; i--) { const cx = 120 + seite * (12 + i * 19), cy = 22 + i * 7.1; s += `<g transform="rotate(${seite * 21} ${n(cx)} ${n(cy)})">${oval(cx + 1.2, cy + 3, 14.5, 8.4, '#5d2630', 0, 'opacity=".3"')}${rRund(cx, cy, 14.5, 8.4, i % 2 ? 'terre' : 'ziegel', 0.6)}</g>` }
+  s += rRund(120, 17, 11, 9.5, 'terre', 0.7) + rBlock(4, 55, 232, 12, 6, 'terre', { k: 5 })
+  save('panneau', [-4, 4, 248, 328], s, hofDefs(s) + STAND + SAUM)
 }
 
 /* ========== 6. Platane ========== */
 {
-  let t = oval(250, 716, 130, 17, SHADOW, 0, 'opacity=".35"')
-  t += path('M188 712C214 690 214 640 210 560C206 470 196 410 150 340L186 322C214 366 226 384 238 396C246 340 250 300 240 250L282 246C286 300 284 340 288 382C310 350 340 330 380 306L398 336C340 380 312 430 306 520C302 600 308 680 340 712C312 704 300 712 282 704C262 716 236 702 222 710C210 704 200 712 188 712Z', '#d8c9a3', 5)
-  t += shade('M300 420C312 470 300 600 306 640C310 676 322 700 340 712C312 704 300 712 282 704C290 620 282 500 300 420Z', 0.3)
-  for (const [x, y, w, h, c] of [[226, 470, 26, 34, '#b6a174'], [262, 540, 22, 40, '#a5a777'], [222, 590, 20, 30, '#efe3bf'], [258, 420, 18, 26, '#efe3bf'], [244, 640, 30, 22, '#b6a174'], [280, 470, 14, 34, '#8f9a66'], [232, 530, 14, 18, '#8f9a66']]) t += path(`M${x} ${y}q${w / 2} ${-h * 0.4} ${w} 0q${6} ${h * 0.5} ${-w * 0.2} ${h}q${-w * 0.7} ${4} ${-w * 0.8} ${-h * 0.4}Z`, c, 2.2)
-  t += foliage(250, 170, 360, 120, 330) + foliage(60, 230, 130, 80, 80) + foliage(460, 230, 130, 80, 80) + foliage(250, 90, 250, 80, 130)
-  save('platane', [-180, -60, 860, 800], t)
+  knetSeed = 7
+  let t = standSchatten(258, 716, 150, 18)
+  t += rForm('stamm', 'M184 712C212 690 214 640 210 560C206 470 196 400 92 268L132 240C196 336 226 382 238 394C246 340 250 300 240 250L282 246C286 300 284 340 288 380C310 340 360 300 420 250L446 284C350 366 312 430 306 520C302 600 308 676 344 706Q347 715 336 716C314 722 300 712 284 718C264 724 240 712 224 718C210 722 180 722 184 712Z', 'rinde', 46)
+  // Rindenflecken: flach aufgedrückte Knetplättchen
+  for (const [x, y, rx, ry, f] of [[236, 470, 14, 19, 'rinde3'], [279, 548, 12, 22, 'rinde2'], [232, 606, 11, 17, 'creme'], [264, 426, 10, 14, 'creme'], [262, 655, 16, 12, 'rinde3'], [291, 478, 8, 17, 'rinde2'], [240, 538, 8, 10, 'rinde2'], [262, 502, 7, 8, 'creme'], [222, 668, 8, 11, 'rinde2'], [281, 612, 8, 10, 'creme']])
+    t += rVieleck(Array.from({ length: 6 }, (_, i) => { const a = (i * Math.PI) / 3 + wackel(0.3); return [x + Math.cos(a) * rx * (1.35 + wackel(0.28)), y + Math.sin(a) * ry * (1.3 + wackel(0.24))] }), 9, f, { k: 1.3, tief: 0.7, lage: 'D', bauch: 0.8 })
+  t += `<g clip-path="url(#stamm)">${saum(60, 262, 420, 170, 'unten', 0.66)}</g>`
+  t += laub([[250, 170, 358, 122], [64, 222, 150, 88], [452, 222, 150, 88], [250, 92, 250, 88]], [52, 50, 30], 52, 46)
+  save('platane', [-180, -60, 860, 800], t, hofDefs(t) + STAND + SAUM + LAUB)
 
-  // Schatten: Lichtflecken im Blau der Blätter
-  let o = ''
-  for (let i = 0; i < 170; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); o += `<ellipse cx="${n(480 + Math.cos(a) * r * 440)}" cy="${n(130 + Math.sin(a) * r * 96)}" rx="${n(between(22, 54))}" ry="${n(between(8, 17))}" fill="#000"/>` }
-  let holes = ''
-  for (let i = 0; i < 95; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()); holes += `<ellipse cx="${n(480 + Math.cos(a) * r * 420)}" cy="${n(130 + Math.sin(a) * r * 88)}" rx="${n(between(6, 19))}" ry="${n(between(2.5, 6))}" fill="#fff"/>` }
-  save('ombre', [0, 0, 960, 260], `<rect width="960" height="260" fill="${SHADOW}" mask="url(#m)"/>`, `<mask id="m"><g filter="url(#i)">${o}</g>${''}</mask><filter id="i"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0"/></filter>`.replace('</g>', '</g>' + holes.replaceAll('#fff', '#000')))
+  // Schatten am Boden: weiche Flecken, dazwischen Licht
+  const flecken = (anzahl, rx, ry, a, b, f) => Array.from({ length: anzahl }, () => { const w = wackel(Math.PI), r = Math.sqrt(Math.abs(wackel(1))), m = 1 + wackel(0.4); return oval(480 + Math.cos(w) * r * rx, 130 + Math.sin(w) * r * ry, a * m, b * m, `url(#${f})`, 0) }).join('')
+  const verlauf = (id, farbe, ab) => `<radialGradient id="${id}"><stop offset="${ab}" stop-color="${farbe}"/><stop offset="1" stop-color="${farbe}" stop-opacity="0"/></radialGradient>`
+  save('ombre', [0, 0, 960, 260], '<rect width="960" height="260" fill="#5b2b45" mask="url(#m)"/>', verlauf('f', '#fff', 0.55) + verlauf('l', '#000', 0.4) + `<mask id="m">${flecken(120, 420, 98, 52, 19, 'f')}${flecken(58, 410, 92, 19, 6.5, 'l')}</mask>`)
 }
 
-/* ========== 7. Figuren ========== */
-const SKIN = '#c98a5c', SKIN_DARK = '#a66b42', HAIR = '#33223a', HAIR_LIGHT = '#6a4468'
+/* ========== 7. Figuren ==========
+   Gleiche Bauteile für Hoffigur und Porträt, damit die Personen überall gleich aussehen. */
+let teilNr = 0
+const misch = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
+/** Licht und Schatten aus der Farbe selbst, damit Haut, Haar und Stoff satt bleiben */
+const teil = (d, farbe, w = 12, tief = 0) => {
+  const id = `teil${++teilNr}`, [a, , c] = TON[farbe], hell = misch(a, '#fff6e0', 0.28), dunkel = misch(c, '#4a1c30', 0.42)
+  const lagen = (f, von, o) => [1, 0.84, 0.68, 0.52, 0.36, 0.2].map((t) => `<path d="${d}" transform="translate(${n(von * w * t * 0.46)} ${n(von * w * t * 0.3)})" fill="none" stroke="${f}" stroke-width="${n(w * t)}" opacity="${o}"/>`).join('')
+  const schatten = tief ? [0.4, 0.8, 1.2].map((f) => `<path d="${d}" transform="translate(${n(tief * 0.6)} ${n(tief * 0.8)})" fill="#5d2630" stroke="#5d2630" stroke-width="${n(tief * f)}" stroke-linejoin="round" opacity=".1"/>`).join('') : ''
+  return schatten + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${ton(farbe)}"/><g clip-path="url(#${id})">${lagen(dunkel, -1, 0.13)}${lagen(hell, 1, 0.12)}</g>`
+}
+/** Knetrolle entlang einer Linie: Finger, Träger, Brauen */
+const rRolle = (d, w, farbe, tief = w * 0.22) => {
+  const [a, b, c] = TON[farbe], strich = (breite, f, v, o = 1) => `<path d="${d}" transform="translate(${n(-v * 0.6)} ${n(-v)})" fill="none" stroke="${f}" stroke-width="${n(breite)}" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/>`
+  return (tief ? strich(w, '#5d2630', -tief, 0.26) : '') + strich(w, c, 0) + strich(w * 0.8, b, w * 0.08) + strich(w * 0.3, a, w * 0.22, 0.85)
+}
+const wange = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${n(r * 0.72)}" fill="url(#wange)"/>`
+const FIGUR = STAND + SAUM + '<radialGradient id="wange"><stop offset=".1" stop-color="#e4573c" stop-opacity=".5"/><stop offset="1" stop-color="#e4573c" stop-opacity="0"/></radialGradient>'
 /** Schuh, Spitze zeigt nach rechts */
-const shoe = (x, y, c = '#fff7e2', flip = 1) => group(path('M-13 -16h22q4 8 18 10q8 2 7 10h-47Z', c, 3.5) + path('M-14 4h48v6h-48Z', TERRA, 3), `translate(${x} ${y}) scale(${flip} 1)`)
-
-{ // Camille winkt
-  let s = oval(112, 372, 72, 10, SHADOW, 0, 'opacity=".38"')
-  s += path('M88 214L82 356h28l8 -104l10 104h28L146 214Z', BLUE) + path('M118 236v22M92 300q8 4 18 2M134 306q8 2 16 -2', 'none', 2.5) + shade('M132 216l14 0l10 140h-16Z', 0.3) + rect(80, 346, 32, 10, BLUE_LIGHT, 3) + rect(127, 346, 31, 10, BLUE_LIGHT, 3)
-  s += shoe(92, 364, '#fff7e2', -1) + shoe(146, 364)
-  // Arm hinten, winkend
-  s += path('M150 134C172 128 182 104 186 74L206 78C204 118 190 152 158 166Z', TERRA) + path('M184 78c-4 -18 2 -38 8 -38c4 0 4 12 4 16c2 -10 4 -20 9 -19c5 2 1 14 0 20c4 -8 8 -12 11 -9c4 4 -4 16 -10 32Z', SKIN, 3.5)
-  // Oberkörper
-  s += path('M82 124C96 112 140 112 154 124C164 150 158 190 154 226H82C76 190 72 150 82 124Z', TERRA, 4.5) + path('M102 116L118 226H126L136 116Z', '#fff7e2', 3.5) + path('M108 150h22M110 168h20M112 186h17M114 204h13', 'none', 0, `stroke="${BLUE}" stroke-width="5"`)
-  s += path('M102 114l-12 20l22 8ZM136 114l12 20l-20 8Z', TERRA_LIGHT, 3) + shade('M142 122q14 6 16 24q2 44 -4 78h-12q6 -50 0 -102Z', 0.3)
-  // Arm vorn mit Tasche
-  s += path('M84 128C66 140 58 176 62 214L82 214C82 186 88 168 94 156Z', TERRA) + path('M62 214q0 18 10 20q12 0 10 -20Z', SKIN, 3.5)
-  s += path('M150 122L70 214', 'none', 6) + path('M44 208h54l6 62h-66Z', '#f2bf3c', 4) + path('M60 232q11 -14 22 0t-22 14Z', TERRA, 2.5) + shade('M88 210h10l6 60h-14Z', 0.25)
-  // Kopf
-  s += path('M106 96h26v24q-12 12 -26 0Z', SKIN_DARK, 3.5)
-  s += `<g>${oval(116, 22, 25, 22, HAIR, 4)}${[[78, 52, 18], [80, 76, 16], [92, 34, 18], [116, 30, 20], [142, 36, 18], [156, 56, 17], [156, 80, 15]].map(([x, y, r]) => oval(x, y, r, r, HAIR, 4)).join('')}</g>`
-  s += path('M86 60C84 94 98 110 118 110C140 110 152 92 150 60C144 40 96 38 86 60Z', SKIN, 4)
-  s += path('M84 66C88 40 110 40 122 46C138 42 152 50 152 68C140 64 132 56 126 52C116 62 98 64 84 66Z', HAIR, 3.5) + path('M100 20q14 -12 30 -2M84 48q4 -10 12 -14M146 40q8 4 10 12', 'none', 0, `stroke="${HAIR_LIGHT}" stroke-width="4" stroke-linecap="round"`)
-  s += oval(106, 78, 3.6, 4.8, INK, 0) + oval(134, 78, 3.6, 4.8, INK, 0) + path('M99 69q6 -4 12 -1M128 68q7 -3 13 1', 'none', 3) + path('M120 80q4 6 -1 8', 'none', 2.5) + path('M108 94q12 12 24 0q-12 3 -24 0Z', '#fff7e2', 2.8)
-  s += oval(98, 89, 6, 3.6, TERRA, 0, 'opacity=".5"') + oval(142, 89, 6, 3.6, TERRA, 0, 'opacity=".5"') + oval(85, 92, 4, 5, '#f2bf3c', 2) + oval(152, 92, 4, 5, '#f2bf3c', 2)
-  save('camille', [30, -6, 196, 392], s)
+const schuh = (x, y, lage = '') => group(teil('M-14 -12Q-14 -18 -8 -18H6Q11 -18 13 -12Q16 -7 26 -5Q35 -3 35 5Q35 9 31 9H-11Q-15 9 -15 5Z', 'blanc', 10) + rRolle('M4 -13l7 -3M8 -8l7 -3', 2.4, 'bleu', 0.6) + rBlock(-17, 3, 54, 9, 4, 'terre', { k: 3 }), `translate(${x} ${y}) ${lage}`)
+/** Gesicht von vorn, Mitte bei 118/78. nah: Porträt mit genauer gezeichneten Augen */
+function gesicht(haut, braue, iris, nah) {
+  let s = teil('M83 68C82 98 98 115 118 115C138 115 154 98 153 68C152 34 84 34 83 68Z', haut, 24)
+  s += wange(95, 92, 11) + wange(141, 92, 11)
+  for (const x of [105, 131]) s += nah
+    ? oval(x + 0.6, 78.8, 7.2, 7.8, '#5d2630', 0, 'opacity=".3"') + oval(x, 78.4, 6.8, 6.7, '#fffaf2', 0) + oval(x + 0.4, 78.4, 5.2, 6, iris, 0) + oval(x + 0.5, 78.7, 3.2, 3.9, '#21141c', 0) + oval(x - 1.3, 76.2, 1.7, 1.9, '#fff', 0) + oval(x + 2.2, 81.3, 0.8, 0.9, '#fff', 0, 'opacity=".8"') + `<path d="M${x - 7.7} 76.3Q${x} 68.2 ${x + 7.7} 76.3" fill="none" stroke="#2a1a26" stroke-width="2.7" stroke-linecap="round"/>`
+    : oval(x, 78, 4.2, 5.6, '#2a1a26', 0) + oval(x - 1.3, 75.8, 1.5, 1.8, '#fff', 0)
+  s += rRolle('M97 65.5Q104 60.5 111 64.5M125 64.5Q132 60.5 139 65.5', 3.2, braue, 0.5)
+  s += oval(119, 89.5, 5.2, 3.8, '#5d2630', 0, 'opacity=".2"') + rRund(118, 87, 4.8, 4, haut, 0.7)
+  return s + `<path d="M105 95Q118 101 131 95Q130 108 118 108Q106 108 105 95Z" fill="#7c2730"/><path d="M107 96.2Q118 101.2 129 96.2Q128 101.5 118 101.5Q108 101.5 107 96.2Z" fill="#fffaf2"/><path d="M111 105.5Q118 101.5 125 105.5Q122 108 118 108Q114 108 111 105.5Z" fill="#e8716a"/>`
 }
-
-{ // Spielfigur von der Seite, zwei Schritte
-  const body = (legs) => {
-    let s = oval(90, 352, 56, 9, SHADOW, 0, 'opacity=".38"') + legs
-    s += path('M52 116C34 116 28 130 28 160C28 190 34 202 50 204H74V116Z', '#f2bf3c', 4.5) + path('M30 162h36M44 118v-8q8 -8 16 0v8', 'none', 3.5) + rect(34, 166, 26, 26, '#e0a42a', 3, 'rx="5"')
-    s += path('M66 108C80 98 106 100 114 114C122 140 120 180 116 214H64C60 180 58 136 66 108Z', '#3e9a8c', 4.5) + shade('M66 108q-8 30 -2 104h18q-10 -50 -4 -108Z', 0.28) + path('M64 204h53v12H64Z', '#2d7a70', 3.5)
-    s += path('M70 112q-6 40 2 72', 'none', 5) + path('M84 124C74 146 78 176 98 198L114 186C102 170 100 150 106 130Z', '#4fb3a3', 4) + path('M98 198q4 14 14 10q10 -6 2 -22Z', '#e9b68d', 3.5)
-    s += path('M78 84h24v22q-12 8 -24 0Z', '#d39a70', 3.5) + path('M66 92q24 20 46 4l6 12q-28 18 -58 0Z', '#2d7a70', 3.5)
-    s += path('M66 48C64 82 78 96 98 96C116 96 122 80 120 62L126 70L119 74C122 40 108 26 92 26C76 26 66 34 66 48Z', '#e9b68d', 4)
-    s += path('M62 70C50 40 64 12 94 12C112 12 124 22 122 42C110 34 100 42 88 42C90 56 84 60 80 60C82 72 76 82 72 84C66 82 64 78 62 70Z', '#7a4a2b', 4) + path('M72 30q10 -10 26 -8M68 46q2 -6 6 -10', 'none', 0, 'stroke="#b07a48" stroke-width="4" stroke-linecap="round"')
-    return s + oval(107, 60, 3.4, 4.8, INK, 0) + path('M101 51q6 -4 12 -1M102 80q7 4 13 -1', 'none', 3) + oval(84, 66, 6, 8, '#e9b68d', 3) + oval(101, 72, 5.5, 3.2, TERRA, 0, 'opacity=".45"')
+/** Geringeltes T-Shirt mit Hals; die Jacke liegt darüber */
+const shirt = (haut) => teil('M96 124Q98 116 108 116H130Q140 116 142 124V228H96Z', 'blanc', 16) + rRolle([144, 161, 178, 195, 212].map((y) => `M100 ${y}H138`).join(''), 5.4, 'bleu', 0.8)
+  + teil('M107 100H131V116Q119 128 107 116Z', haut, 10) + path('M107 106Q119 122 131 106V100H107Z', '#5d2630', 0, 'opacity=".24"')
+/** Camille bis zur Hüfte. Im Porträt hängen beide Arme */
+function camilleOben(nah) {
+  let s = ''
+  const locke = (x, y, r, q = r) => oval(x + 1.1, y + 2, r, q, '#160c20', 0, 'opacity=".34"') + rRund(x, y, r, q, 'haar1', 0.42)
+  for (const l of [[118, 20, 25, 21], [78, 50, 19], [77, 75, 17], [93, 30, 19], [118, 28, 21], [143, 31, 19], [159, 52, 18], [160, 77, 16]]) s += locke(...l)
+  if (!nah) {
+    s += teil('M144 128C166 126 176 106 181 84Q183 76 191 78L202 80Q210 82 208 90C204 124 188 154 154 170Z', 'terre', 18)
+    s += rRolle('M196 64L187 43M198 62L197 36M201 63L208 39M203 66L216 49', 8.5, 'haut1', 1) + rRolle('M194 70L183 60', 8, 'haut1', 1) + rRund(198, 66, 12, 12.5, 'haut1', 0.4)
+    s += group(rBlock(-15, -6, 30, 12, 5, 'terre2', { k: 3, tief: 1.5 }), 'translate(195 81) rotate(10)')
+  } else s += teil('M146 124Q160 126 166 146C174 172 176 200 176 230H146Z', 'terre', 14)
+  s += shirt('haut1')
+  // Jacke: zwei Vorderteile, darauf der Kragen
+  s += teil('M87 127Q93 117 105 116Q110 170 117 216Q119 229 108 229H90Q81 229 80 220C74 190 76 148 87 127Z', 'terre', 20, 2.5) + teil('M151 127Q145 117 133 116Q130 170 126 216Q125 229 136 229H147Q156 229 157 220C161 190 162 148 151 127Z', 'terre', 20, 2.5)
+  s += teil('M105 110Q92 117 89 129Q88 134 93 136L108 143Q113 144 112 138Z', 'terre2', 8, 2) + teil('M133 110Q146 117 149 129Q150 134 145 136L130 143Q125 144 126 138Z', 'terre2', 8, 2)
+  for (const y of [160, 182, 204]) s += rRund(133 - (y - 160) * 0.05, y, 2.8, 2.8, 'jaune', 0.7)
+  s += nah ? '' : rRolle('M147 126L78 212', 6, 'nacht', 2)
+  // Arm vorn, Hand hält die Tasche
+  if (!nah) s += rRund(72, 217, 9.5, 9.5, 'haut1', 0.5)
+  s += teil('M88 126Q74 126 67 148C59 172 57 190 58 206Q59 215 68 215L80 214Q88 213 87 205C86 188 90 176 95 160Q100 132 88 126Z', 'terre', 18, 2) + rBlock(56, 203, 33, 12, 5, 'terre2', { k: 3, tief: 1 })
+  if (!nah) {
+    s += rRolle('M54 220Q56 208 70 207Q86 207 88 220', 4.5, 'orange', 1) + rVieleck([[42, 216], [100, 216], [106, 272], [36, 272]], 10, 'jaune', { k: 6, tief: 4, lage: 'D' })
+    s += teil('M71 259C56 249 55 236 63 234Q69 233 71 239Q73 233 79 234C87 236 86 249 71 259Z', 'terre', 7, 1) + rRund(66, 217, 5, 5.6, 'haut1', 0.5) + rRund(75, 217, 5, 5.6, 'haut1', 0.5)
   }
-  const pants = '#39406e'
-  save('joueur-1', [10, 0, 150, 366], body(path('M66 212L70 336h24L96 250L100 336h24L116 212Z', pants) + path('M92 226v30', 'none', 2.5) + shoe(80, 344) + shoe(110, 344)))
-  save('joueur-2', [10, 0, 150, 366], body(path('M86 212L112 268L132 326L110 336L92 284L66 212Z', pants) + shoe(122, 340) + path('M66 212L62 272L32 318L50 332L88 284L112 214Z', '#2e345c') + group(shoe(0, 0), 'translate(44 336) rotate(24)')))
+  // Kopf: Ohrringe, Gesicht, Locken am Haaransatz
+  for (const x of [83, 153]) s += rRund(x, 93, 5, 7, 'haut1', 0.3) + rRund(x, 103, 4.6, 4.6, 'jaune', 0.9)
+  s += gesicht('haut1', 'haar1', '#6b3d22', nah)
+  for (const l of [[84, 66, 9], [152, 66, 9], [90, 54, 11], [147, 54, 11], [102, 46, 12], [135, 46, 12], [118, 43, 13]]) s += locke(...l)
+  return s
 }
+{ // Camille winkt
+  knetSeed = 7; teilNr = 0
+  let s = standSchatten(116, 372, 68, 9)
+  s += teil('M117 214V250C121 285 125 320 126 350Q127 360 142 360Q157 360 157 350C155 300 153 260 151 214Z', 'jean', 18) + teil('M84 214C82 260 80 310 82 350Q83 360 97 360Q111 360 112 350C113 310 117 280 119 250V214Z', 'jean', 18)
+  s += schuh(95, 364, 'scale(-1 1)') + schuh(143, 364) + rBlock(80, 341, 34, 13, 5, 'jean2', { k: 3.5, tief: 1 }) + rBlock(124, 341, 35, 13, 5, 'jean2', { k: 3.5, tief: 1 })
+  s += camilleOben(false)
+  save('camille', [30, -6, 196, 392], s, hofDefs(s) + FIGUR)
+}
+
+/** Spielfigur von der Seite. schritt: zweites Laufbild */
+function joueur(schritt) {
+  knetSeed = 7; teilNr = 0
+  let s = standSchatten(90, 352, 58, 8)
+  s += schritt
+    ? schuh(121, 340, 'rotate(-8)') + teil('M84 206H114C118 240 129 285 133 316Q135 327 122 330Q110 332 107 323C101 298 92 262 84 240Z', 'hose2', 16) + schuh(45, 335, 'rotate(26)') + teil('M65 206H113C113 240 102 268 89 288L62 326Q54 335 42 327Q31 318 37 308L60 272C66 250 65 230 65 206Z', 'hose', 18)
+    : schuh(108, 344) + teil('M88 206H116C118 250 122 290 123 326Q123 336 111 336Q99 336 98 326L92 250Z', 'hose2', 16) + schuh(80, 344) + teil('M65 206H104C102 250 99 290 98 326Q98 336 84 336Q70 336 69 326Q65 260 65 206Z', 'hose', 18)
+  // Rucksack
+  s += rRolle('M44 120v-8q0 -9 9 -9q9 0 9 9v6', 5, 'nacht') + teil('M62 112C38 111 27 128 27 160C27 190 34 206 50 206H78V112Z', 'jaune', 20) + rRolle('M33 151Q48 156 66 154', 3.4, 'orange', 0.6) + rBlock(31, 163, 34, 32, 9, 'jaune', { k: 4.5, tief: 2.5 }) + rRolle('M39 173h17', 3.4, 'orange', 0.6)
+  // Pullover, Träger, Hals und Kapuze
+  s += teil('M68 110C82 98 106 100 114 114C124 140 122 180 118 208Q116 217 107 217H74Q65 217 63 208C59 180 58 136 68 110Z', 'pull', 22, 2) + rBlock(61, 204, 59, 14, 6, 'pull2', { k: 4 }) + rRolle('M74 110Q65 150 73 190', 7, 'nacht', 1.6)
+  s += teil('M80 80H106V106Q92 114 80 106Z', 'haut2', 10) + path('M80 88Q96 106 106 92V106Q92 114 80 106Z', '#5d2630', 0, 'opacity=".22"') + teil('M63 98Q61 90 68 92Q92 110 112 94Q119 92 121 100Q122 108 117 112Q92 130 64 112Q60 106 63 98Z', 'pull2', 12, 2)
+  // Arm schwingt im zweiten Bild leicht nach vorn
+  s += group(rRund(109, 203, 10, 10.5, 'haut2', 0.6) + teil('M85 122C73 146 75 176 92 198Q98 206 106 200L114 194Q121 188 116 181C105 166 104 150 109 132Q111 120 100 116Q90 113 85 122Z', 'pull', 14, 2.5) + group(rBlock(-13, -5, 26, 11, 5, 'pull2', { k: 3 }), 'translate(105 194) rotate(-38)'), schritt ? 'rotate(-13 96 126)' : '')
+  // Kopf im Profil
+  s += teil('M65 56C61 86 78 100 97 100C116 100 124 86 123 66C122 40 108 24 92 24C75 24 67 38 65 56Z', 'haut2', 20) + wange(101, 79, 9) + oval(124.6, 73.5, 6.4, 5.2, '#5d2630', 0, 'opacity=".18"') + rRund(124, 71, 6.4, 5.4, 'haut2', 0.7)
+  s += oval(108, 63, 3.9, 5.4, '#2a1a26', 0) + oval(109.3, 60.8, 1.4, 1.7, '#fff', 0) + rRolle('M101 52Q107 48 114 51', 3.2, 'haar2', 0.5) + `<path d="M103 84Q110 90 117 83" fill="none" stroke="#8a3032" stroke-width="3" stroke-linecap="round"/>`
+  s += teil('M60 72C45 40 62 7 94 7C116 7 130 22 125 41Q123 48 115 45C106 41 99 46 91 45C92 57 87 63 82 63C83 76 77 88 70 88C64 87 62 80 60 72Z', 'haar2', 22, 1.5)
+  s += rRolle('M70 30Q80 17 98 17', 4, 'haar2', 0) + rRolle('M64 52Q64 42 70 37', 4, 'haar2', 0)
+  return s + rRund(84, 70, 7, 9, 'haut2', 0.5) + oval(84.5, 70.5, 3.2, 5, '#a8613f', 0, 'opacity=".35"')
+}
+for (const i of [1, 2]) { const s = joueur(i === 2); save(`joueur-${i}`, [10, 0, 150, 366], s, hofDefs(s) + FIGUR) }
 
 /* ========== 8. Vordergrund ========== */
 {
-  let s = ''
+  knetSeed = 7
   // Zweige oben links, Bank unten links, Lavendeltöpfe unten rechts
-  s += path('M-200 -40C-100 0 20 10 150 70M-60 -10C-20 40 0 70 0 110', 'none', 11) + `<path d="M-200 -40C-100 0 20 10 150 70M-60 -10C-20 40 0 70 0 110" fill="none" stroke="#8a6b45" stroke-width="5"/>`
-  s += foliage(-90, -10, 130, 70, 70, 34) + foliage(70, 30, 120, 50, 60, 32) + foliage(-10, 80, 60, 50, 30, 30)
-  const pot = (x, y, k) => {
-    let p = ''
-    for (let i = 0; i < 30; i++) { const a = between(-0.62, 0.62), l = between(90, 150), tx = Math.sin(a) * l, ty = -Math.cos(a) * l; p += line(0, 0, tx, ty, 3.5, GREEN_DARK); for (let j = 0; j < 6; j++) p += oval(tx * (0.68 + j * 0.065) + between(-2, 2), ty * (0.68 + j * 0.065), 6.5, 5.5, ['#7d63b5', '#9a82cc', '#5d4796'][j % 3], 1.3) }
-    return group(p + path('M-62 -6H62L48 96H-48Z', TERRA, 5) + rect(-70, -22, 140, 26, TERRA_LIGHT, 5) + shade('M24 4h36l-12 92H14Z', 0.3) + path('M-44 34q44 16 92 0', 'none', 3), `translate(${x} ${y}) scale(${k})`)
+  const zweig = 'M-200 -40C-100 0 20 10 150 70M-60 -10C-20 40 0 70 0 110', strich = (d, w, farbe, extra = '') => `<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`
+  let s = strich(zweig, 13, '#7d5f3e') + strich(zweig, 8, '#a5845a', 'transform="translate(-1 -1.5)"') + strich(zweig, 2.5, '#e0c79b', 'transform="translate(-2 -3)" opacity=".8"')
+  s += laub([[-90, -14, 140, 76], [66, 24, 122, 56], [-14, 76, 74, 56]], [16, 15, 9], 42, 17)
+  const topf = (x, y, k) => {
+    let stiele = '', blueten = ''
+    for (let i = 0; i < 24; i++) {
+      const a = -0.6 + (i / 23) * 1.2 + wackel(0.05), l = 122 + wackel(26), tx = Math.sin(a) * l, ty = -Math.cos(a) * l, bogen = `M${n(tx * 0.08)} 0Q${n(tx * 0.35)} ${n(ty * 0.6)} ${n(tx)} ${n(ty)}`
+      stiele += strich(bogen, 5, '#42692f') + strich(bogen, 2.4, '#8dbb62', 'transform="translate(-.8 0)"')
+      let rispe = ''
+      for (let j = 0; j < 6; j++) { const t = 0.66 + j * 0.073, r = 9 - j * 0.75; rispe += rRund(tx * t + wackel(2.6), ty * t, r, r * 0.86, ['lavande1', 'lavande2'][(i + j) % 2], 0) }
+      blueten += oval(tx * 0.84 + 3, ty * 0.84 + 5, 11, 27, '#2c1f4d', 0, `opacity=".2" transform="rotate(${n((a * 180) / Math.PI)} ${n(tx * 0.84)} ${n(ty * 0.84)})"`) + rispe + glanz(tx * 0.9 - 2, ty * 0.9 - 2, 3.6, 8, n((a * 180) / Math.PI), 0.6)
+    }
+    const p = stiele + blueten + rVieleck([[-62, -8], [62, -8], [50, 98], [-50, 98]], 13, 'terre', { k: 10, lage: 'D' }) + `<path d="M-58 4H58L56 26H-56Z" fill="url(#saum-unten)" opacity=".5"/>` + rBlock(-71, -23, 142, 28, 10, 'terre', { k: 8 })
+      + strich('M-40 42q40 15 80 0', 5, '#7c2f26', 'opacity=".55"') + strich('M-40 42q40 15 80 0', 2.4, '#ffc9a0', 'opacity=".6" transform="translate(.6 3)"') + glanz(-30, 26, 17, 9, 12, 0.6)
+    return group(p, `translate(${x} ${y}) scale(${k})`)
   }
-  s += pot(1500, 860, 1.05) + pot(1650, 880, 1.2)
-  for (const x of [-120, 118]) s += path(`M${x} 852v96M${x} 852l-12 -78`, 'none', 14) + `<path d="M${x} 852v96M${x} 852l-12 -78" fill="none" stroke="${BLUE_DARK}" stroke-width="6"/>`
-  for (const [y, h] of [[770, 20], [798, 20], [846, 24]]) s += rect(-190, y, 360, h, BLUE, 4.5, 'rx="6"') + line(-178, y + 6, 156, y + 6, 3, BLUE_LIGHT)
-  save('premier-plan', [-200, -60, 2000, 1020], s)
+  s += topf(1500, 860, 1.05) + topf(1650, 880, 1.2)
+  for (const x of [-120, 118]) s += rBlock(x - 10, 762, 20, 190, 8, 'nacht', { k: 6 })
+  for (const [y, h] of [[766, 25], [797, 25], [843, 31]]) s += rBlock(-192, y, 364, h, 11, 'marine', { k: 8, tief: 7 })
+  s += glanz(80, 852, 60, 4, 0, 0.5)
+  save('premier-plan', [-200, -60, 2000, 1020], s, hofDefs(s) + SAUM + LAUB)
 }
 
-/* ========== 9. Porträt ========== */
-{
-  let s = rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="250" cy="60" r="90" fill="#fff3c4" opacity=".7"/>`
-  s += path('M-10 330V210L60 196V330Z', STONE, 4) + windowAt(8, 226, 22, 60, { open: false })
-  for (let i = 0; i < 70; i++) s += line(between(170, 320), between(0, 320), 0, 0, 0)
-  s += path('M58 330C62 262 96 246 160 246C224 246 258 262 264 330Z', TERRA, 6) + path('M124 250L148 330H180L198 250Z', '#fff7e2', 5) + path('M134 282h56M140 304h46', 'none', 0, `stroke="${BLUE}" stroke-width="10"`) + path('M122 246l-28 34l38 20ZM200 246l26 34l-34 20Z', TERRA_LIGHT, 5) + shade('M222 252q36 14 42 78h-36q4 -50 -6 -78Z', 0.28)
-  s += path('M134 200h54v50q-26 24 -54 0Z', SKIN_DARK, 5)
-  s += [[160, 34, 46, 38], [84, 98, 34, 34], [78, 144, 30, 32], [84, 186, 26, 28], [112, 62, 36, 34], [160, 54, 42, 34], [208, 66, 36, 34], [236, 106, 33, 34], [242, 150, 29, 32], [236, 188, 24, 26]].map(([x, y, a, b]) => oval(x, y, a, b, HAIR, 5.5)).join('')
-  s += path('M98 118C92 184 120 224 162 224C206 224 230 184 224 118C212 76 112 74 98 118Z', SKIN, 5.5) + shade('M224 118C230 184 206 224 162 224C196 206 208 170 204 100C216 104 222 110 224 118Z', 0.2)
-  s += path('M94 130C100 78 146 76 170 90C200 78 230 92 228 134C204 128 188 112 176 100C156 122 120 126 94 130Z', HAIR, 5)
-  s += path('M128 26q28 -18 58 0M88 84q8 -16 22 -24M212 46q18 8 24 22M70 140q0 -14 6 -22M120 106q22 -2 40 -14', 'none', 0, `stroke="${HAIR_LIGHT}" stroke-width="7" stroke-linecap="round"`)
-  for (const x of [136, 190]) s += oval(x, 152, 14, 13, '#fffaf0', 4) + oval(x + 2, 153, 8, 9.5, '#5b3420', 2) + oval(x + 3, 154, 4, 5, INK, 0) + oval(x + 5, 149, 2.8, 2.8, '#fff', 0) + path(`M${x - 16} 146q14 -14 32 0`, 'none', 5)
-  s += path('M118 130q16 -12 32 -4M176 126q18 -8 32 4', 'none', 6) + path('M166 158q8 14 -3 18', 'none', 4) + path('M138 188q26 28 52 0q-26 7 -52 0Z', '#fffaf0', 4.5) + path('M152 206q12 5 24 0', 'none', 3.5)
-  s += oval(116, 178, 13, 8, TERRA, 0, 'opacity=".45"') + oval(210, 178, 13, 8, TERRA, 0, 'opacity=".45"') + oval(92, 186, 8, 11, '#f2bf3c', 3.5) + oval(230, 186, 8, 11, '#f2bf3c', 3.5)
-  save('portrait-camille', [0, 0, 320, 320], s, gradient('p', [[0, '#7cc3db'], [1, '#fbe7c0']]))
+/* ========== 9. Porträts ========== */
+const portraetWolke = (x, y, k) => [[-26, 6, 20, 13], [24, 7, 22, 13], [-4, -5, 24, 20]].map(([a, b, c, d]) => rRund(x + a * k, y + b * k, c * k, d * k, 'wolke', 0)).join('')
+{ // Camille, dieselbe Zeichnung wie im Hof
+  knetSeed = 7; teilNr = 0
+  let s = rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="262" cy="56" r="96" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(268, 70, 1)
+  s += rBlock(-24, 150, 92, 190, 12, 'mur', { k: 8 }) + rBlock(-30, 138, 106, 18, 7, 'creme', { k: 5, tief: 5 }) + hofFenster(4, 196, 40, 84, { offen: false })
+  s += group(camilleOben(true), 'translate(-70 5) scale(1.95)')
+  save('portrait-camille', [0, 0, 320, 320], s, hofDefs(s) + FIGUR + gradient('p', [[0, '#7cc3e2'], [1, '#e9eedd']]))
+}
+{ // Inès, für den Chat
+  knetSeed = 7; teilNr = 0
+  const straehne = (d) => `<path d="${d}" fill="none" stroke="#150b12" stroke-width="1.8" stroke-linecap="round" opacity=".38"/><path d="${d}" transform="translate(1.5 .4)" fill="none" stroke="#b08a7c" stroke-width="1.3" stroke-linecap="round" opacity=".4"/>`
+  let f = teil('M75 72C70 14 166 14 161 72C162 104 174 134 168 170H68C62 134 74 104 75 72Z', 'haar3', 26)
+  f += teil('M146 124Q162 126 168 146C176 172 178 200 178 230H146Z', 'jaune', 14) + teil('M90 124Q74 126 68 146C60 172 58 200 58 230H90Z', 'jaune', 14) + shirt('haut3')
+  f += teil('M87 127Q93 117 104 116Q108 170 113 216V229H80C74 190 76 148 87 127Z', 'jaune', 20, 2.5) + teil('M151 127Q145 117 134 116Q131 170 128 216V229H157C161 190 162 148 151 127Z', 'jaune', 20, 2.5)
+  f += teil('M106 109Q90 114 87 128Q87 135 94 136Q106 137 112 130Q114 126 112 120Z', 'jaune', 9, 2) + teil('M132 109Q148 114 151 128Q151 135 144 136Q132 137 126 130Q124 126 126 120Z', 'jaune', 9, 2)
+  f += gesicht('haut3', 'haar3', '#4d6b3a', true)
+  // Lange Strähnen vor den Schultern, Seitenscheitel mit Spange
+  const links = 'M86 50C70 66 77 96 72 120C68 138 71 152 80 151C91 149 94 134 92 119C90 102 84 92 89 68Z', rechts = 'M150 50C165 64 159 88 162 106C163 119 151 121 149 110C147 96 151 84 147 68Z'
+  f += teil(links, 'haar3', 14, 2) + straehne('M80 76C81 98 78 118 77 138M86 94C88 110 87 126 83 141') + teil(rechts, 'haar3', 14, 2) + straehne('M155 74C154 88 156 100 156 111')
+  f += teil('M80 74C73 32 98 14 120 14C146 14 163 34 156 74Q155 80 151 75C149 58 140 50 130 42C118 57 100 63 86 75Q81 80 80 74Z', 'haar3', 20, 1.5) + straehne('M129 38C114 48 98 54 87 64M124 28C108 34 94 44 86 54M136 40C146 48 151 56 154 66M134 28C146 34 154 44 156 54') + glanz(104, 27, 17, 6, -24, 0.5)
+  f += group(rBlock(-9, -3.5, 18, 7, 3, 'rouge', { k: 2, tief: 1 }), 'translate(146 50) rotate(52)')
+  let s = rect(0, 0, 320, 320, 'url(#p)', 0) + `<circle cx="56" cy="50" r="90" fill="url(#glanz)" opacity=".9"/>` + portraetWolke(48, 74, 1)
+  // Meer und Segelboot
+  s += rect(0, 206, 320, 114, ton('bleu'), 0) + rRolle('M-6 208H326', 7, 'eau', 0) + rRolle('M8 236q12 7 24 0M262 246q12 7 24 0M20 268q10 6 20 0', 4, 'eau', 1)
+  s += rRolle('M288 130V202', 5, 'creme', 1) + teil('M283 134Q284 130 280 133Q262 160 254 184Q253 189 258 189H280Q283 189 283 185Z', 'blanc', 10, 2) + teil('M293 146Q293 142 296 146Q310 164 315 184Q316 189 311 189H296Q293 189 293 186Z', 'terre', 8, 2) + teil('M250 197H326V214Q324 222 312 222H270Q256 220 250 202Z', 'marine', 10, 2)
+  s += group(f, 'translate(-70 5) scale(1.95)')
+  save('portrait-ines', [0, 0, 320, 320], s, hofDefs(s) + FIGUR + gradient('p', [[0, '#7cc3e2'], [1, '#e9eedd']]))
 }
 
 /* ========== 10. Orte hinter den Ausgängen ========== */
 { // Sackgasse an der Sporthalle
-  let s = rect(0, 0, 640, 400, '#8fcbd9', 0) + path('M0 300V90H640V300Z', '#e2e0d2', 5) + path('M-10 96V58Q320 -20 650 58V96Z', '#7f93b5', 5)
-  for (let x = 30; x < 640; x += 46) s += line(x, 92, x, 296, 2.5, '#b9b7a6')
-  s += rect(150, 112, 340, 48, '#fff7e2', 4.5) + text(320, 147, 34, 'GYMNASE', BLUE_DARK, 'letter-spacing="8"')
-  s += rect(252, 186, 136, 116, TERRA, 5) + line(320, 186, 320, 302, 4) + path('M262 198h48v42h-48ZM330 198h48v42h-48Z', '#9cc3d3', 3) + path('M300 262h14M326 262h14', 'none', 6) + rect(276, 250, 88, 24, '#fffdf4', 3.5) + text(320, 268, 16, 'FERMÉ', TERRA_DARK)
-  for (const x of [36, 526]) s += rect(x, 196, 78, 54, '#9cc3d3', 4) + line(x + 39, 196, x + 39, 250, 3) + line(x + 5, 240, x + 50, 202, 4, '#e6f4f4')
-  s += path('M0 300H640V400H0Z', '#c9764f', 5) + path('M0 336H640M96 300L20 400M540 300L620 400M320 300V400', 'none', 0, 'stroke="#fff7e2" stroke-width="5"')
-  s += oval(474, 352, 40, 7, SHADOW, 0, 'opacity=".35"') + oval(470, 326, 27, 27, '#e8873a', 4.5) + path('M443 326h54M470 299v54M451 306q16 20 0 40M489 306q-16 20 0 40', 'none', 3)
-  s += path('M98 360l14 -54h12l14 54ZM88 360h60v10H88Z', '#f2843c', 4) + path('M107 326h22M103 342h30', 'none', 0, 'stroke="#fff7e2" stroke-width="7"')
-  save('lieu-gymnase', [0, 0, 640, 400], s)
+  knetSeed = 7
+  const himmel = rect(0, 0, 640, 400, 'url(#c)', 0)
+  const wolke = (x, y, k) => knete([[0, 0, 22, 11], [20, -8, 17, 13], [40, -1, 20, 11]].map(([a, b, rx, ry]) => rund(x + a * k, y + b * k, rx * k, ry * k, 'blanc')).join(''))
+  let s = wolke(44, 25, 0.9) + wolke(556, 22, 1)
+  // Wand aus senkrechten Paneelen, gewölbtes Dach
+  s += rect(-8, 70, 656, 246, '#a58f78', 0)
+  const paneele = ['', '']
+  for (let i = 0; i < 14; i++) paneele[i % 2] += block(-2.5 + i * 46, 78, 45.4, 226, 6, 'beton')
+  s += knete(paneele[0]) + knete(paneele[1]) + bodenSchatten('M-8 92H648V110H-8Z', 0.5)
+  s += knete(form('M-16 88V66Q-16 56 -4 53Q320 -22 644 53Q656 56 656 66V88Z', 'bleu') + luft(-16, 10, 672, 110), 'vorn') + glanz(215, 36, 130, 10, -7, 0.6)
+  s += knete(block(-14, 80, 668, 17, 6, 'marine') + luft(-14, 70, 668, 50), 'vorn')
+  // Fenster
+  for (const x of [34, 524]) {
+    s += knete(block(x - 6, 188, 94, 66, 7, 'creme'))
+    for (const a of [x + 1, x + 43]) s += rect(a, 195, 38, 50, ton('verre'), 0, 'rx="4"') + path(`M${a} 199q0 -4 4 -4h30q4 0 4 4v10L${a + 10} 245h-6q-4 0 -4 -4Z`, '#e9ecf8', 0, 'opacity=".22"') + path(`M${a} 199q0 -4 4 -4h30q4 0 4 4h-32q-3 0 -3 3v39q-3 0 -3 -3Z`, '#3d4672', 0, 'opacity=".4"')
+    s += knete(block(x - 11, 248, 104, 13, 5, 'creme') + luft(x - 21, 238, 124, 40))
+  }
+  // Schild
+  s += knete(block(146, 112, 348, 50, 11, 'blanc') + luft(136, 100, 368, 80), 'vorn') + knete(text(320, 149, 34, 'GYMNASE', ton('marine'), 'textLength="240" lengthAdjust="spacing"'), 'fein')
+  // Sockel, geschlossene Doppeltür mit Stufe
+  s += knete(block(-12, 298, 664, 14, 4, 'creme') + luft(-12, 288, 664, 36))
+  s += knete(block(244, 177, 152, 129, 9, 'marine')) + knete(block(253, 186, 66, 118, 5, 'terre') + block(321, 186, 66, 118, 5, 'terre'))
+  for (const a of [262, 330]) s += knete(block(a, 195, 48, 42, 5.5, 'creme'), 'fein') + rect(a + 4.5, 199.5, 39, 33, ton('verre'), 0, 'rx="3.5"') + path(`M${a + 4.5} 203q0 -3.5 3.5 -3.5h32q3.5 0 3.5 3.5v5L${a + 18} 232.5h-10q-3.5 0 -3.5 -3.5Z`, '#e9ecf8', 0, 'opacity=".22"')
+  s += knete(block(292, 280, 20, 7, 3, 'jaune') + block(328, 280, 20, 7, 3, 'jaune'), 'fein')
+  s += path('M286 250L320 238L354 250', 'none', 0, 'stroke="#5b3040" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"') + knete(rund(320, 238, 3, 3, 'jaune'), 'fein')
+  s += knete(weich([[272, 247], [367, 245.5], [368, 272.5], [273, 274]], 7, 'blanc') + luft(262, 236, 116, 52), 'vorn') + text(320.6, 267.3, 18, 'FERMÉ', '#fffaf0', 'textLength="74" lengthAdjust="spacing"') + text(320, 266.5, 18, 'FERMÉ', '#b5302a', 'textLength="74" lengthAdjust="spacing"')
+  s += knete(block(232, 302, 176, 14, 5.5, 'creme') + luft(222, 290, 196, 40))
+  // Sportplatz mit Linien aus hellen Knetrollen
+  s += knete(form('M-12 313H652V412H-12Z', 'bahn'), 'flach') + bodenSchatten('M-8 312H225V316H415V312H648V322H-8Z', 0.5)
+  s += knete(weich([[-12, 337], [652, 337], [652, 342.5], [-12, 342.5]], 2.5, 'blanc', 0.2) + weich([[318, 340], [322.5, 340], [323.5, 412], [317, 412]], 2.5, 'blanc', 0.2)
+    + weich([[66, 340], [71.5, 340], [18, 412], [11, 412]], 2.5, 'blanc', 0.2) + weich([[568.5, 340], [574, 340], [629, 412], [622, 412]], 2.5, 'blanc', 0.2), 'fein')
+  // Kegel
+  s += bodenSchatten('M92 376h74q26 2 22 7q-40 8 -92 1Z', 0.42) + knete(block(84, 365, 78, 13, 5.5, 'orange') + luft(74, 355, 98, 34))
+  s += knete(weich([[116, 300], [130, 300], [149, 369], [97, 369]], 6, 'orange', 0.4) + luft(80, 290, 86, 92), 'vorn')
+  s += knete(weich([[111, 317], [135, 317], [139.5, 331], [106.5, 331]], 3, 'blanc', 0.3) + weich([[103.5, 343], [142.5, 343], [146.5, 357], [99.5, 357]], 3, 'blanc', 0.3), 'fein') + glanz(115, 334, 3.4, 24, 13, 0.6)
+  // Ball
+  const naht = 'M441 343Q470 354 499 343M470 312Q463 341 470 370M450 320Q467 341 450 362M490 320Q473 341 490 362'
+  s += bodenSchatten('M448 368h44q34 2 30 8q-34 8 -70 1Z', 0.45) + knete(rund(470, 341, 30, 30, 'orange') + luft(430, 300, 90, 90), 'vorn')
+  s += `<path d="${naht}" fill="none" stroke="#7c3420" stroke-width="2.8" stroke-linecap="round"/>` + group(`<path d="${naht}" fill="none" stroke="#ffd9a6" stroke-width="1" stroke-linecap="round" opacity=".55"/>`, 'translate(1.3 1.5)') + glanz(459, 326, 12, 8, -30, 0.95)
+  save('lieu-gymnase', [0, 0, 640, 400], himmel + struktur(s), gradient('c', [[0, '#7cc3e2'], [1, '#b5dfe9']]) + knetDefs(s) + strukturFilter([0, 0, 640, 400]))
 }
 { // Platz mit der Buchhandlung
+  knetSeed = 7
   let s = rect(0, 0, 640, 400, 'url(#c)', 0)
-  s += path('M0 310V40H170V310Z', '#eab08a', 5) + windowAt(62, 78, 40, 72, { pot: true }) + windowAt(62, 206, 40, 64)
-  s += path('M500 310V60H650V310Z', '#f2d09c', 5) + windowAt(560, 92, 40, 72) + windowAt(560, 212, 40, 64, { pot: true }) + roof(498, 30, 160, 34)
-  s += path('M170 310V22H500V310Z', STONE, 5) + stones(180, 40, 310, 120, 16) + roof(164, -14, 342, 40) + windowAt(226, 52, 40, 68) + windowAt(316, 52, 40, 68, { pot: true }) + windowAt(406, 52, 40, 68)
-  s += rect(186, 150, 298, 32, BLUE, 4.5) + text(335, 174, 25, 'LIBRAIRIE', '#fff7e2', 'letter-spacing="6"')
-  for (let i = 0; i < 10; i++) s += path(`M${186 + i * 30} 182h30l${i < 5 ? -4 : 4} 26q-14 9 -30 0Z`, i % 2 ? '#fff7e2' : TERRA, 3)
-  s += rect(200, 216, 112, 84, '#4d6f8f', 4.5) + rect(358, 216, 112, 84, '#4d6f8f', 4.5) + rect(318, 214, 34, 96, BLUE, 4) + rect(325, 222, 20, 50, '#9cc3d3', 3)
-  for (const x0 of [206, 364]) for (const y of [254, 294]) { let x = x0; while (x < x0 + 92) { const w = between(7, 13), h = between(20, 32); s += rect(x, y - h, w, h, [TERRA, '#f2bf3c', '#3e9a8c', '#fff7e2', BLUE_LIGHT, '#e58a8a'][Math.floor(rnd() * 6)], 1.8); x += w } s += line(x0 - 2, y, x0 + 100, y, 4) }
-  s += path('M0 308H640V400H0Z', '#f0cf9b', 5) + path('M0 340H640M0 374H640M90 310L10 400M250 310L210 400M400 310L430 400M560 310L640 400', 'none', 0, 'stroke="#c99f6a" stroke-width="3"')
-  s += oval(120, 372, 48, 7, SHADOW, 0, 'opacity=".35"') + path('M120 370V322M98 372h44', 'none', 6) + oval(120, 320, 38, 9, TERRA_LIGHT, 4) + path('M66 372V336h26v36M174 372V336h-26v36M66 336V302M174 336V302', 'none', 0, `stroke="${BLUE}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"`)
-  s += path('M540 372V286', 'none', 8) + path('M486 290Q540 226 596 290Q582 282 568 290Q554 282 540 290Q526 282 512 290Q500 282 486 290Z', '#f2bf3c', 4.5) + oval(540, 372, 40, 6, SHADOW, 0, 'opacity=".35"')
-  save('lieu-place', [0, 0, 640, 400], s, gradient('c', [[0, '#62b6d9'], [1, '#fbe7c0']]))
+  const himmel = s
+  s = rect(146, 62, 20, 260, '#8f4c36', 0) + rect(504, 70, 20, 250, '#a8744c', 0)
+  // Häuser links und rechts, davor die Buchhandlung
+  s += knete(block(-14, 32, 170, 288, 10, 'peche'), 'gross') + knete(block(514.5, 44, 150, 276, 9, 'mur'), 'gross') + ziegel(508, 55, 142, 3)
+  s += path('M96 58H157V318H96Z', 'url(#ecke)', 0, 'filter="url(#weich)"') + knete(block(157.5, 6, 356, 314.5, 10, 'mur'), 'gross') + ziegel(134, 13, 410, 2)
+  s += fenster(42, 72, 46, 80) + blumenkasten(66, 141) + fenster(42, 208, 46, 70)
+  s += fenster(574, 88, 46, 77) + fenster(574, 217, 46, 68) + blumenkasten(600, 274, 44)
+  for (const x of [217, 314, 411]) s += fenster(x, 45, 46, 73, { lw: 21.5 })
+  s += blumenkasten(337, 110)
+  // Schaufenster und Tür
+  for (const [x, oben, unten] of [
+    [188, [['terre', 10.6, 20], ['bleu', 12.2, 26], ['bleu', 8, 25], ['terre', 7.6, 21], ['rose', 8, 27], ['terre', 11.6, 19], ['blanc', 9, 20], ['jaune', 13, 28], ['rose', 9, 27], ['rose', 8.4, 24]],
+      [['vert', 9.4, 27], ['rose', 12.6, 24], ['bleu', 12.6, 30], ['terre', 10.8, 22], ['rose', 8.2, 32], ['jaune', 7.8, 23], ['terre', 13, 27], ['vert', 13, 31], ['vert', 9.6, 25]]],
+    [357, [['bleu', 7.6, 31], ['terre', 10.8, 28], ['rose', 10, 30], ['jaune', 13, 21], ['bleu', 13, 29], ['terre', 13, 22], ['rose', 12.6, 27], ['bleu', 10.4, 31], ['terre', 10.6, 27]],
+      [['blanc', 11.6, 24], ['bleu', 12, 29], ['bleu', 9.2, 31], ['jaune', 7.6, 21], ['blanc', 8.8, 28], ['blanc', 10.6, 25], ['vert', 9.2, 22], ['bleu', 9.4, 29], ['blanc', 8.6, 27], ['blanc', 7.6, 22], ['rose', 8.4, 30]]],
+  ]) {
+    s += knete(block(x, 213, 124, 99, 7.5, 'marine')) + rect(x + 6, 221, 112, 83, ton('fond'), 0, 'rx="5"') + path(`M${x + 6} 221h112v22h-112Z`, 'url(#tief)', 0)
+    s += buecher(x + 8.4, 260.5, oben) + knete(block(x + 5, 260, 114, 4.8, 2, 'marine') + luft(x, 250, 124, 26)) + buecher(x + 8.4, 303.5, unten) + knete(block(x + 3, 302.5, 118, 7.5, 3, 'marine') + luft(x, 292, 124, 30))
+  }
+  s += knete(block(314.5, 213, 40, 107.5, 5, 'marine')) + knete(block(322, 224, 25, 59, 4, 'nacht'), 'flach') + rect(325, 228, 19, 51, ton('verre'), 0, 'rx="4"') + path('M325 262L344 238V230.5q0 -2.5 -2.5 -2.5H327.5q-2.5 0 -2.5 2.5Z', '#eef1fb', 0, 'opacity=".22"') + knete(rund(349, 283, 2, 2, 'jaune'), 'fein')
+  // Markise: Streifen einzeln, damit jede Kante rund bleibt
+  const streifen = ['', '']
+  for (let i = 0; i < 10; i++) { const a = 176 + i * 32, b = 171.5 + i * 32.9; streifen[i % 2] += weich([[a + 0.3, 181], [a + 31.7, 181], [b + 32.6, 218.5], [b + 0.3, 218.5]], 10.5, i % 2 ? 'blanc' : 'terre', 0.6) }
+  s += knete(streifen[0] + luft(165, 170, 341, 68), 'vorn') + knete(streifen[1] + luft(165, 170, 341, 68), 'vorn') + Array.from({ length: 10 }, (_, i) => glanz(184.5 + i * 32.3, 198, 6.5, 11, 6 - i * 1.2, 0.75)).join('')
+  s += knete(block(175, 146, 321, 39, 9, 'marine') + luft(165, 132, 341, 72), 'vorn') + glanz(262, 155, 84, 8, -1, 0.55) + knete(text(335, 176, 28, 'LIBRAIRIE', ton('blanc'), 'textLength="208" lengthAdjust="spacing"'), 'fein')
+  // Platten
+  s += rect(-8, 316, 656, 96, '#a96f47', 0)
+  const oben = [-100, 72, 241, 406, 578, 760], mitte = [-150, 41, 228, 415, 605, 800], unten = [-210, 8, 210, 425, 636, 850]
+  for (const [a, b, y1, y2] of [[oben, mitte, 320, 353.4], [mitte, unten, 354.6, 408]]) {
+    const platten = ['', '']
+    for (let i = 0; i < 5; i++) platten[i % 2] += weich([[a[i] + 1, y1], [a[i + 1] - 1, y1], [b[i + 1] - 1, y2], [b[i] + 1, y2]], 7, 'sable', 0.7)
+    s += knete(platten[0], 'flach') + knete(platten[1], 'flach')
+  }
+  s += bodenSchatten('M0 318H640V328H0Z', 0.5)
+  // Tisch, Stühle, Sonnenschirm
+  s += bodenSchatten('M46 384h44l20 -4h60l22 7q-30 12 -74 10q-50 2 -72 -13Z') + bodenSchatten('M536 384q30 -8 70 -2q30 5 26 10q-40 8 -80 2Z')
+  s += stuhl(47.5, 387) + stuhl(162.5, 387, -1)
+  s += knete(block(101, 334, 8, 50, 3, 'marine') + luft(80, 334, 50, 50)) + knete(rund(105, 383, 23.5, 7.4, 'marine') + luft(75, 368, 60, 34)) + knete(rund(105, 331, 42.5, 12.4, 'terre') + luft(55, 310, 100, 50), 'vorn') + glanz(90, 327, 25, 5, -4, 0.9)
+  s += knete(block(549, 290, 9, 92, 3, 'marine') + luft(528, 290, 50, 92)) + knete(rund(553.5, 383, 24.5, 7.6, 'marine') + luft(523, 368, 61, 34)) + knete(rund(553.5, 262, 4.4, 4.6, 'jaune'), 'fein')
+  s += knete(form('M495 294C507 275 529 263 553.5 263C580 263 602 277 612.5 295C616 301 610 304.5 605 301C598 296 592 296 586 300C580 304 572 303 566 299C559 295 550 295 543 299C536 303 530 303 524 299C517 295 511 297 504 301C498 304.5 491 301 495 294Z', 'jaune') + luft(485, 250, 137, 76), 'vorn') + glanz(533, 279, 25, 8.5, -22, 1) + glanz(531, 277, 12, 3.6, -24, 0.8)
+  save('lieu-place', [0, 0, 640, 400], himmel + struktur(s), gradient('c', [[0, '#7cc3e2'], [1, '#b5dfe9']]) + gradient('tief', [[0, '#2a1a28" stop-opacity=".75'], [1, '#2a1a28" stop-opacity="0']]) + '<linearGradient id="ecke"><stop offset="0" stop-color="#7a3426" stop-opacity="0"/><stop offset="1" stop-color="#7a3426" stop-opacity=".42"/></linearGradient>' + knetDefs(s) + strukturFilter([0, 0, 640, 400]))
 }
 
 /* ========== 11. Skizzen im Notizbuch: Bleistift, ohne Lösungstext ========== */

@@ -25,7 +25,7 @@
   },
   "consignes": {
     "intro": "Lies den Auftrag und starte das Spiel.",
-    "cour": "Sieh dich um: Klicke einen Ort an.",
+    "cour": "Sieh dich um: Tippe einen Ort an.",
     "courHeure": "Finde noch die neue Uhrzeit.",
     "courLieu": "Finde noch den neuen Treffpunkt.",
     "courAller": "Geh jetzt zum neuen Treffpunkt.",
@@ -213,7 +213,7 @@
     "envoyer": "Envoyer",
     "envoye": "Message envoyé",
     "reponse": "Ah, merci ! Heureusement que tu m'écris.",
-    "aide": "Klicke die Satzbausteine in der richtigen Reihenfolge an. Ein zweiter Klick nimmt einen Baustein wieder heraus. Nicht alle Bausteine passen! In die Nachricht gehören: eine Begrüßung, „on se retrouve“, die neue Uhrzeit und der neue Treffpunkt.",
+    "aide": "Tippe die Satzbausteine in der richtigen Reihenfolge an. Tippst du einen Baustein noch einmal an, verschwindet er wieder. Nicht alle Bausteine passen! In die Nachricht gehören: eine Begrüßung, „on se retrouve“, die neue Uhrzeit und der neue Treffpunkt.",
     "blocs": [
       { "id": "lieu-gymnase", "role": "lieu", "texte": "devant le gymnase", "erreur": "mauvaisLieu" },
       { "id": "verbe", "role": "verbe", "texte": "on se retrouve" },
@@ -276,7 +276,7 @@
   "fin": {
     "titre": "Bravo, mission accomplie !",
     "texte": "Inès connaît maintenant la nouvelle heure et le nouveau lieu. Bonne sortie au Vieux-Port !",
-    "aide": "Geschafft! Wenn nach dir jemand anderes an diesem Gerät spielt, klicke auf „Nouvelle partie“."
+    "aide": "Geschafft! Wenn nach dir jemand anderes an diesem Gerät spielt, tippe auf „Nouvelle partie“."
   },
   "nouvelle": {
     "titre": "Commencer une nouvelle partie ?",

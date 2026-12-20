@@ -16,7 +16,7 @@ export function Lieu({ lieu, hints, detours, onBack, onCarnet, onWrite }: Props)
   const tip = lieu === 'gymnase' && detours > 1 ? (!hints.includes('chemin') ? e.sansChemin : detours > 2 ? e.montrer : e.chemin) : null
   return (
     <Cadre titre={t.titre} className="lieu">
-      <img className="lieu__image" src={lieu === 'gymnase' ? gymnase : place} alt={t.image} width="640" height="400" />
+      <div className="lieu__image"><img src={lieu === 'gymnase' ? gymnase : place} alt={t.image} width="640" height="400" /></div>
       <div className="lieu__texte">
         <Consigne>{ready ? jeu.consignes.ecrire : jeu.consignes.lieu}</Consigne>
         <p>{t.texte}</p>
