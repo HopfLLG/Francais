@@ -1,7 +1,8 @@
 // Prüft jeu.fr.json nach jeder Textänderung: Dialogwege, Hinweise, Satzbausteine, Rückmeldungen.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { ecrire, terminer, verifier } from '../src/content/message.ts'
+import { conseils } from '../src/content/phrase.ts'
 
 const jeu = JSON.parse(readFileSync(new URL('../src/content/jeu.fr.json', import.meta.url), 'utf8'))
 const { noeuds, debut, reprise } = jeu.dialogue
@@ -58,4 +59,30 @@ for (let i = 0; i < t.solution.length; i++)
   }
 assert.equal(ecrire(t.solution, t.blocs), "Salut Inès ! Le rendez-vous a changé : on se retrouve à quinze heures quinze devant la librairie. À tout à l'heure !")
 assert.equal(terminer(ecrire(['salut', 'verbe', 'lieu-librairie', 'heure-nouvelle'], t.blocs)), 'Salut Inès ! On se retrouve devant la librairie à quinze heures quinze.')
+
+// Aufnahmen: Nach einer Textänderung spielt das Spiel die alte Aufnahme nicht mehr ab, sondern nutzt die Gerätestimme
+const voix = new URL('../src/assets/voix/', import.meta.url)
+const textes = JSON.parse(readFileSync(new URL('textes.json', voix), 'utf8'))
+for (const id of Object.keys(textes)) assert(existsSync(new URL(`${id}.mp3`, voix)), `Aufnahme „${id}.mp3“ fehlt`)
+const veraltet = Object.entries(noeuds).filter(([id, n]) => textes[id] !== (n.voix ?? n.texte)).map(([id]) => id)
+if (veraltet.length) console.warn(`Hinweis: ohne passende Aufnahme, hier spricht die Gerätestimme: ${veraltet.join(', ')}`)
+
+// Freie Antwort: Hinweise nur bei sicheren Fehlern
+const { libre } = t
+const tips = (texte, ...expected) => assert.deepEqual(conseils(texte, libre.minimum), expected, texte)
+tips(libre.exemple)
+tips('', 'court')
+tips('Je voudrais manger.', 'court')
+tips('Je voudrais manger une glace.', 'raison')
+tips("Je voudrais visiter le port car c'est beau.")
+tips("J’aimerais aller au port pour regarder les bateaux.")
+tips("Je veux un café parce qu'il y a du soleil.")
+tips("Comme il fait beau, je voudrais nager avec toi.")
+tips("Je voudrais bien y aller parce que le port est beau, et toi ?")
+tips('Je voudrais mange une glace parce que je aime ça.', 'infinitif', 'apostrophe')
+tips("Je voudrais mangé une glace parce que j'ai faim.", 'infinitif')
+tips('Je voudrais faire des photos parce que il fait beau.', 'apostrophe')
+tips('Je voudrais faire des photos parce qu il fait beau.', 'apostrophe')
+tips('Jaimerais manger une glace parce que jadore ça.', 'apostrophe')
+for (const key of ['court', 'raison', 'infinitif', 'apostrophe']) assert(libre.retours[key]?.texte && libre.retours[key].aide, `Rückmeldung „${key}“ fehlt`)
 console.log(`Inhalte in Ordnung: ${Object.keys(noeuds).length} Dialogknoten, ${ids.length} Satzbausteine`)

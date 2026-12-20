@@ -11,6 +11,11 @@
     "lieuxDeLaCour": "Où veux-tu aller ?",
     "chargement": "La cour se prépare…",
     "sansImage": "L'image ne s'affiche pas, mais tu peux jouer avec les boutons.",
+    "ecouter": "Écouter",
+    "plusLentement": "Plus lentement",
+    "arreter": "Arrêter",
+    "afficherTexte": "Afficher le texte",
+    "cacherTexte": "Cacher le texte",
     "indiceTrouve": "Noté dans le carnet !",
     "enregistreIci": "Enregistré sur cet appareil",
     "enregistreEnLigne": "Enregistré en ligne"
@@ -23,6 +28,7 @@
     ],
     "missions": ["Trouve la nouvelle heure.", "Trouve le nouveau lieu et va là-bas.", "Écris un message à Inès."],
     "bouton": "C'est parti !",
+    "credits": "Voix de Camille : voix de synthèse, Voxtral TTS (Mistral AI), CC BY-NC 4.0",
     "aide": "Du bist beim Schüleraustausch in Marseille und mit Inès verabredet. Uhrzeit und Treffpunkt haben sich geändert. Finde beides heraus, geh zum neuen Treffpunkt und schreib Inès eine Nachricht. Klicke dafür im Schulhof auf das schwarze Brett, auf Camille oder auf einen Ausgang. Mit der Tastatur geht es auch: Tab zum Wählen, Enter zum Öffnen."
   },
   "endroits": {
@@ -32,7 +38,7 @@
     "droite": { "etiquette": "La sortie de droite", "description": "La sortie de droite, à côté de la fontaine" }
   },
   "indices": {
-    "heure": { "titre": "La nouvelle heure", "texte": "Rendez-vous à 15 h 15 (quinze heures quinze), pas à 14 h 30.", "source": "Le panneau" },
+    "heure": { "titre": "La nouvelle heure", "texte": "Rendez-vous à 15 h 15, pas à 14 h 30.", "source": "Le panneau" },
     "lieu": { "titre": "Le nouveau lieu", "texte": "On se retrouve devant la librairie, sur la place.", "source": "Camille" },
     "chemin": { "titre": "Le chemin", "texte": "Traverse la cour. Prends la sortie à côté de la fontaine.", "source": "Camille" }
   },
@@ -60,6 +66,7 @@
     "nom": "Camille",
     "debut": "bonjour",
     "reprise": "encore",
+    "ecoute": "Écoute bien Camille, puis choisis ta réponse.",
     "noeuds": {
       "bonjour": {
         "texte": "Salut ! Tu es dans le groupe de l'échange, non ? Moi, c'est Camille. Je peux t'aider ?",
@@ -101,13 +108,14 @@
         "texte": "On ne se retrouve plus au portail ! On se retrouve devant la librairie, sur la place.",
         "aide": "„ne … plus“ heißt „nicht mehr“. „La librairie“ ist die Buchhandlung, nicht die Bibliothek.",
         "reponses": [
-          { "texte": "C'est où, la librairie ?", "vers": "chemin" },
+          { "texte": "C'est où, exactement ?", "vers": "chemin" },
           { "texte": "Tu peux répéter, s'il te plaît ?", "vers": "lieu-simple" }
         ]
       },
       "lieu-simple": {
         "indice": "lieu",
         "texte": "Bien sûr. Le rendez-vous, c'est devant la li-brai-rie. C'est un magasin. On y achète des livres.",
+        "voix": "Bien sûr. Le rendez-vous, c'est devant la librairie. C'est un magasin. On y achète des livres.",
         "aide": "Camille erklärt das Wort: Es ist ein Geschäft, in dem man Bücher kauft.",
         "reponses": [
           { "texte": "Ah, d'accord ! Et c'est où ?", "vers": "chemin" }
@@ -176,7 +184,7 @@
     "effacer": "Tout effacer",
     "envoyer": "Envoyer",
     "envoye": "Message envoyé",
-    "reponse": "Ah, merci ! Heureusement que tu m'écris. J'arrive ! À tout à l'heure !",
+    "reponse": "Ah, merci ! Heureusement que tu m'écris.",
     "aide": "Klicke die Satzbausteine in der richtigen Reihenfolge an. Ein zweiter Klick nimmt einen Baustein wieder heraus. Nicht alle Bausteine passen! In die Nachricht gehören: eine Begrüßung, „on se retrouve“, die neue Uhrzeit und der neue Treffpunkt.",
     "blocs": [
       { "id": "lieu-gymnase", "role": "lieu", "texte": "devant le gymnase", "erreur": "mauvaisLieu" },
@@ -203,6 +211,37 @@
       "manque-heure": { "texte": "Il manque l'heure.", "aide": "Inès weiß noch nicht, um wie viel Uhr ihr euch trefft." },
       "manque-lieu": { "texte": "Il manque le lieu.", "aide": "Inès weiß noch nicht, wo ihr euch trefft." },
       "ordre": { "texte": "Les morceaux sont bons, mais pas dans le bon ordre.", "aide": "Reihenfolge: Begrüßung, dann was sich ändert, dann „on se retrouve“ mit Uhrzeit und Ort, zum Schluss die Verabschiedung. Nimm Bausteine heraus und setze sie neu ein." }
+    },
+    "libre": {
+      "question": "Et cet après-midi, qu'est-ce que tu voudrais faire au Vieux-Port ? Pourquoi ?",
+      "titre": "À toi d'écrire !",
+      "consigne": "Réponds à Inès avec une ou deux phrases.",
+      "debutsTitre": "Pour commencer :",
+      "debuts": ["Je voudrais…", "J'aimerais…", "… parce que…"],
+      "ideesTitre": "Des idées :",
+      "idees": ["manger une glace", "regarder les bateaux", "prendre des photos", "faire un tour en bateau"],
+      "etiquette": "Ta réponse",
+      "accentsTitre": "Lettres avec accent",
+      "accents": ["é", "è", "ê", "à", "â", "ç", "î", "ô", "ù", "œ"],
+      "envoyerQuandMeme": "Envoyer quand même",
+      "minimum": 5,
+      "aide": "Inès fragt, was du heute Nachmittag am alten Hafen machen möchtest und warum. Antworte ihr mit ein oder zwei eigenen Sätzen. Die Ideen oben darfst du benutzen, eigene sind genauso gut.",
+      "retours": {
+        "court": { "texte": "Écris une phrase complète.", "aide": "Das ist noch zu kurz. Schreib mindestens einen ganzen Satz, zum Beispiel mit „Je voudrais…“." },
+        "raison": { "texte": "Et pourquoi ?", "aide": "Inès möchte auch den Grund wissen. Ergänze etwas mit „parce que“." },
+        "infinitif": { "texte": "Vérifie le verbe après « je voudrais ».", "aide": "Nach „je voudrais“, „j'aimerais“ und „je veux“ steht der Infinitiv: manger, regarder, faire, prendre." },
+        "apostrophe": { "texte": "Vérifie les apostrophes.", "aide": "Vor einem Vokal wird verkürzt: j'aime, j'adore, parce qu'il, parce qu'on." }
+      },
+      "merci": "Merci pour ta réponse ! On en parle devant la librairie. J'arrive !",
+      "perdu": "(Ta réponse n'est pas enregistrée.)",
+      "exempleTitre": "Compare avec un exemple",
+      "exemple": "Je voudrais faire un tour en bateau parce que j'adore la mer. Après, j'aimerais manger une glace avec toi !",
+      "comparer": [
+        "Steht nach „je voudrais“ oder „j'aimerais“ der Infinitiv?",
+        "Hast du einen Grund genannt, zum Beispiel mit „parce que“?",
+        "Stimmen Artikel und Akzente?"
+      ],
+      "rappel": "Das Spiel hat deinen Text nicht vollständig geprüft und speichert ihn nicht. Möchtest du eine Rückmeldung, zeig ihn Mme Hopf, bevor du das Spiel schließt."
     }
   },
   "fin": {

@@ -10,6 +10,7 @@ export function Introduction({ onClose }: { onClose: () => void }) {
       <ol className="missions">{t.missions.map((m) => <li key={m}>{m}</li>)}</ol>
       <Aide>{t.aide}</Aide>
       <button type="button" className="principal" onClick={onClose}>{t.bouton}</button>
+      <p className="credits">{t.credits}</p>
     </Cadre>
   )
 }

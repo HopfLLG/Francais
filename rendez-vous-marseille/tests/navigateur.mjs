@@ -54,17 +54,19 @@ const supabase = await listen((req, res) => {
 const build = (name, env) => execFileSync('npx', ['vite', 'build', '--logLevel', 'error', '--outDir', join(tmp, name)], { cwd: root, env: { ...process.env, ...env } })
 build('sans', { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' })
 build('avec', { VITE_SUPABASE_URL: `http://127.0.0.1:${supabase.port}`, VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test' })
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' }
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff', '.mp3': 'audio/mpeg' }
+let tonAus = false // true: Der Server liefert keine Aufnahmen
 const site = async (name) => {
   const web = await listen((req, res) => {
     const path = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace('/unter/ordner/', '/')
+    if (tonAus && path.endsWith('.mp3')) { res.writeHead(404); return res.end() }
     try { const data = readFileSync(join(tmp, name, path === '/' ? 'index.html' : path)); res.writeHead(200, { 'content-type': types[extname(path)] ?? 'text/html' }); res.end(data) } catch { res.writeHead(404); res.end() }
   })
   return { ...web, url: `http://127.0.0.1:${web.port}/unter/ordner/` }
 }
 const sans = await site('sans'), avec = await site('avec')
 
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profil')}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' })
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--mute-audio', '--remote-debugging-port=0', `--user-data-dir=${join(tmp, 'profil')}`, '--use-angle=swiftshader', '--enable-unsafe-swiftshader', 'about:blank'], { stdio: 'ignore' })
 try {
   const target = await until('Chrome', async () => { try { return (await (await fetch(`http://127.0.0.1:${readFileSync(join(tmp, 'profil/DevToolsActivePort'), 'utf8').split('\n')[0]}/json/list`)).json()).find((t) => t.type === 'page') } catch { return null } })
   const ws = new WebSocket(target.webSocketDebuggerUrl)
@@ -81,6 +83,16 @@ try {
   await p('Runtime.enable'); await p('Page.enable')
   // Vergleiche unabhängig von geschützten Leerzeichen
   await p('Page.addScriptToEvaluateOnNewDocument', { source: `window.txt=(e)=>(e?.textContent??'').replaceAll('\\u00a0',' ')` })
+  // Nachgestellte Sprachausgabe: stumm, überall gleich. „voix“ steuert, welche Stimmen das Gerät hat.
+  const parler = (voix, kaputt = false) => p('Page.addScriptToEvaluateOnNewDocument', { source: `(()=>{
+    window.dit=[];let t;const voix=${JSON.stringify(voix)};
+    window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
+    Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{getVoices:()=>voix,addEventListener(){},cancel(){clearTimeout(t)},
+      speak(u){window.dit.push({text:u.text,rate:u.rate,voix:u.voice.name});if(${kaputt}){setTimeout(()=>u.onerror?.({error:'synthesis-failed'}),20);return}setTimeout(()=>u.onstart?.(),5);t=setTimeout(()=>u.onend?.(),60000)}}})})()` })
+  const VOIX = [{ name: 'Anna', lang: 'de-DE', localService: true }, { name: 'Flo', lang: 'fr-FR', localService: true }, { name: 'Google français', lang: 'fr-FR', localService: false }, { name: 'Thomas', lang: 'fr_FR', localService: true }]
+  await parler(VOIX)
+  // Aufnahmen laufen wirklich, aber stumm; „joue“ merkt sich, was wie schnell abgespielt wurde
+  await p('Page.addScriptToEvaluateOnNewDocument', { source: `window.joue=[];const spiel=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const e={src:this.src,rate:this.playbackRate,ton:false};window.joue.push(e);this.addEventListener('playing',()=>{e.ton=true});return spiel.call(this)}` })
   let site_ = sans.url, label = ''
   const c = (name, ok, info) => check(`${label}: ${name}`, ok, info)
   const size = (width, height, mobile = false, scale = 1) => Promise.all([p('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile }), p('Emulation.setTouchEmulationEnabled', { enabled: mobile })])
@@ -115,6 +127,8 @@ try {
   const blocks = Object.fromEntries(jeu.telephone.blocs.map((b) => [b.id, b.texte]))
   const says = (t) => until('Text ' + t, () => js(`txt(document.querySelector('.panneau-ui')).includes(${JSON.stringify(t)})`))
 
+  const ecrire = async (texte) => { await js(`(()=>{const e=document.querySelector('.libre textarea');e.focus();e.select()})()`); await p('Input.insertText', { text: texte }); await until('Text im Feld', () => js(`document.querySelector('.libre textarea').value===${JSON.stringify(texte)}`)) }
+
   /** Ganzes Spiel mit Maus oder Finger */
   const play = async () => {
     await opened('rendez-vous qui change'); await fits('01-intro')
@@ -136,14 +150,19 @@ try {
     await tapSpot('panneau'); await opened('Sortie au Vieux-Port'); await until('Hinweis', async () => (await saved()).hints.join() === 'heure'); await fits('07-aushang'); await button('Fermer'); await closed()
     // Camille
     await tapSpot('camille'); await opened('Camille'); await fits('08-camille')
-    await button('À quelle heure'); await says('Regarde sur le panneau'); await button('Et on se retrouve où'); await says('devant la librairie')
+    c('Text erst nach dem Hören', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Tu es dans le groupe')`)))
+    await button('Écouter'); await until('Stopp-Knopf', () => js(`txt(document.querySelector('.ecoute')).includes('Arrêter')`)); await until('Aufnahme läuft', () => js('window.joue[0]?.ton')); await button('Arrêter'); await button('Plus lentement'); await until('langsame Aufnahme läuft', () => js('window.joue[1]?.ton'))
+    const joue = await js('window.joue'); c('Aufnahme von Camille, normal und langsam', joue.length === 2 && joue.every((d) => /\/bonjour-[^/]*\.mp3$/.test(d.src)) && joue[1].rate < joue[0].rate && (await js('window.dit.length')) === 0, JSON.stringify(joue))
+    await button('À quelle heure'); await until('verstummt', () => js(`txt(document.querySelector('.ecoute')).includes('Écouter')`)); c('nächster Satz wieder verdeckt', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Regarde sur le panneau')`)))
+    await button('Afficher le texte'); await fits('08-camille-texte')
+    await says('Regarde sur le panneau'); await button('Et on se retrouve où'); await says('devant la librairie')
     c('Ort notiert', (await saved()).hints.join() === 'heure,lieu')
-    await button('Tu peux répéter'); await says('li-brai-rie'); await button("c'est où"); await says('traverse la cour')
+    await button('Tu peux répéter'); await says('li-brai-rie'); await button('Écouter'); c('jeder Satz hat seine Aufnahme', /\/lieu-simple-[^/]*\.mp3$/.test(await js('window.joue.at(-1).src'))); await button("c'est où"); await says('traverse la cour')
     await button("je n'ai pas compris"); await says('À côté des vélos ? Non'); await js(`document.querySelector('.aide').open=true`); await fits('09-nachfrage'); await button('une fontaine'); await says('tête de lion'); await button('Super, merci'); await closed()
     await button('Carnet'); await opened('Mon carnet'); c('drei Hinweise mit Skizze', await js(`document.querySelectorAll('.carnet li img').length===3`)); await fits('10-carnet'); await button('Fermer'); await closed()
     // Neuladen
     await load(); c('nach Neuladen im Hof mit Hinweisen', (await title()) === '' && (await saved()).hints.length === 3 && (await saved()).position === 'camille')
-    await tapSpot('camille'); await opened('Camille'); await says('Re-salut'); await button('Non, c'); await closed()
+    await tapSpot('camille'); await opened('Camille'); await button('Afficher le texte'); await says('Re-salut'); await button('Non, c'); await closed()
     await tapSpot('droite'); await opened('Sur la place'); await says("C'est ici"); await fits('11-platz')
     await load(); await opened('Sur la place'); c('nach Neuladen auf dem Platz', true)
     // Nachricht
@@ -152,8 +171,15 @@ try {
     await button('Envoyer'); await says("l'ancienne heure"); c('falsche Uhrzeit wird nicht gesendet', !(await saved()).finished); await fits('13-falsch')
     await button('Relire le carnet'); await opened('Mon carnet'); await button('Fermer'); await opened('Inès'); await says('à quatorze heures trente'); c('Entwurf bleibt erhalten', await js(`document.querySelectorAll('.morceaux [aria-pressed=true]').length===4`))
     await button(blocks['heure-ancienne']); await button(blocks['heure-nouvelle']); await button(blocks.fin); await fits('14-fertig')
-    await button('Envoyer'); await says('Bravo'); c('Chatblase', (await js(`txt(document.querySelector('.bulle--envoyee'))`)) === "Salut Inès ! On se retrouve devant la librairie à quinze heures quinze. À tout à l'heure !"); c('Abschluss gespeichert', (await saved()).finished); await js(`document.querySelector('.panneau-ui').scrollTo(0,0)`); await fits('15-gesendet')
-    await load(); await button('Téléphone'); await says('Bravo'); c('Abschluss nach Neuladen', true)
+    await button('Envoyer'); await says("À toi d'écrire"); await says('Pourquoi ?'); c('erste Nachricht ist noch kein Abschluss', !(await saved()).finished); await fits('14b-libre')
+    await button('Envoyer'); await says('phrase complète'); await ecrire('Je voudrais mange une glace.'); c('Hinweis verschwindet beim Schreiben', !(await js(`!!document.querySelector('.retour')`)))
+    await button('Envoyer'); await says('Et pourquoi'); await says('Vérifie le verbe'); await fits('14c-hinweise')
+    await ecrire('Je voudrais visiter le port parce que c\'est '); await button('œ'); c('Akzentknopf schreibt ins Feld', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
+    await button('Fermer'); await opened('Sur la place'); await button('Écrire à Inès'); await says("À toi d'écrire"); c('Antwort bleibt beim Schließen erhalten', (await js(`document.querySelector('.libre textarea').value`)).endsWith("c'est œ"))
+    await ecrire('Je voudrais manger une glace.'); await button('Envoyer'); await says('Et pourquoi'); c('Hinweis hält nicht auf', await js(`txt(document.querySelector('.libre')).includes('Envoyer quand même')`)); await button('Envoyer quand même')
+    await says('Bravo'); c('eigene Antwort im Chat', (await js(`txt(document.querySelector('.bulle--libre'))`)) === 'Je voudrais manger une glace.'); await says('Mme Hopf'); c('Antwort wird nicht gespeichert', !(await js(`JSON.stringify(localStorage)`)).includes('glace'))
+    c('Chatblase', (await js(`txt(document.querySelector('.bulle--envoyee'))`)) === "Salut Inès ! On se retrouve devant la librairie à quinze heures quinze. À tout à l'heure !"); c('Abschluss gespeichert', (await saved()).finished); await js(`document.querySelector('.panneau-ui').scrollTo(0,0)`); await fits('15-gesendet')
+    await load(); await button('Téléphone'); await says('Bravo'); await says("n'est pas enregistrée"); c('Abschluss nach Neuladen', true)
     await button('Fermer'); await opened('Sur la place')
     // Neues Spiel über die Kopfleiste, erst mit Nein
     await js(`document.querySelector('.barre nav button:last-child').click()`); await opened('Commencer'); await fits('16-neu'); await button('Non, continuer'); await opened('Sur la place'); c('Nein behält den Stand', (await saved()).finished)
@@ -172,7 +198,8 @@ try {
   await run('quer', async () => { touch = true; await size(844, 390, true, 2); await fresh(sans.url); await play(); touch = false })
 
   await run('tastatur', async () => {
-    await size(1280, 720); await motion('reduce'); await fresh(sans.url)
+    // Weder Aufnahme noch französische Gerätestimme: Nach dem ersten Versuch steht der Text da
+    tonAus = true; const stumm = await parler([VOIX[0], VOIX[2]]); await size(1280, 720); await motion('reduce'); await fresh(sans.url)
     const press = async (key, shift = false) => { const code = { Tab: 9, Enter: 13, Escape: 27 }[key]; for (const type of ['keyDown', 'keyUp']) await p('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, modifiers: shift ? 8 : 0, ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }) }
     const focus = () => js(`(()=>{const a=document.activeElement;return a===document.body?'':(a.getAttribute('aria-label')??txt(a))})()`)
     const go = async (text) => { const seen = []; for (let i = 0; i < 40; i++) { const f = await focus(); if (f.includes(text)) { const o = await js(`(()=>{const s=getComputedStyle(document.activeElement);return s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2})()`); if (!o) c('Fokus sichtbar: ' + text, false); await press('Enter'); return } seen.push(f); await press('Tab') } throw new Error(`Per Tab nicht erreichbar: ${text} (${seen.join(' | ')})`) }
@@ -183,14 +210,14 @@ try {
     await until('Ort im Fokus', async () => { await press('Tab'); return (await focus()).includes('sortie de droite') })
     c('Fokus zeigt Etikett', await until('Etikett', () => js(`document.querySelector('.etiquette')?.textContent==='La sortie de droite'`))); await shot('fokus')
     await go("Le panneau d'affichage"); await opened('Sortie au Vieux-Port'); await press('Escape'); await closed(); await until('Fokus zurück', async () => (await focus()).includes('panneau')); c('Escape führt zum Aushang zurück', true)
-    await go('Parler à Camille'); await opened('Camille'); await go("Où est-ce qu'on"); await says('devant la librairie'); await go("C'est où"); await says('traverse'); await go('Merci beaucoup'); await closed()
+    await go('Parler à Camille'); await opened('Camille'); await go('Écouter'); await says('Tu es dans le groupe'); c('ohne Aufnahme und Stimme keine Hörknöpfe', !(await js(`!!document.querySelector('.ecoute')`))); await go("Où est-ce qu'on"); await says('devant la librairie'); await go("C'est où"); await says('traverse'); await go('Merci beaucoup'); await closed()
     await go('La sortie de gauche'); await opened('Devant le gymnase'); await go('Retourner'); await closed(); await until('Fokus', async () => (await focus()).includes('sortie de gauche'))
     await go('La sortie de droite'); await opened('Sur la place'); await go('Écrire'); await opened('Inès')
     await go('Envoyer'); c('leere Nachricht wird nicht gesendet', !(await saved()).finished)
     for (const b of jeu.telephone.solution) await go(blocks[b])
-    await go('Envoyer'); await says('Bravo'); c('Nachricht per Tastatur', await js(`txt(document.querySelector('.bulle--envoyee')).startsWith('Salut Inès ! Le rendez-vous a changé : on se retrouve')`)); await until('Fokus Abschluss', async () => (await focus()).includes('Bravo'))
+    await go('Envoyer'); await until('Fokus Schreibaufgabe', async () => (await focus()).includes("À toi d'écrire")); await ecrire(jeu.telephone.libre.exemple); await go('Envoyer'); await says('Bravo'); c('Nachricht per Tastatur', await js(`txt(document.querySelector('.bulle--envoyee')).startsWith('Salut Inès ! Le rendez-vous a changé : on se retrouve')`)); await until('Fokus Abschluss', async () => (await focus()).includes('Bravo'))
     await go('Nouvelle partie'); await opened('rendez-vous qui change')
-    await motion('no-preference')
+    tonAus = false; await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: stumm.identifier }); await motion('no-preference')
   })
 
   await run('unterbrechung', async () => {
@@ -203,6 +230,15 @@ try {
     const s = await p('Page.addScriptToEvaluateOnNewDocument', { source: `Object.defineProperty(window,'localStorage',{get(){throw new Error('gesperrt')}})` })
     const mark = Math.random(); await js(`window.alt=${mark}`); await p('Page.navigate', { url: site_ }); await until('neu', () => js(`window.alt!==${mark}&&document.readyState==='complete'`)); await ready(); await button("C'est parti"); await closed(); await tapSpot('panneau'); await opened('Sortie'); c('läuft mit gesperrtem Speicher', true)
     await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: s.identifier })
+  })
+
+  await run('stimme', async () => {
+    await size(1400, 900); await motion('reduce'); tonAus = true; await fresh(sans.url)
+    await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('Écouter'); await until('Gerätestimme', () => js('window.dit.length===1'))
+    const dit = await js('window.dit[0]'); c('Aufnahme fehlt: lokale Gerätestimme springt ein', dit.text === jeu.dialogue.noeuds.bonjour.texte && dit.voix === 'Thomas', JSON.stringify(dit))
+    const s = await parler(VOIX, true); await fresh(sans.url)
+    await button("C'est parti"); await tapSpot('camille'); await opened('Camille'); await button('Écouter'); await says('Tu es dans le groupe'); tonAus = false; c('beides gestört: Text erscheint von selbst', !(await js(`!!document.querySelector('.ecoute')`)))
+    await p('Page.removeScriptToEvaluateOnNewDocument', { identifier: s.identifier }); await motion('no-preference')
   })
 
   await run('supabase', async () => {
@@ -218,7 +254,7 @@ try {
     const users = cloud.users
     await button('Nouvelle partie'); await button('Oui, recommencer'); await until('Zeile leer', () => row().hints.length === 0 && row().position === 'depart'); c('Neues Spiel leert auch online, gleiche Sitzung', cloud.users === users)
     cloud.mode = 'gone'; await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await until('nur lokal', async () => (await status()) === 'Enregistré sur cet appareil'); await load(); await tapSpot('camille'); await opened('Camille'); await until('neue Sitzung', () => cloud.users === users + 1 && row().hints.join() === 'heure'); c('gelöschte Sitzung wird ersetzt', true)
-    cloud.mode = 'refuse'; await fresh(avec.url); cloud.log = []; await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await button('Fermer'); await tapSpot('camille'); await opened('Camille'); await button("Où est-ce qu'on"); await says('librairie'); await pause(300)
+    cloud.mode = 'refuse'; await fresh(avec.url); cloud.log = []; await button("C'est parti"); await tapSpot('panneau'); await opened('Sortie'); await button('Fermer'); await tapSpot('camille'); await opened('Camille'); await button("Où est-ce qu'on"); await until('Ort notiert', async () => (await saved()).hints.length === 2); await pause(300)
     c('abgelehnte Anmeldung: Spiel läuft lokal, ein Versuch', (await status()) === 'Enregistré sur cet appareil' && (await saved()).hints.length === 2 && cloud.log.length === 1, JSON.stringify(cloud.log))
     cloud.mode = 'ok'; await js(`window.dispatchEvent(new Event('online'))`); await until('nachgeholt', () => row()?.hints.join() === 'heure,lieu'); c('wieder online: Stand nachgeholt', true)
     supabase.s.closeAllConnections(); supabase.s.close(); await load(); await button('Non, c').catch(() => {}); await tapSpot('gauche'); await opened('Devant le gymnase'); c('Supabase nicht erreichbar: Spiel läuft', (await saved()).position === 'gymnase')

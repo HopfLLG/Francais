@@ -37,6 +37,10 @@ function Jeu({ initial }: { initial: Save }) {
   const [online, setOnline] = useState(false)
   const [notice, setNotice] = useState<Indice | null>(null)
   const [brouillon, setBrouillon] = useState<string[]>([])
+  // Nur für diese Sitzung: Der Wortlaut der Nachrichten wird nirgends gespeichert
+  const [envoye, setEnvoye] = useState(false)
+  const [phrase, setPhrase] = useState('')
+  const [texteVisible, setTexteVisible] = useState(false)
   const [depuisTelephone, setDepuisTelephone] = useState(false)
   const [partie, setPartie] = useState(0)
   const cour = useRef<Cour | null>(null)
@@ -112,6 +116,9 @@ function Jeu({ initial }: { initial: Save }) {
     setSave(NEW_SAVE)
     setNotice(null)
     setBrouillon([])
+    setEnvoye(false)
+    setPhrase('')
+    setTexteVisible(false)
     setPartie((n) => n + 1)
     cour.current?.place('depart')
     setPanel('intro')
@@ -147,10 +154,10 @@ function Jeu({ initial }: { initial: Save }) {
           <div className={`feuille feuille--${view}`} key={`${view}-${partie}`}>
             {view === 'intro' && <Introduction onClose={close} />}
             {view === 'panneau' && <Affiche onLearn={learn} onClose={close} />}
-            {view === 'camille' && <Dialogue hints={save.hints} onLearn={learn} onClose={close} />}
+            {view === 'camille' && <Dialogue hints={save.hints} texteVisible={texteVisible} onTexteVisible={setTexteVisible} onLearn={learn} onClose={close} />}
             {view === 'carnet' && <Carnet hints={save.hints} onClose={close} />}
             {view === 'telephone' && (
-              <Telephone save={save} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
+              <Telephone save={save} envoye={envoye} onSent={() => setEnvoye(true)} phrase={phrase} onPhrase={setPhrase} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
             )}
             {view === 'nouvelle' && <Nouvelle onYes={restart} onClose={close} />}
             {view === 'lieu' && away && <Lieu lieu={away} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}

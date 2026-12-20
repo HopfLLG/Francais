@@ -1,16 +1,22 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/portrait-camille.svg'
+import { useVoix } from '../audio/voix'
 import { jeu, noeuds, type Indice } from '../content/jeu'
 import { Aide, Cadre } from './Cadre'
+import { IconeEcouter } from './icones'
 
-type Props = { hints: Indice[]; onLearn: (hint: Indice) => void; onClose: () => void }
+type Props = { hints: Indice[]; texteVisible: boolean; onTexteVisible: (visible: boolean) => void; onLearn: (hint: Indice) => void; onClose: () => void }
 
-export function Dialogue({ hints, onLearn, onClose }: Props) {
+export function Dialogue({ hints, texteVisible, onTexteVisible, onLearn, onClose }: Props) {
   const { nom, debut, reprise } = jeu.dialogue
   const [id, setId] = useState(hints.includes('lieu') ? reprise : debut)
   const line = useRef<HTMLParagraphElement>(null)
   const node = noeuds[id]
+  const { disponible, parle, dire, arreter } = useVoix(id, node.voix ?? node.texte)
+  // Zuerst hören; lässt sich nichts abspielen, steht der Text da
+  const visible = texteVisible || !disponible
   const answer = (vers: string | null) => {
+    arreter()
     if (vers === null) return onClose()
     setId(vers)
     const hint = noeuds[vers].indice
@@ -25,7 +31,16 @@ export function Dialogue({ hints, onLearn, onClose }: Props) {
     <Cadre titre={nom} className="dialogue" onClose={onClose}>
       <img className="dialogue__portrait" src={portrait} alt="" />
       <div className="dialogue__texte">
-        <p className="dialogue__phrase" ref={line} tabIndex={-1} key={id}>{node.texte}</p>
+        <p className={`dialogue__phrase${visible ? '' : ' dialogue__phrase--cachee'}`} ref={line} tabIndex={-1} key={id}>{visible ? node.texte : jeu.dialogue.ecoute}</p>
+        {disponible && (
+          <div className="ecoute">
+            {parle
+              ? <button type="button" className="principal" onClick={arreter}><IconeEcouter /> {jeu.ui.arreter}</button>
+              : <button type="button" className="principal" onClick={() => dire()}><IconeEcouter /> {jeu.ui.ecouter}</button>}
+            <button type="button" className="secondaire" onClick={() => dire(true)}>{jeu.ui.plusLentement}</button>
+            <button type="button" className="lien" onClick={() => onTexteVisible(!texteVisible)}>{visible ? jeu.ui.cacherTexte : jeu.ui.afficherTexte}</button>
+          </div>
+        )}
         <Aide key={`aide-${id}`}>{node.aide}</Aide>
       </div>
       <ul className="reponses">

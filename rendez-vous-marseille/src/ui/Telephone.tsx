@@ -3,13 +3,14 @@ import { jeu } from '../content/jeu'
 import { ecrire, terminer, verifier } from '../content/message'
 import type { Save } from '../save/save'
 import { Aide, Cadre } from './Cadre'
+import { Libre } from './Libre'
 import { IconeEnvoyer, IconeFait } from './icones'
 
-type Props = { save: Save; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onFinish: () => void; onRestart: () => void }
+type Props = { save: Save; envoye: boolean; onSent: () => void; phrase: string; onPhrase: (texte: string) => void; chosen: string[]; onChoose: (ids: string[]) => void; onClose: () => void; onCarnet: () => void; onFinish: () => void; onRestart: () => void }
 const t = jeu.telephone
 const retours = t.retours as Record<string, { texte: string; aide: string }>
 
-export function Telephone({ save, chosen, onChoose, onClose, onCarnet, onFinish, onRestart }: Props) {
+export function Telephone({ save, envoye, onSent, phrase, onPhrase, chosen, onChoose, onClose, onCarnet, onFinish, onRestart }: Props) {
   const [problem, setProblem] = useState<{ key: string; n: number } | null>(null)
   const end = useRef<HTMLHeadingElement>(null)
   const sentNow = useRef(false)
@@ -27,21 +28,31 @@ export function Telephone({ save, chosen, onChoose, onClose, onCarnet, onFinish,
   const send = () => {
     const key = verifier(chosen, t)
     if (key) return setProblem((p) => ({ key, n: (p?.n ?? 0) + 1 }))
+    onSent()
+  }
+  const answer = () => {
     sentNow.current = true
     onFinish()
   }
-  // Der Wortlaut der Nachricht wird nicht gespeichert; nach dem Neuladen steht hier die Musterlösung.
+  // Der Wortlaut beider Nachrichten wird nicht gespeichert; nach dem Neuladen steht hier die Musterlösung.
+  // Die freie Antwort hat keine, dort steht dann ein Vermerk.
   const sent = terminer(ecrire(chosen.length ? chosen : t.solution, t.blocs))
 
   return (
     <Cadre titre={t.contact} className="telephone" onClose={onClose}>
       <div className="fil">
         <p className="bulle bulle--recue">{t.messageInes}</p>
-        {save.finished && (
+        {(save.finished || envoye) && (
           <>
             <p className="bulle bulle--envoyee">{sent}</p>
             <p className="fil__etat"><IconeFait /> {t.envoye}</p>
-            <p className="bulle bulle--recue bulle--reponse">{t.reponse}</p>
+            <p className="bulle bulle--recue bulle--reponse">{t.reponse} {t.libre.question}</p>
+          </>
+        )}
+        {save.finished && (
+          <>
+            <p className="bulle bulle--envoyee bulle--libre">{phrase.trim() || <em>{t.libre.perdu}</em>}</p>
+            <p className="bulle bulle--recue bulle--reponse">{t.libre.merci}</p>
           </>
         )}
       </div>
@@ -50,9 +61,17 @@ export function Telephone({ save, chosen, onChoose, onClose, onCarnet, onFinish,
         <div className="bilan">
           <h3 ref={end} tabIndex={-1}>{jeu.fin.titre}</h3>
           <p>{jeu.fin.texte}</p>
+          <div className="exemple">
+            <h4>{t.libre.exempleTitre}</h4>
+            <p className="exemple__phrase">{t.libre.exemple}</p>
+            <ul lang="de">{t.libre.comparer.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p lang="de">{t.libre.rappel}</p>
+          </div>
           <Aide>{jeu.fin.aide}</Aide>
           <button type="button" className="principal" onClick={onRestart}>{jeu.ui.nouvellePartie}</button>
         </div>
+      ) : envoye ? (
+        <Libre texte={phrase} onTexte={onPhrase} onEnvoyer={answer} />
       ) : !ready ? (
         <div className="etapes">
           <h3>{t.pasEncore}</h3>

@@ -1,6 +1,6 @@
 # Rendez-vous à Marseille
 
-Kleines Point-and-Click-Adventure für Französisch, Klasse 9. Beim Schüleraustausch ändern sich Uhrzeit und Treffpunkt. Die Spielenden lesen den Aushang, fragen Camille nach dem Weg, wählen einen von zwei Ausgängen und schreiben Inès eine Nachricht.
+Kleines Point-and-Click-Adventure für Französisch, Klasse 9. Beim Schüleraustausch ändern sich Uhrzeit und Treffpunkt. Die Spielenden lesen den Aushang, fragen Camille nach dem Weg, wählen einen von zwei Ausgängen und schreiben Inès eine Nachricht. Camille kann man anhören, und am Ende antworten die Spielenden Inès mit eigenen Sätzen.
 
 Technik: React, Vite, TypeScript, Phaser 3. Alle Bilder sind eigene SVG-Zeichnungen aus `grafik/zeichnen.mjs`.
 
@@ -23,13 +23,22 @@ Alle Texte stehen in `src/content/jeu.fr.json`:
 | Abschnitt | Inhalt |
 |---|---|
 | `intro`, `panneau`, `lieux`, `fin` | Einführung, Aushang, Orte hinter den Ausgängen, Abschluss |
-| `dialogue.noeuds` | Gespräch mit Camille. `vers` nennt den nächsten Abschnitt, `null` beendet das Gespräch, `indice` trägt einen Hinweis ins Notizbuch ein |
+| `dialogue.noeuds` | Gespräch mit Camille. `vers` nennt den nächsten Abschnitt, `null` beendet das Gespräch, `indice` trägt einen Hinweis ins Notizbuch ein, `voix` ist ein abweichender Wortlaut zum Vorlesen |
 | `indices` | Einträge im Notizbuch |
 | `telephone.blocs` | Satzbausteine. `role` ist die Aufgabe im Satz, `erreur` die Rückmeldung bei einem falschen Baustein |
+| `telephone.libre` | freie Antwort an Inès: Frage, Ideen, Hinweise (`retours`), Beispiel zum Vergleichen. `minimum` ist die Mindestzahl an Wörtern |
 | `telephone.ordre`, `obligatoire`, `solution` | erlaubte Reihenfolge, Pflichtteile, Musterlösung |
 | `aide` (überall) | deutsche Hilfe zum Aufklappen |
 
 Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Dialogabschnitte, unerreichbare Hinweise und Satzbausteine ohne Rückmeldung. Wer die Musterlösung selbst ändert, passt auch die Beispiele in `tests/inhalte.mjs` an.
+
+## Hören und Schreiben
+
+**Hören:** Camilles Sätze sind zuerst verdeckt. Die Spielenden hören sie an, auf Wunsch langsamer, und können den Text einblenden. Es spielt fertige Aufnahmen aus `src/assets/voix/` ab, beim Spielen geht also kein Text an einen Sprachdienst. Fehlt eine Aufnahme, springt eine französische Stimme ein, die auf dem Gerät selbst läuft. Geht auch das nicht, steht der Text da.
+
+**Aufnahmen:** Künstliche Stimme, erzeugt mit [Voxtral TTS](https://huggingface.co/mistralai/Voxtral-4B-TTS-2603) von Mistral AI, Stimme `fr_female`, Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): nur nicht kommerziell und mit Namensnennung. Sie steht im Spiel auf der Startseite (`intro.credits`). `textes.json` hält fest, welcher Wortlaut aufgenommen ist. Wer einen Satz von Camille ändert, braucht eine neue Aufnahme; bis dahin spricht dort die Gerätestimme, und `npm run check` nennt den Satz.
+
+**Schreiben:** Das Spiel bewertet die freie Antwort nicht. Es weist nur auf sicher erkennbare Punkte hin: zu kurz, kein Grund genannt, kein Infinitiv nach „je voudrais“, fehlender Apostroph. Nur zu kurze Antworten hält es auf. Die Regeln stehen in `src/content/phrase.ts`. Der Text wird nicht gespeichert und ist nach dem Neuladen weg.
 
 ## Supabase einrichten (freiwillig)
 
@@ -72,6 +81,6 @@ npm run lint
 npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 5 Minuten)
 ```
 
-Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme und den Start ohne Supabase ab. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
+Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort und den Start ohne Supabase ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
 
 Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`.
