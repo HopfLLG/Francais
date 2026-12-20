@@ -1,5 +1,5 @@
-import gymnase from '../assets/lieu-gymnase.svg'
-import place from '../assets/lieu-place.svg'
+import gymnase from '../assets/lieu-gymnase.webp'
+import place from '../assets/lieu-place.webp'
 import { jeu, type Indice } from '../content/jeu'
 import { Aide, Cadre } from './Cadre'
 import { Astuce, Consigne } from './Consigne'

@@ -92,4 +92,4 @@ npm run test:navigateur   # spielt das Spiel in Chrome durch (macOS, etwa 5 Minu
 
 Der Browsertest deckt beide Ausgänge, Neuladen, Tastatur, Touch, schmale Bildschirme, Hören mit Aufnahme, mit Gerätestimme und ohne beides, die freie Antwort und den Start ohne Supabase ab. Die Sprachausgabe ist nachgestellt, der Test bleibt stumm. Für das Online-Speichern nutzt er einen nachgestellten Server, nie das echte Projekt.
 
-Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`.
+Bilder ändern: `grafik/zeichnen.mjs` bearbeiten, dann `npm run grafik`. Aus den beiden Ortsbildern (`lieu-…`) entstehen dabei WebP-Dateien, weil ihre Effekte Tablets sonst ausbremsen.

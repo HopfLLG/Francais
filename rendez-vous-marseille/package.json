@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "build": "npm run check && tsc -b && vite build",
     "preview": "vite preview",
-    "grafik": "node grafik/zeichnen.mjs"
+    "grafik": "node grafik/zeichnen.mjs && node grafik/orte.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

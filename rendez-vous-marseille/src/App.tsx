@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import gymnase from './assets/lieu-gymnase.svg'
-import place from './assets/lieu-place.svg'
+import gymnase from './assets/lieu-gymnase.webp'
+import place from './assets/lieu-place.webp'
 import { basculerMusique, useMusique } from './audio/musique'
 import { jeu, type Endroit, type Indice } from './content/jeu'
 import type { Cour } from './game/cour'
