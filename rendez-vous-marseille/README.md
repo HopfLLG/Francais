@@ -35,11 +35,11 @@ Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Di
 
 Gespeichert werden nur gelesene Hinweise, letzte Position und Abschluss, dazu eine zufällige Sitzungskennung und der Zeitpunkt. Namen, E-Mail-Adressen und der Wortlaut der Nachricht werden nicht gespeichert.
 
-**Stand: noch nicht eingerichtet.** Migration und Einstellung wurden im Projekt noch nicht angewendet.
+**Stand 20.12.2026:** Migration angewendet, anonyme Anmeldungen eingeschaltet, mit der echten Datenbank getestet. Die Schritte gelten für eine neue Einrichtung.
 
 1. Im vorhandenen Supabase-Projekt den SQL-Editor öffnen und `supabase/migrations/20261219220000_marseille_saves.sql` ausführen. Die Datei legt nur Neues an.
-2. Unter *Authentication → Sign In / Providers* die Option *Allow anonymous sign-ins* einschalten. Sie gilt für das ganze Projekt. Die Regeln der beiden Chemie-Spiele gelten nur für nicht angemeldete Zugriffe (`anon`) und geben den neuen Sitzungen keine Rechte.
-3. Unter *Authentication → Rate Limits* die Grenze für anonyme Anmeldungen erhöhen, etwa auf 100. Voreingestellt sind 30 je Stunde und Internetadresse, und eine ganze Klasse teilt sich im Schulnetz meist eine. Ist die Grenze erreicht, spielen die übrigen Geräte normal weiter und speichern im Browser.
+2. Unter *Authentication → Sign In / Providers* die Option *Allow anonymous sign-ins* einschalten. Sie gilt für das ganze Projekt. Anonyme Sitzungen haben die Datenbankrolle `authenticated`. Deshalb bei allen anderen Tabellen im Projekt prüfen, was diese Rolle darf. CAPTCHA ausgeschaltet lassen, das Spiel unterstützt es nicht.
+3. Unter *Authentication → Rate Limits* die Grenze für anonyme Anmeldungen prüfen. Voreingestellt sind 30 je Stunde und Internetadresse. Das reicht für einen Kurs, bei mehreren Gruppen zugleich erhöhen: Im Schulnetz teilen sich meist alle eine Adresse. Ist die Grenze erreicht, spielen die übrigen Geräte normal weiter und speichern im Browser.
 4. `.env.example` nach `.env.local` kopieren und Projekt-URL und Publishable Key eintragen. Niemals einen Secret- oder `service_role`-Schlüssel verwenden: Alle Werte landen lesbar im Browser.
 5. `npm run dev` neu starten. Nach dem ersten Hinweis steht oben „Enregistré en ligne“ (nur auf breiten Displays).
 

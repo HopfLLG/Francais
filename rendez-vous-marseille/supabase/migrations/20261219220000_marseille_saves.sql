@@ -1,5 +1,5 @@
 -- „Rendez-vous à Marseille“: ein Spielstand je anonymer Sitzung.
--- NOCH NICHT ANGEWENDET. Erst nach Freigabe im SQL-Editor des vorhandenen Projekts ausführen.
+-- Angewendet am 20.12.2026 im vorhandenen Projekt. Nicht noch einmal ausführen.
 -- Die Migration legt nur Neues an und ändert keine vorhandene Tabelle.
 
 begin;
