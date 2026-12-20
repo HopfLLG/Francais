@@ -67,7 +67,7 @@ Kapitel 2 und 3 nutzen dieselben Komponenten aus `src/ui/commun/`: Rahmen mit Ko
 
 **Einstieg:** Den Text der Startseite liest auf Knopfdruck eine Frauenstimme vor (`intro.mp3`, `fr_female`).
 
-**Spielfigur:** Tippt man im Gespräch eine Antwort an, spricht sie eine Männerstimme (`fr_male`, ebenfalls Voxtral TTS). Aufnahmen und Wortlaut liegen in `src/assets/voix/joueur/`. Fehlt eine Aufnahme, bleibt die Spielfigur stumm, und `npm run check` nennt den Satz. Danach antwortet Camille von selbst; nur ihr erster Satz wartet auf den Knopf. Beide nutzen denselben Audiospieler (`src/audio/lecteur.ts`), weil Safari Ton ohne neuen Klick sonst ablehnt.
+**Spielfigur:** Tippt man im Gespräch eine Antwort an, spricht sie eine Männerstimme (`fr_male`, ebenfalls Voxtral TTS). Aufnahmen und Wortlaut liegen in `src/assets/voix/joueur/`. Fehlt eine Aufnahme, bleibt die Spielfigur stumm, und `npm run check` nennt den Satz. Camille spricht von selbst, sobald ihr Satz erscheint, aber erst nach der Spielfigur (`useSpontane` in `src/audio/voix.ts`). Beide nutzen denselben Audiospieler (`src/audio/lecteur.ts`), weil Safari Ton ohne neuen Klick sonst ablehnt. Das erste Antippen schaltet ihn mit kurzer Stille frei. Direkt nach dem Neuladen bleibt Camille still, bis jemand den Hörknopf antippt.
 
 **Musik:** `src/assets/musique.mp3` läuft leise in Schleife, erzeugt mit [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5). Sie beginnt nach dem ersten Klick, pausiert, solange jemand spricht, und lässt sich mit dem Notenknopf oben abschalten. Die Wahl merkt sich der Browser. Wer eine andere Datei einsetzt, muss sie schon leise abmischen: iPhones und iPads lassen die Lautstärke nicht vom Spiel regeln.
 

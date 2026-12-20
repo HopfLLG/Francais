@@ -2,7 +2,7 @@
 // Gerätestimmen nur, wenn sie lokal laufen: Der Text verlässt das Gerät nicht.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import textes from '../assets/voix/textes.json'
-import { taireJoueur } from './joueur'
+import { apresJoueur, taireJoueur } from './joueur'
 import { jouer } from './lecteur'
 import { pendantLaParole } from './musique'
 
@@ -89,7 +89,7 @@ export function useVoix(id: string, texte: string) {
     synth.speak(u)
   }
 
-  /** `auto`: ohne Klick gestartet, direkt nach der Spielfigur */
+  /** `auto`: von selbst gestartet. Lehnt der Browser das ab, bleibt der Hörknopf. */
   const dire = (lent = false, auto = false) => {
     taireJoueur()
     arreter()
@@ -107,4 +107,13 @@ export function useVoix(id: string, texte: string) {
     }
   }
   return { disponible, parle, dejaEntendu: entendu === id, dire, arreter }
+}
+
+/** Camille spricht von selbst, sobald ihr Satz erscheint, aber erst nach der Spielfigur. `tour` ändert sich mit jedem Satz; `dire` ist null, wenn sie nichts sagt. */
+export function useSpontane(tour: unknown, dire: ((lent: boolean, auto: boolean) => void) | null, lent = false) {
+  const actuel = useRef({ dire, lent })
+  useEffect(() => {
+    actuel.current = { dire, lent }
+  })
+  useEffect(() => apresJoueur(() => actuel.current.dire?.(actuel.current.lent, true)), [tour])
 }

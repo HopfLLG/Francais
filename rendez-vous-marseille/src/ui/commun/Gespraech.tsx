@@ -3,7 +3,7 @@ import sonnerie from '../../assets/sonnerie.mp3'
 import { direJoueur, taireJoueur } from '../../audio/joueur'
 import { jouer } from '../../audio/lecteur'
 import { pendantLaParole } from '../../audio/musique'
-import { useVoix } from '../../audio/voix'
+import { useSpontane, useVoix } from '../../audio/voix'
 import { commun, type Dialogue } from '../../content/commun'
 import { jeu } from '../../content/jeu'
 import { Aide } from '../Cadre'
@@ -35,19 +35,14 @@ type Props = Lecture & {
 /** Gespräch mit einer oder mehreren Figuren. Nur Camille ist zu hören, ihr Text ist zuerst verdeckt. */
 export function Gespraech({ id, dialogue: d, vue, actif, texteVisible, onTexteVisible, onFini }: Props) {
   // `tour` zählt jede Antwort: Camille kann denselben Satz zweimal sagen
-  const [{ ou, tour }, setPlace] = useState({ ou: d.debut, tour: 0 })
+  const [{ ou, tour, lent }, setPlace] = useState({ ou: d.debut, tour: 0, lent: false })
   useGarde(`${id}${tour}`)
   const node = d.noeuds[ou]
   const parCamille = node.qui === 'camille'
   const line = useRef<HTMLParagraphElement>(null)
   const voix = useVoix(ou, node.voix ?? node.texte)
   const { disponible, dire, arreter } = voix
-  // Immer die Fassung für den aktuellen Satz; null, sobald das Gespräch zu ist oder das Notizbuch davor liegt
-  const suite = useRef<typeof dire | null>(null)
-  useEffect(() => {
-    suite.current = actif && parCamille ? dire : null
-    return () => void (suite.current = null)
-  })
+  useSpontane(tour, actif && parCamille ? dire : null, lent)
   useEffect(() => {
     if (actif) return
     arreter()
@@ -73,12 +68,11 @@ export function Gespraech({ id, dialogue: d, vue, actif, texteVisible, onTexteVi
   }, [tour, d.message])
 
   const visible = !parCamille || texteVisible || !disponible
-  const aller = (vers: string | null) => (vers === null ? onFini() : setPlace({ ou: vers, tour: tour + 1 }))
+  const aller = (vers: string | null, lent = false) => (vers === null ? onFini() : setPlace({ ou: vers, tour: tour + 1, lent }))
   const repondre = (texte: string, vers: string | null, lent = false) => {
     arreter()
-    // Kurz warten: Ohne Aufnahme der Spielfigur käme Camille sonst dran, bevor ihr neuer Satz da ist
-    direJoueur(texte, vers === null ? undefined : () => void setTimeout(() => suite.current?.(lent, true)))
-    aller(vers)
+    direJoueur(texte)
+    aller(vers, lent)
   }
   const continuer = () => {
     arreter()

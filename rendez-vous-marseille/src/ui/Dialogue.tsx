@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import portrait from '../assets/portrait-camille.svg'
 import { direJoueur } from '../audio/joueur'
-import { useVoix } from '../audio/voix'
+import { useSpontane, useVoix } from '../audio/voix'
 import { jeu, noeuds, type Indice } from '../content/jeu'
 import { Aide, Cadre } from './Cadre'
 import { Consigne } from './Consigne'
@@ -12,26 +12,21 @@ type Props = { hints: Indice[]; texteVisible: boolean; onTexteVisible: (visible:
 
 export function Dialogue({ hints, texteVisible, onTexteVisible, onLearn, onClose }: Props) {
   const { nom, debut, reprise } = jeu.dialogue
-  const [id, setId] = useState(hints.includes('lieu') ? reprise : debut)
+  // `tour` zählt jede Antwort: Camille kann denselben Satz zweimal sagen
+  const [{ id, tour }, setPlace] = useState<{ id: string; tour: number }>({ id: hints.includes('lieu') ? reprise : debut, tour: 0 })
   useGarde(id)
   const line = useRef<HTMLParagraphElement>(null)
   const node = noeuds[id]
   const voix = useVoix(id, node.voix ?? node.texte)
   const { disponible, dire, arreter } = voix
-  // Immer die Fassung für den aktuellen Satz; null, sobald das Gespräch zu ist
-  const suite = useRef<typeof dire | null>(null)
-  useEffect(() => {
-    suite.current = dire
-    return () => void (suite.current = null)
-  })
+  useSpontane(tour, dire)
   // Zuerst hören; lässt sich nichts abspielen, steht der Text da
   const visible = texteVisible || !disponible
   const answer = (texte: string, vers: string | null) => {
     arreter()
-    // Erst die Spielfigur, dann von selbst Camille
-    direJoueur(texte, vers === null ? undefined : () => suite.current?.(false, true))
+    direJoueur(texte)
     if (vers === null) return onClose()
-    setId(vers)
+    setPlace({ id: vers, tour: tour + 1 })
     const hint = noeuds[vers].indice
     if (hint) onLearn(hint)
     // Der neue Satz wird vorgelesen; von dort führt Tab zu den Antworten

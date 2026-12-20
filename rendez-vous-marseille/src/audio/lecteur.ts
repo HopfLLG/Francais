@@ -7,6 +7,21 @@ let piste: HTMLAudioElement | undefined
 let tour = 0
 let garde: ReturnType<typeof setTimeout> | undefined
 
+// Beim ersten Antippen kurz Stille abspielen: Danach darf der Spieler auch ohne Klick sprechen.
+// `touchend` zusätzlich, weil das Spielfeld auf Tablets kein `click` auslöst. Nach dem Wischen lehnt Safari ab, dann gilt das nächste Antippen.
+const SILENCE = 'data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACA' + 'gICA'.repeat(133)
+const liberer = () => {
+  const a = (piste ??= new Audio())
+  // Spielt schon etwas, hat dieser oder ein früherer Klick den Spieler freigeschaltet
+  if (!a.paused) return libre()
+  a.src = SILENCE
+  a.play().then(libre, () => {})
+}
+const libre = () => {
+  for (const geste of ['click', 'touchend']) window.removeEventListener(geste, liberer)
+}
+for (const geste of ['click', 'touchend']) window.addEventListener(geste, liberer)
+
 /** Spielt eine Aufnahme und bricht die vorige ab. Die Rückgabe hält sie an; `fin` kommt dann nicht mehr. */
 export function jouer(url: string, vitesse: number, fin: (issue: Issue) => void, debut?: () => void): () => void {
   const a = (piste ??= new Audio())

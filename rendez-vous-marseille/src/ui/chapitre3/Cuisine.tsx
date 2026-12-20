@@ -38,7 +38,7 @@ export function Gant({ lecture, onFini }: { lecture: Lecture; onFini: () => void
       image={<Vue id="cuisine" />}
       avant={<Pense pensee={t.pense} vue={vue} />}
       erreur={([p]) => p?.reaction && (
-        <Replique parole={p.reaction} auto {...lecture}>
+        <Replique parole={p.reaction} {...lecture}>
           {p.objet && <div className="objet__image objet__image--grand">{vue(p.objet)}</div>}
           <Astuce><p lang="de">{p.indice}</p></Astuce>
         </Replique>
