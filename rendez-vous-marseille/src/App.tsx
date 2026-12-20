@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import gymnase from './assets/lieu-gymnase.svg'
 import place from './assets/lieu-place.svg'
+import { basculerMusique, useMusique } from './audio/musique'
 import { jeu, type Endroit, type Indice } from './content/jeu'
 import type { Cour } from './game/cour'
 import { readCloud, retryWhenOnline, writeCloud } from './save/cloud'
@@ -11,7 +12,7 @@ import { Dialogue } from './ui/Dialogue'
 import { Lieu } from './ui/Lieu'
 import { Affiche, Introduction, Nouvelle } from './ui/Pages'
 import { Telephone } from './ui/Telephone'
-import { IconeCarnet, IconeNouvelle, IconeTelephone } from './ui/icones'
+import { IconeCarnet, IconeMusique, IconeNouvelle, IconeTelephone } from './ui/icones'
 
 type Panel = 'intro' | 'panneau' | 'camille' | 'carnet' | 'telephone' | 'nouvelle'
 
@@ -42,6 +43,7 @@ function Jeu({ initial }: { initial: Save }) {
   const [phrase, setPhrase] = useState('')
   const [texteVisible, setTexteVisible] = useState(false)
   const [depuisTelephone, setDepuisTelephone] = useState(false)
+  const musique = useMusique()
   const [partie, setPartie] = useState(0)
   const cour = useRef<Cour | null>(null)
   const errand = useRef(0)
@@ -145,6 +147,7 @@ function Jeu({ initial }: { initial: Save }) {
         <nav aria-label="Menu">
           {tool('carnet', jeu.ui.carnet, <IconeCarnet />, save.hints.length > 0 && <span className="compte">{save.hints.length}</span>)}
           {tool('telephone', jeu.ui.telephone, <IconeTelephone />)}
+          <button type="button" className="outil outil--icone" aria-pressed={musique} title={musique ? jeu.ui.couperMusique : jeu.ui.mettreMusique} onClick={basculerMusique}><IconeMusique active={musique} /><span className="lecteur">{jeu.ui.musique}</span></button>
           {tool('nouvelle', jeu.ui.nouvellePartie, <IconeNouvelle />)}
         </nav>
       </header>

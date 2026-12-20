@@ -3,6 +3,9 @@
     "titre": "Rendez-vous à Marseille",
     "carnet": "Carnet",
     "telephone": "Téléphone",
+    "musique": "Musique",
+    "couperMusique": "Couper la musique",
+    "mettreMusique": "Mettre la musique",
     "nouvellePartie": "Nouvelle partie",
     "fermer": "Fermer",
     "retourCour": "Retourner dans la cour",
@@ -28,7 +31,7 @@
     ],
     "missions": ["Trouve la nouvelle heure.", "Trouve le nouveau lieu et va là-bas.", "Écris un message à Inès."],
     "bouton": "C'est parti !",
-    "credits": "Voix de Camille : voix de synthèse, Voxtral TTS (Mistral AI), CC BY-NC 4.0",
+    "credits": "Voix de Camille : voix de synthèse, Voxtral TTS (Mistral AI), CC BY-NC 4.0. Musique créée avec ACE-Step 1.5.",
     "aide": "Du bist beim Schüleraustausch in Marseille und mit Inès verabredet. Uhrzeit und Treffpunkt haben sich geändert. Finde beides heraus, geh zum neuen Treffpunkt und schreib Inès eine Nachricht. Klicke dafür im Schulhof auf das schwarze Brett, auf Camille oder auf einen Ausgang. Mit der Tastatur geht es auch: Tab zum Wählen, Enter zum Öffnen."
   },
   "endroits": {

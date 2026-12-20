@@ -92,7 +92,7 @@ try {
   const VOIX = [{ name: 'Anna', lang: 'de-DE', localService: true }, { name: 'Flo', lang: 'fr-FR', localService: true }, { name: 'Google français', lang: 'fr-FR', localService: false }, { name: 'Thomas', lang: 'fr_FR', localService: true }]
   await parler(VOIX)
   // Aufnahmen laufen wirklich, aber stumm; „joue“ merkt sich, was wie schnell abgespielt wurde
-  await p('Page.addScriptToEvaluateOnNewDocument', { source: `window.joue=[];const spiel=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){const e={src:this.src,rate:this.playbackRate,ton:false};window.joue.push(e);this.addEventListener('playing',()=>{e.ton=true});return spiel.call(this)}` })
+  await p('Page.addScriptToEvaluateOnNewDocument', { source: `window.joue=[];const spiel=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(/musique/.test(this.src)){window.musique=this;return spiel.call(this)}const e={src:this.src,rate:this.playbackRate,ton:false};window.joue.push(e);this.addEventListener('playing',()=>{e.ton=true});return spiel.call(this)}` })
   let site_ = sans.url, label = ''
   const c = (name, ok, info) => check(`${label}: ${name}`, ok, info)
   const size = (width, height, mobile = false, scale = 1) => Promise.all([p('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile }), p('Emulation.setTouchEmulationEnabled', { enabled: mobile })])
@@ -133,6 +133,10 @@ try {
   const play = async () => {
     await opened('rendez-vous qui change'); await fits('01-intro')
     await button("C'est parti"); await closed(); await fits('02-hof')
+    // Hintergrundmusik: läuft nach dem ersten Klick, Abschalten bleibt auch nach dem Neuladen
+    const musik = (an) => until(an ? 'Musik an' : 'Musik aus', () => js(`(window.musique ? !window.musique.paused && window.musique.currentTime > 0 : false)===${an}`))
+    await musik(true); await button('Musique'); await musik(false); await load(); await opened('rendez-vous qui change'); await button("C'est parti"); await closed(); await pause(300)
+    c('abgeschaltete Musik bleibt aus und wird nicht geladen', (await js('window.musique===undefined')) && (await js(`document.querySelector('.outil--icone').getAttribute('aria-pressed')`)) === 'false'); await button('Musique'); await musik(true)
     if (!touch) {
       const { x, y } = await spotPoint('droite'); await p('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y })
       await until('Etikett', () => js(`document.querySelector('.etiquette')?.textContent==='La sortie de droite'`)); await shot('03-hover')
@@ -151,7 +155,7 @@ try {
     // Camille
     await tapSpot('camille'); await opened('Camille'); await fits('08-camille')
     c('Text erst nach dem Hören', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Tu es dans le groupe')`)))
-    await button('Écouter'); await until('Stopp-Knopf', () => js(`txt(document.querySelector('.ecoute')).includes('Arrêter')`)); await until('Aufnahme läuft', () => js('window.joue[0]?.ton')); await button('Arrêter'); await button('Plus lentement'); await until('langsame Aufnahme läuft', () => js('window.joue[1]?.ton'))
+    await button('Écouter'); await until('Stopp-Knopf', () => js(`txt(document.querySelector('.ecoute')).includes('Arrêter')`)); await until('Aufnahme läuft', () => js('window.joue[0]?.ton')); c('Musik schweigt, solange Camille spricht', await js('window.musique.paused')); await button('Arrêter'); await musik(true); await button('Plus lentement'); await until('langsame Aufnahme läuft', () => js('window.joue[1]?.ton'))
     const joue = await js('window.joue'); c('Aufnahme von Camille, normal und langsam', joue.length === 2 && joue.every((d) => /\/bonjour-[^/]*\.mp3$/.test(d.src)) && joue[1].rate < joue[0].rate && (await js('window.dit.length')) === 0, JSON.stringify(joue))
     await button('À quelle heure'); await until('verstummt', () => js(`txt(document.querySelector('.ecoute')).includes('Écouter')`)); c('nächster Satz wieder verdeckt', !(await js(`txt(document.querySelector('.panneau-ui')).includes('Regarde sur le panneau')`)))
     await button('Afficher le texte'); await fits('08-camille-texte')

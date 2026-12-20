@@ -2,6 +2,7 @@
 // Gerätestimmen nur, wenn sie lokal laufen: Der Text verlässt das Gerät nicht.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import textes from '../assets/voix/textes.json'
+import { pendantLaParole } from './musique'
 
 const FICHIERS = import.meta.glob<string>('../assets/voix/*.mp3', { eager: true, query: '?url', import: 'default' })
 const simple = (texte: string) => texte.replaceAll('\u00a0', ' ')
@@ -54,6 +55,11 @@ export function useVoix(id: string, texte: string) {
     setParle(false)
   }, [])
   useEffect(() => arreter, [arreter])
+  useEffect(() => {
+    if (!parle) return
+    pendantLaParole(true)
+    return () => pendantLaParole(false)
+  }, [parle])
 
   const lire = (lent: boolean) => {
     if (!synth || !voix) return

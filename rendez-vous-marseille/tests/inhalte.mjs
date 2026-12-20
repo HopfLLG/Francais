@@ -60,6 +60,7 @@ for (let i = 0; i < t.solution.length; i++)
 assert.equal(ecrire(t.solution, t.blocs), "Salut Inès ! Le rendez-vous a changé : on se retrouve à quinze heures quinze devant la librairie. À tout à l'heure !")
 assert.equal(terminer(ecrire(['salut', 'verbe', 'lieu-librairie', 'heure-nouvelle'], t.blocs)), 'Salut Inès ! On se retrouve devant la librairie à quinze heures quinze.')
 
+assert(existsSync(new URL('../src/assets/musique.mp3', import.meta.url)), 'Hintergrundmusik „musique.mp3“ fehlt')
 // Aufnahmen: Nach einer Textänderung spielt das Spiel die alte Aufnahme nicht mehr ab, sondern nutzt die Gerätestimme
 const voix = new URL('../src/assets/voix/', import.meta.url)
 const textes = JSON.parse(readFileSync(new URL('textes.json', voix), 'utf8'))

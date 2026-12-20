@@ -38,6 +38,8 @@ Nach jeder Änderung `npm run check` ausführen. Die Prüfung findet fehlende Di
 
 **Aufnahmen:** Künstliche Stimme, erzeugt mit [Voxtral TTS](https://huggingface.co/mistralai/Voxtral-4B-TTS-2603) von Mistral AI, Stimme `fr_female`, Lizenz [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): nur nicht kommerziell und mit Namensnennung. Sie steht im Spiel auf der Startseite (`intro.credits`). `textes.json` hält fest, welcher Wortlaut aufgenommen ist. Wer einen Satz von Camille ändert, braucht eine neue Aufnahme; bis dahin spricht dort die Gerätestimme, und `npm run check` nennt den Satz.
 
+**Musik:** `src/assets/musique.mp3` läuft leise in Schleife, erzeugt mit [ACE-Step 1.5](https://github.com/ace-step/ACE-Step-1.5). Sie beginnt nach dem ersten Klick, pausiert, solange Camille spricht, und lässt sich mit dem Notenknopf oben abschalten. Die Wahl merkt sich der Browser. Wer eine andere Datei einsetzt, muss sie schon leise abmischen: iPhones und iPads lassen die Lautstärke nicht vom Spiel regeln.
+
 **Schreiben:** Das Spiel bewertet die freie Antwort nicht. Es weist nur auf sicher erkennbare Punkte hin: zu kurz, kein Grund genannt, kein Infinitiv nach „je voudrais“, fehlender Apostroph. Nur zu kurze Antworten hält es auf. Die Regeln stehen in `src/content/phrase.ts`. Der Text wird nicht gespeichert und ist nach dem Neuladen weg.
 
 ## Supabase einrichten (freiwillig)
