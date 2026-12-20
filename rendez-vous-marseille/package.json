@@ -1,0 +1,32 @@
+{
+  "name": "rendez-vous-a-marseille",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "node tests/inhalte.mjs",
+    "test:navigateur": "node tests/navigateur.mjs",
+    "lint": "oxlint",
+    "build": "npm run check && tsc -b && vite build",
+    "preview": "vite preview",
+    "grafik": "node grafik/zeichnen.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@supabase/supabase-js": "^2.120.1",
+    "phaser": "^3.90.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxlint": "^1.98.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.4"
+  }
+}

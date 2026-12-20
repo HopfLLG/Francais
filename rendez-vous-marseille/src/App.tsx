@@ -1,0 +1,163 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import gymnase from './assets/lieu-gymnase.svg'
+import place from './assets/lieu-place.svg'
+import { jeu, type Endroit, type Indice } from './content/jeu'
+import type { Cour } from './game/cour'
+import { readCloud, retryWhenOnline, writeCloud } from './save/cloud'
+import { NEW_SAVE, readLocal, writeLocal, type Save } from './save/save'
+import { Champ } from './ui/Champ'
+import { Carnet } from './ui/Carnet'
+import { Dialogue } from './ui/Dialogue'
+import { Lieu } from './ui/Lieu'
+import { Affiche, Introduction, Nouvelle } from './ui/Pages'
+import { Telephone } from './ui/Telephone'
+import { IconeCarnet, IconeNouvelle, IconeTelephone } from './ui/icones'
+
+type Panel = 'intro' | 'panneau' | 'camille' | 'carnet' | 'telephone' | 'nouvelle'
+
+export default function App() {
+  const [save, setSave] = useState<Save | null>(readLocal)
+  // Ohne lokalen Stand einmal nachsehen, ob die Sitzung online einen hat
+  useEffect(() => {
+    if (save) return
+    let alive = true
+    void readCloud().then((cloud) => alive && setSave(cloud ?? NEW_SAVE))
+    return () => {
+      alive = false
+    }
+  }, [save])
+  return save ? <Jeu initial={save} /> : <p className="attente" role="status">{jeu.ui.chargement}</p>
+}
+
+const isNew = (s: Save) => s.position === 'depart' && s.hints.length === 0 && !s.finished
+
+function Jeu({ initial }: { initial: Save }) {
+  const [save, setSave] = useState(initial)
+  const [panel, setPanel] = useState<Panel | null>(isNew(initial) ? 'intro' : null)
+  const [online, setOnline] = useState(false)
+  const [notice, setNotice] = useState<Indice | null>(null)
+  const [brouillon, setBrouillon] = useState<string[]>([])
+  const [depuisTelephone, setDepuisTelephone] = useState(false)
+  const [partie, setPartie] = useState(0)
+  const cour = useRef<Cour | null>(null)
+  const errand = useRef(0)
+  const opener = useRef<HTMLElement | null>(null)
+  const first = useRef(true)
+
+  useEffect(() => {
+    // Den geladenen Stand nicht gleich zurückschreiben: Erst eine Änderung zählt.
+    if (first.current && isNew(save)) return
+    first.current = false
+    writeLocal(save)
+    void writeCloud(save, setOnline)
+  }, [save])
+  useEffect(() => retryWhenOnline(setOnline), [])
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(null), 3200)
+    return () => clearTimeout(timer)
+  }, [notice])
+
+  const away = save.position === 'gymnase' || save.position === 'place' ? save.position : null
+  const view = panel ?? (away ? 'lieu' : null)
+
+  const open = useCallback((next: Panel) => {
+    errand.current++ // Ein laufender Gang öffnet danach nichts mehr
+    if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) opener.current = document.activeElement
+    setDepuisTelephone(false)
+    setPanel(next)
+  }, [])
+  const close = useCallback(() => {
+    if (panel === 'carnet' && depuisTelephone) {
+      setDepuisTelephone(false)
+      return setPanel('telephone')
+    }
+    setPanel(null)
+    // Fokus zurück an die Stelle, von der aus das Feld geöffnet wurde
+    requestAnimationFrame(() => {
+      if (document.querySelector('.panneau-ui')) return
+      if (opener.current?.isConnected) opener.current.focus({ preventScroll: true })
+    })
+  }, [panel, depuisTelephone])
+
+  const learn = useCallback((hint: Indice) => {
+    if (save.hints.includes(hint)) return
+    setNotice(hint)
+    setSave((s) => (s.hints.includes(hint) ? s : { ...s, hints: [...s.hints, hint] }))
+  }, [save.hints])
+
+  const visit = useCallback((id: Endroit) => {
+    opener.current = document.querySelector(`[data-endroit="${id}"]`)
+    const mine = ++errand.current
+    const arrive = () => {
+      if (mine !== errand.current) return
+      setSave((s) => ({ ...s, position: id === 'gauche' ? 'gymnase' : id === 'droite' ? 'place' : id }))
+      if (id === 'panneau' || id === 'camille') setPanel(id)
+    }
+    if (cour.current) cour.current.goTo(id, arrive)
+    else arrive()
+  }, [])
+
+  const back = () => {
+    const id: Endroit = away === 'gymnase' ? 'gauche' : 'droite'
+    cour.current?.place(id)
+    setPanel(null)
+    setSave((s) => ({ ...s, position: id }))
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-endroit="${id}"]`)?.focus({ preventScroll: true }))
+  }
+
+  const restart = () => {
+    errand.current++
+    first.current = false
+    setSave(NEW_SAVE)
+    setNotice(null)
+    setBrouillon([])
+    setPartie((n) => n + 1)
+    cour.current?.place('depart')
+    setPanel('intro')
+  }
+
+  useEffect(() => {
+    if (!panel) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [panel, close])
+
+  const tool = (id: Panel, label: string, icon: React.ReactNode, extra?: React.ReactNode) => (
+    <button type="button" className="outil" aria-expanded={panel === id} onClick={() => (panel === id ? close() : open(id))}>
+      {icon}<span className="outil__nom">{label}</span>{extra}
+    </button>
+  )
+
+  return (
+    <div className="jeu" data-view={view ?? 'cour'}>
+      <header className="barre">
+        <h1>{jeu.ui.titre}</h1>
+        <p className="statut">{online ? jeu.ui.enregistreEnLigne : jeu.ui.enregistreIci}</p>
+        <nav aria-label="Menu">
+          {tool('carnet', jeu.ui.carnet, <IconeCarnet />, save.hints.length > 0 && <span className="compte">{save.hints.length}</span>)}
+          {tool('telephone', jeu.ui.telephone, <IconeTelephone />)}
+          {tool('nouvelle', jeu.ui.nouvellePartie, <IconeNouvelle />)}
+        </nav>
+      </header>
+      <main className="plateau">
+        <Champ cour={cour} start={away ? (away === 'gymnase' ? 'gauche' : 'droite') : (save.position as 'depart' | Endroit)} active={!view} onVisit={visit} decor={away && panel ? (away === 'gymnase' ? gymnase : place) : undefined} />
+        {view && (
+          <div className={`feuille feuille--${view}`} key={`${view}-${partie}`}>
+            {view === 'intro' && <Introduction onClose={close} />}
+            {view === 'panneau' && <Affiche onLearn={learn} onClose={close} />}
+            {view === 'camille' && <Dialogue hints={save.hints} onLearn={learn} onClose={close} />}
+            {view === 'carnet' && <Carnet hints={save.hints} onClose={close} />}
+            {view === 'telephone' && (
+              <Telephone save={save} chosen={brouillon} onChoose={setBrouillon} onClose={close} onCarnet={() => { setDepuisTelephone(true); setPanel('carnet') }} onFinish={() => setSave((s) => ({ ...s, finished: true }))} onRestart={restart} />
+            )}
+            {view === 'nouvelle' && <Nouvelle onYes={restart} onClose={close} />}
+            {view === 'lieu' && away && <Lieu lieu={away} hints={save.hints} onBack={back} onCarnet={() => open('carnet')} onWrite={() => open('telephone')} />}
+          </div>
+        )}
+        <p className="avis" role="status">{notice && <span key={notice}><IconeCarnet /> {jeu.ui.indiceTrouve}</span>}</p>
+      </main>
+    </div>
+  )
+}

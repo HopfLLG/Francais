@@ -1,0 +1,220 @@
+{
+  "ui": {
+    "titre": "Rendez-vous à Marseille",
+    "carnet": "Carnet",
+    "telephone": "Téléphone",
+    "nouvellePartie": "Nouvelle partie",
+    "fermer": "Fermer",
+    "retourCour": "Retourner dans la cour",
+    "ouvrirCarnet": "Relire le carnet",
+    "aide": "Hilfe auf Deutsch",
+    "lieuxDeLaCour": "Où veux-tu aller ?",
+    "chargement": "La cour se prépare…",
+    "sansImage": "L'image ne s'affiche pas, mais tu peux jouer avec les boutons.",
+    "indiceTrouve": "Noté dans le carnet !",
+    "enregistreIci": "Enregistré sur cet appareil",
+    "enregistreEnLigne": "Enregistré en ligne"
+  },
+  "intro": {
+    "titre": "Un rendez-vous qui change",
+    "texte": [
+      "Tu participes à un échange scolaire à Marseille. Cet après-midi, tu retrouves ton amie Inès.",
+      "Mais l'heure et le lieu du rendez-vous ont changé ! Inès ne le sait pas encore."
+    ],
+    "missions": ["Trouve la nouvelle heure.", "Trouve le nouveau lieu et va là-bas.", "Écris un message à Inès."],
+    "bouton": "C'est parti !",
+    "aide": "Du bist beim Schüleraustausch in Marseille und mit Inès verabredet. Uhrzeit und Treffpunkt haben sich geändert. Finde beides heraus, geh zum neuen Treffpunkt und schreib Inès eine Nachricht. Klicke dafür im Schulhof auf das schwarze Brett, auf Camille oder auf einen Ausgang. Mit der Tastatur geht es auch: Tab zum Wählen, Enter zum Öffnen."
+  },
+  "endroits": {
+    "gauche": { "etiquette": "La sortie de gauche", "description": "La sortie de gauche, à côté des deux vélos" },
+    "panneau": { "etiquette": "Le panneau", "description": "Le panneau d'affichage" },
+    "camille": { "etiquette": "Camille", "description": "Parler à Camille" },
+    "droite": { "etiquette": "La sortie de droite", "description": "La sortie de droite, à côté de la fontaine" }
+  },
+  "indices": {
+    "heure": { "titre": "La nouvelle heure", "texte": "Rendez-vous à 15 h 15 (quinze heures quinze), pas à 14 h 30.", "source": "Le panneau" },
+    "lieu": { "titre": "Le nouveau lieu", "texte": "On se retrouve devant la librairie, sur la place.", "source": "Camille" },
+    "chemin": { "titre": "Le chemin", "texte": "Traverse la cour. Prends la sortie à côté de la fontaine.", "source": "Camille" }
+  },
+  "carnet": {
+    "titre": "Mon carnet",
+    "vide": "Ton carnet est encore vide. Regarde bien autour de toi et parle aux gens.",
+    "reste": "Il y a encore des informations à trouver.",
+    "complet": "Tu as tout trouvé !",
+    "source": "Source :",
+    "aide": "Hier steht alles, was du schon herausgefunden hast. Neue Hinweise findest du am schwarzen Brett und im Gespräch mit Camille."
+  },
+  "panneau": {
+    "indice": "heure",
+    "surtitre": "Échange franco-allemand",
+    "titre": "Sortie au Vieux-Port",
+    "date": "Cet après-midi",
+    "alerte": "Attention, l'heure change !",
+    "etiquetteHeure": "Rendez-vous",
+    "ancienneHeure": "14 h 30",
+    "nouvelleHeure": "15 h 15",
+    "note": "Le lieu change aussi. Demandez à Camille !",
+    "aide": "„L'heure change“ heißt: Die Uhrzeit ändert sich. Die durchgestrichene Zeit gilt nicht mehr. Auch der Treffpunkt („le lieu“) ist neu. Wer weiß mehr darüber?"
+  },
+  "dialogue": {
+    "nom": "Camille",
+    "debut": "bonjour",
+    "reprise": "encore",
+    "noeuds": {
+      "bonjour": {
+        "texte": "Salut ! Tu es dans le groupe de l'échange, non ? Moi, c'est Camille. Je peux t'aider ?",
+        "aide": "Camille fragt, ob du zur Austauschgruppe gehörst und ob sie dir helfen kann.",
+        "reponses": [
+          { "texte": "Salut ! Où est-ce qu'on se retrouve ?", "vers": "lieu" },
+          { "texte": "À quelle heure est le rendez-vous ?", "vers": "heure" },
+          { "texte": "Ça va ? Elle est belle, ta cour !", "vers": "cour" }
+        ]
+      },
+      "encore": {
+        "texte": "Re-salut ! Tu as encore une question ?",
+        "aide": "Camille fragt, ob du noch eine Frage hast.",
+        "reponses": [
+          { "texte": "Où est-ce qu'on se retrouve, déjà ?", "vers": "lieu" },
+          { "texte": "Tu peux me répéter le chemin ?", "vers": "chemin" },
+          { "texte": "À quelle heure est le rendez-vous ?", "vers": "heure" },
+          { "texte": "Non, c'est bon. Merci !", "vers": null }
+        ]
+      },
+      "cour": {
+        "texte": "Merci ! J'adore le grand platane : il y a toujours de l'ombre. Mais toi, tu cherches quelque chose ?",
+        "aide": "Camille mag die große Platane, weil es dort immer Schatten gibt. Dann fragt sie, ob du etwas suchst.",
+        "reponses": [
+          { "texte": "Oui. Où est-ce qu'on se retrouve ?", "vers": "lieu" },
+          { "texte": "Oui. À quelle heure est le rendez-vous ?", "vers": "heure" }
+        ]
+      },
+      "heure": {
+        "texte": "Oh là là, l'heure, je ne sais plus ! Regarde sur le panneau, là-bas. Tout est écrit.",
+        "aide": "Camille weiß die Uhrzeit nicht mehr. Sie schickt dich zum schwarzen Brett („le panneau“).",
+        "reponses": [
+          { "texte": "D'accord. Et on se retrouve où ?", "vers": "lieu" },
+          { "texte": "Merci, je vais regarder !", "vers": null }
+        ]
+      },
+      "lieu": {
+        "indice": "lieu",
+        "texte": "On ne se retrouve plus au portail ! On se retrouve devant la librairie, sur la place.",
+        "aide": "„ne … plus“ heißt „nicht mehr“. „La librairie“ ist die Buchhandlung, nicht die Bibliothek.",
+        "reponses": [
+          { "texte": "C'est où, la librairie ?", "vers": "chemin" },
+          { "texte": "Tu peux répéter, s'il te plaît ?", "vers": "lieu-simple" }
+        ]
+      },
+      "lieu-simple": {
+        "indice": "lieu",
+        "texte": "Bien sûr. Le rendez-vous, c'est devant la li-brai-rie. C'est un magasin. On y achète des livres.",
+        "aide": "Camille erklärt das Wort: Es ist ein Geschäft, in dem man Bücher kauft.",
+        "reponses": [
+          { "texte": "Ah, d'accord ! Et c'est où ?", "vers": "chemin" }
+        ]
+      },
+      "chemin": {
+        "indice": "chemin",
+        "texte": "C'est facile : traverse la cour et passe devant le platane. Ensuite, prends la sortie à côté de la fontaine.",
+        "aide": "„Traverser“ heißt überqueren, „passer devant“ vorbeigehen an, „prendre la sortie“ den Ausgang nehmen. Wenn du nicht alles verstehst, frag noch einmal nach.",
+        "reponses": [
+          { "texte": "Pardon, je n'ai pas compris.", "vers": "chemin-simple" },
+          { "texte": "C'est quoi, une fontaine ?", "vers": "fontaine" },
+          { "texte": "Merci beaucoup ! À plus !", "vers": null }
+        ]
+      },
+      "chemin-simple": {
+        "indice": "chemin",
+        "texte": "Pas de problème ! Il y a deux sorties. À côté des vélos ? Non. À côté de la fontaine ? Oui !",
+        "aide": "Es gibt zwei Ausgänge. Camille sagt dir, was neben dem richtigen Ausgang steht.",
+        "reponses": [
+          { "texte": "C'est quoi, une fontaine ?", "vers": "fontaine" },
+          { "texte": "Ah, j'ai compris. Merci !", "vers": null }
+        ]
+      },
+      "fontaine": {
+        "indice": "chemin",
+        "texte": "Une fontaine, c'est là où l'eau coule. Regarde dans la cour : il y a une tête de lion et de l'eau.",
+        "aide": "„L'eau coule“ heißt: Das Wasser fließt. Such im Hof nach einem Löwenkopf.",
+        "reponses": [
+          { "texte": "Tu peux répéter le chemin ?", "vers": "chemin" },
+          { "texte": "Super, merci ! À plus !", "vers": null }
+        ]
+      }
+    }
+  },
+  "lieux": {
+    "gymnase": {
+      "titre": "Devant le gymnase",
+      "image": "Un gymnase avec une porte fermée, un ballon et un cône orange",
+      "texte": "Tu arrives devant le gymnase. La porte est fermée et il n'y a personne. Ce n'est pas le bon endroit !",
+      "conseil": "Retourne dans la cour. Ton carnet ou Camille peuvent t'aider.",
+      "aide": "Hier ist niemand, du bist falsch abgebogen. Das ist nicht schlimm: Geh zurück in den Hof und lies im Notizbuch nach. Fehlt dir noch der Weg, frag Camille."
+    },
+    "place": {
+      "titre": "Sur la place",
+      "image": "Une place avec une librairie, une table et un parasol jaune",
+      "texte": "Tu arrives sur une jolie place. Il y a une librairie.",
+      "trouve": "C'est ici ! Tu es au bon endroit. Maintenant, écris à Inès.",
+      "sansLieu": "Mais est-ce que c'est le bon endroit ? Demande d'abord à Camille.",
+      "sansHeure": "C'est le bon endroit ! Mais quelle est la nouvelle heure ? Regarde d'abord le panneau.",
+      "ecrire": "Écrire à Inès",
+      "aide": "Wenn du Treffpunkt und Uhrzeit kennst, kannst du Inès schreiben. Fehlt dir noch etwas, geh zurück in den Hof."
+    }
+  },
+  "telephone": {
+    "contact": "Inès",
+    "messageInes": "Salut ! On se retrouve toujours à 14 h 30 au portail ?",
+    "pasEncore": "Avant d'écrire à Inès :",
+    "etapes": { "heure": "trouver la nouvelle heure", "lieu": "trouver le nouveau lieu", "place": "aller au rendez-vous" },
+    "fait": "fait",
+    "consigne": "Compose ton message avec les bons morceaux.",
+    "brouillon": "Ton message",
+    "brouillonVide": "Choisis un premier morceau.",
+    "morceaux": "Les morceaux",
+    "enlever": "Enlever",
+    "effacer": "Tout effacer",
+    "envoyer": "Envoyer",
+    "envoye": "Message envoyé",
+    "reponse": "Ah, merci ! Heureusement que tu m'écris. J'arrive ! À tout à l'heure !",
+    "aide": "Klicke die Satzbausteine in der richtigen Reihenfolge an. Ein zweiter Klick nimmt einen Baustein wieder heraus. Nicht alle Bausteine passen! In die Nachricht gehören: eine Begrüßung, „on se retrouve“, die neue Uhrzeit und der neue Treffpunkt.",
+    "blocs": [
+      { "id": "lieu-gymnase", "role": "lieu", "texte": "devant le gymnase", "erreur": "mauvaisLieu" },
+      { "id": "verbe", "role": "verbe", "texte": "on se retrouve" },
+      { "id": "heure-ancienne", "role": "heure", "texte": "à quatorze heures trente", "erreur": "ancienneHeure" },
+      { "id": "salut", "role": "salut", "texte": "Salut Inès !" },
+      { "id": "lieu-librairie", "role": "lieu", "texte": "devant la librairie" },
+      { "id": "heure-cinquante", "role": "heure", "texte": "à quinze heures cinquante", "erreur": "mauvaiseHeure" },
+      { "id": "fin", "role": "fin", "texte": "À tout à l'heure !" },
+      { "id": "heure-nouvelle", "role": "heure", "texte": "à quinze heures quinze" },
+      { "id": "lieu-cantine", "role": "lieu", "texte": "à la cantine", "erreur": "mauvaisLieu" },
+      { "id": "change", "role": "change", "texte": "Le rendez-vous a changé :" }
+    ],
+    "ordre": [["salut"], ["change"], ["verbe"], ["heure", "lieu"], ["fin"]],
+    "obligatoire": ["salut", "verbe", "heure", "lieu"],
+    "solution": ["salut", "change", "verbe", "heure-nouvelle", "lieu-librairie", "fin"],
+    "retours": {
+      "ancienneHeure": { "texte": "Attention, c'est l'ancienne heure !", "aide": "Das ist die alte Uhrzeit. Die neue steht in deinem Notizbuch." },
+      "mauvaiseHeure": { "texte": "Vérifie l'heure dans ton carnet.", "aide": "„Quinze“ ist 15, „cinquante“ ist 50. Vergleiche mit deinem Notizbuch." },
+      "mauvaisLieu": { "texte": "Vérifie le lieu dans ton carnet.", "aide": "Dort trefft ihr euch nicht. Der neue Treffpunkt steht in deinem Notizbuch." },
+      "double": { "texte": "Choisis une seule heure et un seul lieu.", "aide": "In deiner Nachricht stehen zwei Uhrzeiten oder zwei Orte. Nimm jeweils einen Baustein heraus." },
+      "manque-salut": { "texte": "Commence par saluer Inès.", "aide": "Es fehlt noch eine Begrüßung." },
+      "manque-verbe": { "texte": "Il manque le verbe : qu'est-ce que vous faites ?", "aide": "Es fehlt „on se retrouve“ (wir treffen uns)." },
+      "manque-heure": { "texte": "Il manque l'heure.", "aide": "Inès weiß noch nicht, um wie viel Uhr ihr euch trefft." },
+      "manque-lieu": { "texte": "Il manque le lieu.", "aide": "Inès weiß noch nicht, wo ihr euch trefft." },
+      "ordre": { "texte": "Les morceaux sont bons, mais pas dans le bon ordre.", "aide": "Reihenfolge: Begrüßung, dann was sich ändert, dann „on se retrouve“ mit Uhrzeit und Ort, zum Schluss die Verabschiedung. Nimm Bausteine heraus und setze sie neu ein." }
+    }
+  },
+  "fin": {
+    "titre": "Bravo, mission accomplie !",
+    "texte": "Inès connaît maintenant la nouvelle heure et le nouveau lieu. Bonne sortie au Vieux-Port !",
+    "aide": "Geschafft! Wenn nach dir jemand anderes an diesem Gerät spielt, klicke auf „Nouvelle partie“."
+  },
+  "nouvelle": {
+    "titre": "Commencer une nouvelle partie ?",
+    "texte": "Ton carnet et ta progression seront effacés.",
+    "oui": "Oui, recommencer",
+    "non": "Non, continuer",
+    "aide": "Dein Notizbuch und dein Spielstand werden gelöscht, und das Spiel beginnt von vorn."
+  }
+}

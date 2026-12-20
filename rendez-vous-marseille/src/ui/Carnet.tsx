@@ -1,0 +1,29 @@
+import chemin from '../assets/croquis-chemin.svg'
+import heure from '../assets/croquis-heure.svg'
+import lieu from '../assets/croquis-lieu.svg'
+import { INDICES, jeu, type Indice } from '../content/jeu'
+import { Aide, Cadre } from './Cadre'
+
+const croquis = { heure, lieu, chemin }
+
+export function Carnet({ hints, onClose }: { hints: Indice[]; onClose: () => void }) {
+  const t = jeu.carnet
+  return (
+    <Cadre titre={t.titre} className="carnet" onClose={onClose}>
+      <ul className="carnet__notes">
+        {INDICES.filter((id) => hints.includes(id)).map((id) => (
+          <li key={id}>
+            <img src={croquis[id]} alt="" width="160" height="120" />
+            <div>
+              <h3>{jeu.indices[id].titre}</h3>
+              <p>{jeu.indices[id].texte}</p>
+              <p className="carnet__source">{t.source} {jeu.indices[id].source}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="carnet__reste">{hints.length === 0 ? t.vide : hints.length < INDICES.length ? t.reste : t.complet}</p>
+      <Aide>{t.aide}</Aide>
+    </Cadre>
+  )
+}
