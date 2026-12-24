@@ -1,0 +1,1 @@
+var e=new URL(`hof-camille-B3FREsVq.webp`,import.meta.url).href;export{e as t};
